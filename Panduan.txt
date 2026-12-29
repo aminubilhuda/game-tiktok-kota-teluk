@@ -1,0 +1,150 @@
+KOTA TELUK 3D
+
+Ekstrak ZIP. Gunakan Node.js 24.18 atau lebih baru. Klik dua kali Mulai.bat.
+Jika server sudah aktif, Mulai.bat akan membuka dashboard sesi yang sama.
+Biarkan jendela server pertama tetap terbuka. Untuk berhenti tekan Ctrl+C di jendela itu.
+Panel host http://localtest.me:3214/
+Game http://localtest.me:3214/game
+
+DASHBOARD
+Tes event — coba Like, Komentar, Gift, Share dan Follow di Demo maupun LIVE.
+Game & AI — atur peluang penolakan dan kelola key Gemini.
+Audio — pilih suara, tes dialog, dan atur volume efek.
+Koneksi — tes TikFinity dan salin alamat game untuk LIVE Studio.
+Pergantian tab tidak mengubah mode. Pindah ke LIVE mereset antrean dan statistik setelah konfirmasi.
+Daftar antrean menampilkan pemain aktif dan maksimal sembilan nama berikutnya.
+
+1. Tes di DEMO. Coba nama unik lalu Kirim komentar, kemudian Mawar.
+2. Tambahkan satu sumber Link http://localtest.me:3214/game di TikTok LIVE Studio.
+   Untuk portrait saja gunakan 1080 x 1920. Untuk landscape atau Dual Layout gunakan 1920 x 1080.
+   Di Dual Layout, pusatkan sumber lebar pada portrait dan perbesar sampai tingginya penuh.
+   Biarkan sisi luar terpotong. Di landscape sesuaikan ke seluruh layar tanpa meregangkan gambar.
+   Cek kedua pratinjau sebelum LIVE. Satu sumber cukup agar suara tidak dobel.
+   Di dashboard, tombol Portrait dan Landscape hanya mengganti pratinjau. Centang Tandai area portrait untuk panduan.
+   Game mengikuti ukuran sumber, termasuk pada tautan lama #portrait dan #landscape. Atur ukuran sumber sesuai orientasi yang diinginkan.
+   Jika layar hitam, buka http://localtest.me:3214/game di browser untuk memastikan game aktif.
+   Pakai Link tanpa #portrait dan resolusi 1080 x 1920. Muat ulang sumber.
+   Mode ringan 2D tanpa WebGL tersedia di http://localtest.me:3214/game#ringan.
+   Alternatif 3D: setelah Mulai.bat, klik dua kali Jendela-Game.bat dan pilih jendela Kota Teluk
+   melalui Tangkapan Jendela (Window Capture). Pastikan audio game ikut tertangkap satu kali.
+   Mode LIVE tanpa antrean memang tidak membacakan dialog sampai ada komentar atau gift.
+3. Jalankan TikFinity Desktop pada PC yang sama, hubungkan ke sesi TikTok LIVE.
+   Klik Tes koneksi TikFinity untuk memeriksa WebSocket di ws://localhost:21213/.
+   Lihat Event TikFinity untuk waktu chat atau gift terakhir. Tes lokal tidak mengubah waktu ini.
+   Semua simulasi LIVE tampil di layar dengan tanda TES dan dapat terdengar oleh penonton.
+   Tombol hanya memicu game. Simulasi tidak mengirim interaksi ke TikTok atau membeli gift.
+   Like memunculkan hati. Share menampilkan panah. Finger Heart versi tes LIVE berlaku 6 detik.
+   Komentar tes terlihat oleh penonton bila sedang siaran. Komentar tidak dikirim ke chat TikTok.
+   Statistik diterima dan ditolak tidak bertambah. Tes memakai layanan AI yang dipilih jika dikonfigurasi.
+   Jika localtest.me tidak bisa dibuka, gunakan http://127.0.0.1:3214/ pada PC yang sama.
+4. Pilih Pindah ke LIVE. Coba chat "dokter" dari akun penonton.
+   Cek waktu event di panel. Profesi di panel hanya contoh. Coba "aku mau jadi wowo" atau "halo, apa kabar?".
+   Setiap akun hanya bisa antre sekali pada saat yang sama. Batas 150 antrean.
+   Durasi giliran mengikuti panjang komentar yang dibacakan. Nama akun ditampilkan di layar.
+5. Pengirim gift tanpa komentar mendapat sambutan Pak Wali dengan nama, foto jika tersedia, dan animasi.
+   Jika ada dialog yang berjalan, sambutan menunggu giliran. Sambutan tidak dihitung sebagai lamaran.
+   Gift sejenis dari akun yang sama selama sambutan masih antre atau diputar digabung menjadi satu sambutan.
+   Saat antrean penuh (150), hanya pemberitahuan gift yang muncul.
+   Di Demo atau LIVE, isi nama baru dan klik salah satu tombol Tes gift tanpa mengirim komentar.
+   Rose/Mawar memajukan pengirim yang sudah antre setelah pemain aktif.
+   Finger Heart/Hati Jari mengganti wali kota sampai ada pengganti.
+   Gift lain dengan diamondCount x repeatCount minimal 10 memicu parade.
+   Sesuaikan nama gift di fungsi handle dalam server.mjs jika berbeda.
+   Pergantian mode mereset antrean dan statistik. Key Gemini tersimpan tetap tersedia.
+
+
+Versi 3D memakai WebGL 2. Aktifkan akselerasi grafis browser jika yang terlihat hanya versi 2D. Three.js sudah disertakan di draw.js sehingga tidak perlu instal paket untuk bermain.
+Pengembangan opsional: npm ci, lalu node build.mjs untuk menggabungkan scene.js dan overlay.js. flat.js adalah tampilan cadangan. Tes dengan node test.mjs dan node test3d.mjs.
+
+GEMINI DAN SUARA INDONESIA
+Buka Atur Gemini di panel. Tambah key dari Google AI Studio satu per satu.
+Pakai A untuk proyek pertama, B untuk proyek lain dan seterusnya.
+Key dari proyek yang sama harus memakai kode yang sama. Kuota berlaku per proyek.
+Key Gemini dari panel tersimpan otomatis di %LOCALAPPDATA%\KotaTeluk\gemini.dpapi
+dengan enkripsi Windows untuk akun ini. Semua salinan game di akun ini memakai penyimpanan yang sama.
+Buka Atur Gemini untuk mengganti atau menghapus key tersimpan. Ganti mempertahankan kode proyek.
+Hapus hanya menghapus dari game. Untuk mencabut key di Google, kelola lewat Google AI Studio.
+Key dari .env atau variabel lingkungan tetap dikelola di sumbernya. Jangan bagikan file gemini.dpapi.
+Jangan kirim .env, API key, atau tangkapan layar key kepada siapa pun.
+Permintaan Gemini dapat dikenai biaya sesuai pengaturan proyek.
+
+Saat kuota terbatas, server mencoba proyek cadangan yang tersedia.
+Key yang ditolak diistirahatkan 10 menit. Bila jawaban gagal atau terlambat,
+game memakai kalimat template. Lamaran bebas dan obrolan biasa tetap diproses.
+Gemini menerima komentar tersaring dan teks dialog untuk audio. Nama akun tidak dikirim sebagai kolom tersendiri. Hindari memasukkan data pribadi.
+Teks dan suara memakai status kuota terpisah. Warga demo otomatis tidak memakai API.
+Klik Tes suara untuk membandingkan suara, lalu kirim komentar manual. Komentar demo mendapat giliran berikutnya.
+Pemutaran otomatis hanya di /game, bukan di pratinjau panel. Jika browser menahan
+autoplay, klik di halaman game ketika dialog muncul. Gunakan satu sumber audio.
+Jika TTS gagal atau lambat, game mencoba suara id-ID browser. Jika suara itu
+tidak tersedia, dialog tetap tertulis dan tidak ada suara. Pilih Tanpa suara
+untuk menonaktifkan pembacaan. Pilihan suara baru berlaku untuk dialog berikut
+yang belum disiapkan. Periksa audio di LIVE Studio sebelum siaran.
+
+KEPUTUSAN WALI KOTA
+Mode awal Gemini AI. Gemini memilih balasan, peran, hasil dan efek. Obrolan biasa tidak mendapat kartu dan tidak dihitung sebagai pelamar.
+Pilih Tolak 0% sampai 100% di menu Keputusan jika ingin mengatur peluang sendiri. Perubahan tidak mengubah antrean yang sudah ada.
+Jika AI gagal, server menggunakan template khusus atau peluang cadangan 30% di mode AI. Gift tidak mengubah keputusan.
+Jumlah warga hanya naik bila pelamar diterima. Pelamar ditolak boleh mencoba
+lagi setelah gilirannya selesai. Server kembali ke mode AI saat dimulai ulang.
+Dalam demo, bot menampilkan kelima efek secara bergiliran tiap tiga giliran.
+Untuk mengetes satu efek tertentu, pilih hasil di Simulasi Penonton, masukkan
+nama yang belum antre, lalu klik Kirim komentar. Pelamar langsung mendapat
+giliran berikutnya. Hasil khusus juga dapat dipilih untuk tes komentar LIVE.
+
+EFEK SUARA
+Lima efek penolakan menggunakan MP3 lokal di folder sfx. Versi WAV juga disertakan.
+Gunakan Tes efek di panel untuk mendengarkan satu per satu. Volume efek terpisah
+dari suara wali kota dan dimulai pada 75%. Setel 0% untuk membisukan efek.
+Suara otomatis hanya diputar di /game agar pratinjau panel tidak menggandakan suara.
+Klik di halaman game untuk mengizinkan audio bila browser menahan autoplay.
+Durasi giliran kesetrum 11 detik agar fase X-ray, gosong, asap dan abu terlihat.
+
+
+SUARA WALI KOTA
+Buka panel > Atur ElevenLabs dan Azure. Isi key ElevenLabs dan Voice ID
+penutur Indonesia yang tersedia di akun Anda. Azure memerlukan Speech key dan
+region resource yang tepat. Gemini menggunakan grup key Atur Gemini.
+Jangan bagikan API key di chat. Key ElevenLabs dan Azure di panel hanya untuk sesi server.
+Pengaturan permanen bisa ditulis di .env berdasarkan .env.example.
+
+Otomatis memeriksa klip yang sama di cache, lalu mencoba ElevenLabs Flash v2.5,
+Gemini (Puck secara default), kemudian Azure id-ID-ArdiNeural sesuai waktu tersisa.
+Jika data layanan tidak ada, layanan dilewati. Kunci dan Voice ID yang terpasang
+belum tentu valid. Tes tiap layanan dengan memilih namanya dan klik Tes suara.
+Kembalikan ke Otomatis untuk memakai cadangan antarpenyedia.
+Tes dialog aktif membacakan kalimat saat ini sekaligus mengisi cache.
+Pilih Cache + perangkat untuk TTS tanpa permintaan server ke layanan suara.
+Pengaturan ini tidak mematikan AI percakapan. Mode Tanpa suara mematikan dialog
+dan tidak memengaruhi efek suara. Perubahan berlaku untuk giliran yang belum disiapkan.
+
+Dialog yang disintesis dikirim sebagai teks kepada penyedia suara. Tes dan dialog
+baru dapat memakai kuota. Bot demo otomatis hanya memakai cache dan suara perangkat.
+Jika klip yang cocok tidak tersedia dan browser tidak menyediakan suara Indonesia,
+teks tetap tampil tanpa ucapan. Autoplay bisa memerlukan klik di halaman game.
+Cache di .tts-cache berisi audio lokal, maksimal 128 klip. Saat server aktif, klip
+lebih dari 30 hari dibersihkan ketika cache dibaca. Jangan sertakan folder ini dalam ZIP.
+Konfigurasi .env yang didukung: TTS_PROVIDER=auto, eleven, gemini, azure, local atau off.
+Pilihan GEMINI_VOICE adalah Puck, Achird, Kore atau Aoede.
+
+MICROSOFT ANDIKA OFFLINE
+Jalankan Pasang-Andika.bat satu kali dengan koneksi internet. Setujui izin Windows untuk memasang paket Indonesia. Jika diminta, mulai ulang Windows.
+Buka Mulai.bat. Pilih Microsoft Andika di dashboard. Pilih emosi lalu tekan Tes suara. Tes dialog aktif menggunakan emosi otomatis.
+Mode Andika membuat audio di Windows tanpa key suara. Gemini untuk teks tetap online bila ada key. Tanpa key, game menggunakan templat.
+Emosi memakai perubahan tempo, nada, volume, ekspresi dan gerakan. Marah memicu gebrakan meja. Suara Andika laki-laki. Jika suara belum terpasang, dialog tetap muncul sebagai teks.
+Pilihan penyedia di dashboard berlaku selama sesi. Untuk pengaturan tetap, isi TTS_PROVIDER=andika di .env.
+
+KOMENTAR DAN FOTO
+Andika membacakan komentar tersaring sebelum membacakan jawaban. Teks komentar dan
+foto profil dari TikFinity muncul di layar game dan dashboard. Jika foto tidak ada
+atau gagal dimuat, game memakai avatar piksel. Komentar demo menggunakan avatar.
+Klik Aktifkan audio pratinjau untuk mendengarkan dari dashboard. Audio pratinjau dijeda
+selama halaman game utama terhubung. Gunakan satu sumber game dan muat ulang sumber lama.
+FILTER KOMENTAR DAN FOLLOW
+Saat LIVE, akun yang masih antre tidak mendapat slot kedua. Jeda komentar 15 detik per akun,
+atau 90 detik untuk teks yang sama. Tes komentar dashboard bebas jeda.
+Follow pertama menampilkan karakter bergelantungan di UFO selama lima detik di sela giliran.
+Andika menyebut nama tampilan. Saat lima sambutan menunggu, sisanya digabung ke sambutan
+terakhir. Unfollow tidak memicu aksi. Follow ulang diabaikan sampai server dimulai ulang.
+Untuk mencoba, pilih Demo, isi nama lalu klik Follow dua kali. Simulasi terpisah dari LIVE.
+

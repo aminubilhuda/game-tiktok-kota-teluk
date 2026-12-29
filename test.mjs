@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import {s,reset,handle,tick,decide} from './server.mjs'
+assert.equal(decide(()=>0),'ghost')
+assert.equal(decide(()=>.31),null)
+reset(false)
+for(const comment of ['saya akan menjadi tukang bakso','Aku mau jadi penjual bakso, Pak!','tukang baso','pedagang bakso']){
+ handle('chat',{uniqueId:'Bakso',comment})
+ assert.equal(s.queue[0].job,'tukang bakso')
+ if(!s.queue[0].effect)assert.match(s.queue[0].line,/mangkuk/)
+ reset(false)
+}
+handle('chat',{uniqueId:'Makan',comment:'Saya mau makan bakso'})
+assert.equal(s.queue[0].chat,true)
+s.start-=9000;tick()
+assert.equal(s.queue.length,1)
+s.start-=1100;tick()
+assert.equal(s.count+s.rejected,0)
+assert.equal(s.queue.length,0)
+for(const uniqueId of ['A','B','C','C'])handle('chat',{uniqueId,comment:'Saya mau jadi pelukis!'})
+handle('chat',{uniqueId:'D',comment:'halo!'})
+assert.equal(s.queue.length,4)
+assert.equal(s.queue[3].chat,true)
+const rose={uniqueId:'C',giftName:'Rose',giftType:1,repeatEnd:false}
+handle('gift',rose)
+assert.equal(s.queue[1].name,'B')
+handle('gift',{...rose,repeatEnd:true})
+assert.equal(s.queue[1].name,'C')
+assert.equal(s.queue[1].priority,true)
+const accepted=!s.queue[0].effect
+s.start-=11000
+tick()
+assert.equal(s.count,Number(accepted))
+assert.equal(s.rejected,Number(!accepted))
+assert.equal(s.queue[0].name,'C')
+handle('gift',{uniqueId:'A',giftName:'Finger Heart'})
+assert.equal(s.mayor,'A')
+handle('gift',{uniqueId:'B',diamondCount:5,repeatCount:2})
+assert.equal(s.fx.label,'Parade untuk')
+reset(true)
+assert.equal(s.queue.length,9)
+for(const outcome of ['ghost','kick','zap','ufo','rocket','accept']){
+ reset(true)
+ handle('chat',{uniqueId:'tester',comment:'tukang bakso',outcome})
+ assert.equal(s.queue[1].name,'tester')
+ s.start-=11000;tick()
+ assert.equal(s.queue[0].effect,outcome==='accept'?null:outcome)
+ if(outcome==='accept')assert.match(s.queue[0].line,/mangkuk/)
+ s.start-=11000;tick()
+ assert.equal(s.count,Number(outcome==='accept'))
+ assert.equal(s.count+s.rejected,2)
+}
+console.log('OK')

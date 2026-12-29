@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import {s,reset,handle,displayQueue} from './server.mjs'
+const live=(event,data)=>handle(event,data,false,true)
+const a={uniqueId:'private_a',nickname:'Dewi Putri 🌷',comment:'halo'}
+const b={uniqueId:'private_b',user:{nickname:a.nickname},comment:'aku mau jadi dokter'}
+reset(false)
+live('chat',{uniqueId:'private_c',comment:'selamat pagi'})
+live('chat',a)
+live('chat',b)
+assert.deepEqual(s.queue.map(p=>p.name),['Penonton',a.nickname,a.nickname])
+const target=s.queue[2]
+live('gift',{...b,giftName:'Mawar'})
+assert.equal(s.queue[1],target)
+assert.equal(s.queue[1].priority,true)
+live('gift',{...a,giftName:'Finger Heart'})
+assert.equal(s.mayor,a.nickname)
+assert.equal(s.fx.name,a.nickname)
+assert(!JSON.stringify(displayQueue(s.queue)).includes('private_'))
+reset(false)
+live('follow',a)
+assert.equal(s.follow.name,a.nickname)
+assert.equal(s.follow.line,'Terima kasih sudah follow, Dewi Putri!')
+live('follow',b)
+assert.equal(s.followCount,2)
+live('gift',{...a,giftName:'Rose'})
+live('gift',{...b,giftName:'Rose'})
+assert.equal(s.queue.length,2)
+assert(s.queue.every(p=>p.name===a.nickname&&p.line.startsWith('Dewi Putri')))
+live('chat',{user:{userId:'123',nickName:'José ⭐'},comment:'halo'})
+assert.equal(s.queue.at(-1).name,'José ⭐')
+console.log('Display names, duplicate nicknames, private handles and gift routing OK')

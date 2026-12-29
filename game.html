@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kota Teluk • LIVE</title>
+<style>
+*{margin:0}
+html,body,#stage{width:100%;height:100%;overflow:hidden}
+#stage{position:relative}
+canvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:auto;width:min(100vw,56.25vh)}
+#world{width:100%;height:100%}
+#stage canvas.flat{width:100%;height:100%}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:600 3vmin/1.6 system-ui;background:#113544;color:#fff}
+#loading b{color:#ffcd57;font-size:6vmin}
+#loading[hidden]{display:none}
+</style>
+<div id="stage"><canvas width="1080" height="1920"></canvas></div>
+<script>
+function fitGame(){
+ window.dispatchEvent(new Event('gamefit'))
+}
+addEventListener('resize',fitGame)
+addEventListener('hashchange',fitGame)
+fitGame()
+</script>
+<div id="loading"><b>KOTA TELUK</b><span id="hint">Memuat kota…</span></div>
+<script>
+const lightweight=location.hash==='#ringan'
+addEventListener('hashchange',()=>{if((location.hash==='#ringan')!==lightweight)location.reload()})
+const loading=document.getElementById('loading'),hint=document.getElementById('hint')
+window.gameReady=()=>{loading.hidden=true}
+window.gameFailed=()=>{loading.hidden=false;hint.textContent='Tampilan gagal dimuat. Coba mode ringan.'}
+setTimeout(()=>{if(!loading.hidden&&hint.textContent==='Memuat kota…')hint.textContent='Menunggu data game. Cek server dan muat ulang sumber.'},6000)
+if(!CanvasRenderingContext2D.prototype.roundRect){
+ CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)}
+}
+</script>
+<script>window.gameVersion='__GAME_VERSION__'</script>
+<script src="/speech.js?v=__GAME_VERSION__"></script><script src="/draw.js?v=__GAME_VERSION__"></script>
