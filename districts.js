@@ -37,24 +37,24 @@ function makeIsland(filming=false){
   mesh.position.set(ox+x,y,oz+z);world.add(mesh);signs.push(mesh)
  }
  function palm(x,z){
-  mass(x,z,.49,4.7,.49,wood)
+  mass(x,z,.52,6.1,.52,wood)
   for(let i=0;i<7;i++){
    const a=i*2*Math.PI/7
-   const frond=group(tile,x,4.7,z);frond.rotation.y=a
-   for(let k=0;k<4;k++)block(frond,0,.24-(k-1.4)**2*.27,.36+k*.57,.72-.08*k,.29,.66,[green,leaf,0x11a252][i%3])
+   const frond=group(tile,x,6.1,z);frond.rotation.y=a
+   for(let k=0;k<4;k++)block(frond,0,.28-(k-1.4)**2*.3,.42+k*.66,.82-.09*k,.32,.74,[green,leaf,0x11a252][i%3])
   }
-  b(x,4.36,z,.9,.48,.8,0x96542f)
+  b(x,5.7,z,1,.54,.9,0x96542f)
  }
  function tree(x,z,n){
-  mass(x,z,.55,2.4,.55,wood)
+  mass(x,z,.58,3.2,.58,wood)
   const color=[0x1b9560,0x66bd42,0xff98a9,0x38a76b][n%4]
-  b(x,2.6,z,2.6,1.6,2.3,color)
-  b(x-.22,3.7,z,1.85,1.1,1.76,n%4===2?0xffbec8:leaf)
-  b(x+.74,3.21,z+.33,1.45,1,1.23,color)
+  b(x,3.6,z,3.1,2.05,2.8,color)
+  b(x-.28,4.95,z,2.25,1.4,2.15,n%4===2?0xffbec8:leaf)
+  b(x+.88,4.35,z+.38,1.75,1.25,1.5,color)
  }
  function lamp(x,z){
-  mass(x,z,.14,3.3,.14,navy)
-  b(x,3.4,z,.42,.69,.42,0xffdf87);b(x,3.8,z,.65,.11,.65,navy)
+  mass(x,z,.16,4.5,.16,navy)
+  b(x,4.65,z,.48,.78,.48,0xffdf87);b(x,5.12,z,.74,.14,.74,navy)
  }
  function bench(x,z){
   mass(x,z,2.7,.47,.74,wood)
@@ -65,43 +65,43 @@ function makeIsland(filming=false){
   const n=Math.ceil(w/.6)
   for(let i=0;i<n;i++){
    const left=x-w/2+(i+.5)*w/n,tone=i%2?cream:color
-   b(left,y,z,w/n,.14,1.35,tone).rotation.x=.23
-   b(left,y-.32,z+.61,w/n,.36,.15,tone)
+   b(left,y,z,w/n,.16,1.5,tone).rotation.x=.23
+   b(left,y-.35,z+.68,w/n,.38,.16,tone)
   }
  }
  function house(x,z,w,h,d,c,roof=coral){
   mass(x,z,w,h,d,c)
   const f=z+d/2
-  b(x,.25,z,w+.2,.5,d+.18,cream)
-  b(x,h,z,w+.4,.36,d+.35,white)
+  b(x,.28,z,w+.24,.56,d+.2,cream)
+  b(x,h,z,w+.45,.42,d+.4,white)
   if(roof){
-   for(let i=0;i<4;i++)b(x,h+.36+i*.44,z,w+.65-i*.53,.46,d+.65-i*d/4,i%2?roof:0xb74533)
+   for(let i=0;i<4;i++)b(x,h+.42+i*.5,z,w+.72-i*.56,.52,d+.72-i*d/4,i%2?roof:0xb74533)
   }else{
-   b(x+.54,h+.44,z,1.85,.9,2,slate);b(x+.54,h+.94,z,2,.16,2.2,cream)
+   b(x+.54,h+.55,z,2.05,1.1,2.2,slate);b(x+.54,h+1.16,z,2.2,.2,2.4,cream)
   }
-  for(let y=1.47;y<h-.45;y+=2.45){
+  for(let y=1.7;y<h-.65;y+=2.95){
    for(let j=-Math.floor((w-1.45)/3.6);j<=Math.floor((w-1.45)/3.6);j++){
-    const door=y<2&&j===0,px=x+j*1.8
-    b(px,door?1.18:y,f+.06,1.26,door?2.45:1.45,.14,navy)
-    b(px,door?1.32:y+.07,f+.14,1.04,door?1.8:1.12,.06,door?0x29638a:glass)
-    if(!door)b(px,y-.75,f+.15,1.49,.12,.28,white)
-    b(px,y,-.06+z-d/2,1.13,1.25,.16,0x265078)
+    const door=y<2.1&&j===0,px=x+j*1.8
+    b(px,door?1.35:y,f+.06,1.38,door?2.72:1.62,.15,navy)
+    b(px,door?1.5:y+.08,f+.14,1.14,door?2.05:1.26,.06,door?0x29638a:glass)
+    if(!door)b(px,y-.84,f+.16,1.62,.14,.3,white)
+    b(px,y,-.06+z-d/2,1.22,1.4,.16,0x265078)
    }
-   for(const side of [-1,1])for(let i=-1;i<=1;i++)b(x+side*w/2,y,z+i*d/3,.16,1.2,1.06,0x276082)
+   for(const side of [-1,1])for(let i=-1;i<=1;i++)b(x+side*w/2,y,z+i*d/3,.16,1.38,1.16,0x276082)
   }
  }
  function truck(x,z,c,kind){
-  mass(x,z,4.7,.93,2,c)
-  b(x-.68,1.29,z,2.93,.95,1.9,navy);b(x-.68,1.82,z,3.13,.18,2,white)
+  mass(x,z,5.2,1.28,2.3,c)
+  b(x-.78,1.76,z,3.3,1.24,2.2,navy);b(x-.78,2.46,z,3.52,.22,2.32,white)
   for(const s of [-1,1]){
-   b(x-.65,1.34,z+s*.96,.13,.92,.08,c)
+   b(x-.74,1.8,z+s*1.11,.15,1.18,.09,c)
    for(const j of [-1,1]){
-    b(x+j*1.55,.46,z+s,.79,.84,.25,navy)
-    b(x+j*1.55,.46,z+s*1.16,.4,.4,.09,cream)
+    b(x+j*1.7,.56,z+s*1.14,.96,1.02,.3,navy)
+    b(x+j*1.7,.56,z+s*1.32,.48,.48,.1,cream)
    }
   }
-  if(kind==='fire')for(let j=0;j<2;j++)b(x,2,z+j*.6,5.2,.21,.19,cream)
-  if(kind==='cops')for(const s of [-1,1])b(x-.6+s*.3,2,z,.6,.2,.62,s===1?red:blue)
+  if(kind==='fire')for(let j=0;j<2;j++)b(x,2.7,z+j*.7,5.7,.24,.22,cream)
+  if(kind==='cops')for(const s of [-1,1])b(x-.68+s*.36,2.7,z,.72,.26,.72,s===1?red:blue)
  }
  function wheel(x,z){
   for(const d of [-1,1])b(x+d*1.9,4,z+.25,.42,9,.56,navy).rotation.z=d*.46
@@ -208,7 +208,7 @@ function makeIsland(filming=false){
    if(!coast){
     b(18*s,-.03,-11,2,.1,19,0xf4d8ae)
     if(!['stadion','bandara','kota','kebun'].includes(id)){
-     house(s*14,-14,7,5+(s+1)*1.5,7,s>0?0xffbf7d:0x99dddf,s>0?red:blue)
+     house(s*14,-14,7.4,6.4+(s+1)*1.8,7.4,s>0?0xffbf7d:0x99dddf,s>0?red:blue)
      tree(s*12,-6,1);tree(s*16,-8,2)
     }
    }
@@ -219,27 +219,27 @@ function makeIsland(filming=false){
     palm(s*13,-9);palm(s*11,-6)
     for(let i=0;i<2;i++){
      const px=s*(4+i*4),pz=-5-i*4,c=i?red:aqua
-     mass(px,pz,.13,2.6,.13,wood)
-     for(let j=0;j<3;j++)b(px,2.45+j*.24,pz,3.6-j,.27,3.6-j,j===1?white:c)
+     mass(px,pz,.15,3.2,.15,wood)
+     for(let j=0;j<3;j++)b(px,3.05+j*.26,pz,4-j,.3,4-j,j===1?white:c)
      b(px,.055,pz+1.9,1.42,.05,2.6,c)
      b(px,.12,pz+1,1.26,.16,.48,cream)
     }
    }
-   sign(0,3.84,-12,name,0x087693)
-   for(const s of [-1,1])mass(3.2*s,-12,.25,4,.25,wood)
+   sign(0,4.4,-12,name,0x087693)
+   for(const s of [-1,1])mass(3.2*s,-12,.25,4.6,.25,wood)
   }else if(id==='pasar'||id==='wahana'){
    if(id==='wahana')wheel(0,-12)
-   else{house(0,-11,19,4,5,0xffb454);sign(0,4,-8,name,red)}
+   else{house(0,-11,19,5.4,5.4,0xffb454);sign(0,5.2,-8,name,red)}
    for(const s of [-1,1])for(let i=0;i<2;i++){
     const px=s*(4.6+i*5.5),pz=-4-i,c=[red,green,blue,pink][i+(s+1)]
     mass(px,pz,4.4,1,1.65,wood)
-    for(const d of [-1,1])b(px+d*2,1.84,pz,.13,2.4,.14,cream)
-    awning(px,3.15,pz+.18,4.72,c)
+    for(const d of [-1,1])b(px+d*2,2.1,pz,.14,2.8,.15,cream)
+    awning(px,3.55,pz+.18,4.72,c)
     for(let j=-3;j<=3;j++)for(let k=0;k<2;k++)b(px+j*.53,1.21,pz+k*.48,.46,.43,.46,[orange,leaf,yellow,red][(i+j+4)%4])
    }
    if(id==='wahana'){
-    for(const s of [-1,1])mass(s*2.45,-6,.36,4,.36,red)
-    sign(0,4.2,-5.8,name,0xa22556,5.9)
+    for(const s of [-1,1])mass(s*2.45,-6,.36,4.6,.36,red)
+    sign(0,4.8,-5.8,name,0xa22556,5.9)
    }
   }else if(id==='pelabuhan'){
    b(0,-.02,-7,34,.11,13,0x9bacae)
@@ -312,11 +312,11 @@ function makeIsland(filming=false){
    sign(0,6.2,-15,name,blue,10)
   }else if(id==='kota'){
    for(let i=-2;i<=2;i++){
-    const h=[14,23,17,27,12][i+2]
+    const h=[18,29,22,34,16][i+2]
     house(i*7.2,-13+Math.abs(i)*2,6.65,h,7,i%2?0x538dbe:cream,0)
-    b(i*7.2,h+1.9,-13+Math.abs(i)*2,.24,4,.24,slate)
+    b(i*7.2,h+2.2,-13+Math.abs(i)*2,.26,4.6,.26,slate)
    }
-   sign(0,4,-9.1,name,navy);for(const s of [-1,1])palm(s*5,-3)
+   sign(0,4.5,-9.1,name,navy);for(const s of [-1,1])palm(s*5,-3)
   }else if(id==='seni'){
    mass(0,-10,17,1.15,10,navy)
    b(0,4.3,-14,17,7.3,.45,0x53378c);b(0,8,-10,17.7,.54,10,navy)
@@ -331,25 +331,25 @@ function makeIsland(filming=false){
   }else{
    const color={klinik:aqua,sekolah:blue,kafe:orange,polisi:blue,damkar:red,bengkel:yellow}[id]
    const garage=['polisi','damkar','bengkel'].includes(id)
-   house(0,-12,18,garage?6:id==='klinik'?10:7,8,id==='kafe'?0xf3ad78:white,garage||id==='klinik'?0:color)
-   sign(0,4.6,-7.5,name,garage?navy:id==='kafe'?wood:blue,9)
-   b(0,3.24,-7.54,18.8,.3,1.65,color)
+   house(0,-12,18,garage?7.8:id==='klinik'?12.5:8.8,8,id==='kafe'?0xf3ad78:white,garage||id==='klinik'?0:color)
+   sign(0,5.6,-7.5,name,garage?navy:id==='kafe'?wood:blue,9)
+   b(0,4.1,-7.54,18.8,.32,1.65,color)
    if(garage){
     for(const s of [-1,1]){
-     b(5*s,1.5,-7.76,5.55,3,.25,slate)
-     for(let i=0;i<5;i++)b(5*s,.43+i*.56,-7.6,5.35,.45,.12,0x8595a8)
+     b(5*s,1.9,-7.76,5.8,3.8,.25,slate)
+     for(let i=0;i<6;i++)b(5*s,.48+i*.62,-7.6,5.6,.5,.12,0x8595a8)
      truck(5*s,-4.4,color,id==='damkar'?'fire':id==='polisi'?'cops':'')
     }
    }else if(id==='klinik'){
-    b(0,8,-7.6,4.5,4.5,.42,aqua)
-    b(0,8,-7.3,3.6,1.2,.25,white);b(0,8,-7.3,1.2,3.6,.25,white)
+    b(0,9.6,-7.6,4.8,4.8,.42,aqua)
+    b(0,9.6,-7.3,3.8,1.25,.25,white);b(0,9.6,-7.3,1.25,3.8,.25,white)
     truck(-5,-4,white,'cops')
    }else if(id==='sekolah'){
-    b(0,8,-7.6,3.2,3.2,.56,navy);b(0,8,-7.24,2.86,2.86,.25,cream)
-    b(0,8.56,-7.08,.14,1.15,.14,navy);b(.5,8,-7.08,1.12,.16,.14,navy)
-    mass(-6,-4,.15,6,.15,slate);b(-4.6,5.66,-4,2.66,.75,.13,red);b(-4.6,4.91,-4,2.66,.75,.13,white)
+    b(0,9.2,-7.6,3.4,3.4,.56,navy);b(0,9.2,-7.24,3,3,.25,cream)
+    b(0,9.8,-7.08,.15,1.2,.15,navy);b(.52,9.2,-7.08,1.16,.17,.15,navy)
+    mass(-6,-4,.16,7,.16,slate);b(-4.5,6.6,-4,2.8,.8,.14,red);b(-4.5,5.8,-4,2.8,.8,.14,white)
    }else{
-    awning(0,3.4,-6.84,17,red)
+    awning(0,3.85,-6.84,17,red)
     for(const s of [-1,1])for(const j of [4,9]){
      mass(j*s,-3,1.9,1,1.9,wood)
      for(const d of [-1,1])mass(j*s+d*1.52,-3,.7,.63,.75,coral)
@@ -369,10 +369,11 @@ function makeIsland(filming=false){
  for(let i=0;i<32;i++){
   const driver=i<16,dir=i%2?1:-1
   const root=driver?traffic[i%6].car.clone():walkers[i%6].body.clone()
+  if(driver)root.scale.set(1.36,1.32,1.38)
   root.rotation.y=dir*Math.PI/2
   root.position.z=12+36*Math.floor((i%16)/4)+dir*(driver?1.65:4.15)
   updates.push({root,move:t=>{
-   root.position.x=dir*((t*(driver?5.4:1.63)+i*53)%198-99)
+   root.position.x=dir*((t*(driver?5.8:1.63)+i*53)%198-99)
    if(!driver){
     root.children[3].position.z=.13*Math.sin(t*8+i)
     root.children[4].position.z=-root.children[3].position.z
@@ -442,7 +443,7 @@ function startExplorer(){
  resize()
  window.addEventListener('resize',resize)
  window.startWalk({places,allowed:island.allowed,render(player,t,offset){
-  const target=[player.x,1.87+Math.max(0,Math.hypot(...offset)-6)*.21,player.z]
+  const target=[player.x,1.42+Math.max(0,Math.hypot(...offset)-5.5)*.2,player.z]
   const eye=island.chase(target,offset)
   island.update(player,t)
   animate({shot:{eye,target,type:'walk'},queue:[],explore:player,mayor:'Bu Sari'},t,1.9,null,t*1000)

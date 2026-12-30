@@ -53,6 +53,18 @@ function stageAction(state,shot,u,plot){
   box(x,y,z+.27,.22,.22,.03,ink,rot)
   box(x+.24*Math.cos(rot),y+.24*Math.sin(rot),z+.27,.08,.13,.03,ink,rot)
  }
+ function cone(x,y,z,rot=0){
+  const orange=0xf05a22
+  box(x,y,z,.46,.1,.46,orange,rot)
+  box(x,y+.22,z,.32,.36,.32,orange,rot)
+  box(x,y+.26,z,.26,.1,.27,white,rot)
+  box(x,y+.45,z,.16,.14,.16,orange,rot)
+ }
+ function stopSign(x,y,z,rot=0){
+  box(x,y,z,.06,.56,.06,0x7a5230,rot)
+  box(x,y+.36,z,.44,.44,.07,red,rot)
+  box(x,y+.36,z+.04,.32,.09,.02,white,rot)
+ }
  const high={left:-2.65,right:-2.65}
  const disappointed={nod:.37,lean:.12,roll:.04}
  switch(beat){
@@ -306,6 +318,66 @@ function stageAction(state,shot,u,plot){
    else parcel(-1.51+u*4,1,.54)
    cam(-.37+u*4,1.61,5,-1.8+u*4,1.28)
    break
+  case 'cones':{
+   const fall=phase(.15,.55)
+   person('hero',-2.2+1.25*phase(.25,.9),0,1.08,{step:run().step*(1-phase(.8,1)),right:-.8*phase(.6,1)})
+   person('owner',1.6,-.1,-1.1,{left:-1.1*fall,right:-.9*fall})
+   cone(-.15+.25*fall,.06+.14*fall,.4,-1.48*fall)
+   cone(.65+.2*fall,.06+.14*fall,.25,1.45*fall)
+   if(fall>.5)panic(1.6,3,-.1)
+   cam(-.4+u*.9,2.35,8.4-u*.8,.2,1.25)
+   break
+  }
+  case 'whistleStop':{
+   const lift=phase(.1,.58),raise=phase(.42,.88)
+   person('hero',-.95+.45*lift,.1,.52-raise*.45,{lean:.32*Math.sin(lift*pi),y:-.3*Math.sin(lift*pi),right:-2.4*raise,left:-.9*raise})
+   person('owner',1.5,-.15,-1.05,{nod:.15*raise})
+   cone(-.15,.06,.4,-1.48*(1-lift))
+   cone(.65,.06,.25,1.45*(1-lift))
+   stopSign(-.5+.45*lift+.22*raise,1.1+1.05*raise,.42,.1*Math.sin(t*10)*raise)
+   cam(.8-u*1.1,2.25,7.4,.1,1.38)
+   break
+  }
+  case 'escort':{
+   const cross=phase(.08,.92)
+   person('hero',-.45,.15,-.35,{right:-2.35,left:-1.15+.3*Math.sin(t*8),turn:-.5+cross})
+   person('owner',1.65-3.3*cross,-.18,-1.45,{step:Math.sin(t*10)*Number(cross>0&&cross<1)})
+   cone(-.95,.06,-.65,0)
+   cone(.95,.06,-.65,0)
+   stopSign(-.08,2.15,.22,.08*Math.sin(t*8))
+   cam(-.2+u*.6,2.4,8.2,-.1,1.3)
+   break
+  }
+  case 'salute':{
+   const wave=phase(.15,.85)
+   person('guard',-.65,.15,.48,{right:-2.35,left:-.3})
+   person('owner',1.15,-.25,-.85,{wave:2.4+.3*Math.sin(t*9)*wave,nod:.2*Math.sin(t*6)})
+   cone(-1.35,.06,-.55,0)
+   cone(.25,.06,-.55,0)
+   cam(.6-u*1.1,2.1,7.5,.15,1.42)
+   break
+  }
+  case 'coneSlip':{
+   const slip=phase(.18,.68)
+   person('hero',-.65+.35*slip,.1,.65,{...disappointed,lean:.42*slip,right:-1.9*(1-slip),left:-1.2*slip})
+   person('owner',1.5,-.1,-1.1,{left:-1.1*slip,nod:.25*slip})
+   cone(-.05+.7*slip,.06+.15*slip,.4,-1.52*slip)
+   cone(.65+.5*slip,.06+.15*slip,.25,1.5*slip)
+   stopSign(-.25+.6*slip,1.7-1.48*slip,.5,1.52*slip)
+   if(slip>.5)panic(-.3,3,.1)
+   cam(.5-u*.8,2.3,8.1,.1,1.25)
+   break
+  }
+  case 'jammed':{
+   const arrive=phase(.05,.62)
+   person('hero',-1.15,.1,.72,{...disappointed,nod:.42})
+   person('officer',2.7-1.85*arrive,-.15,-.95,{step:run().step*(1-arrive),right:-1.8*arrive})
+   cone(.65,.21,.4,-1.52)
+   cone(1.15,.21,.25,1.5)
+   stopSign(.35,.22,.5,1.52)
+   cam(.8-u,2.35,8.6,.1,1.3)
+   break
+  }
   case 'duty':{
    const step=phase(0,.5)
    person('guard',-1.38+1.04*step,.23,.52,{step:Math.sin(10*t)*(1-step),wave:phase(.46,.62)*(2.74+.26*Math.sin(t*9))})

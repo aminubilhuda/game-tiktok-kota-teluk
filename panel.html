@@ -1,542 +1,1589 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><title>Kota Teluk • Panel host</title>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kota Teluk • Panel host</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-:root{--ink:#183039;--mute:#546c74;--line:#dce5e5;--sea:#00766d;--soft:#e3f7f1;--shadow:0 2px 4px #18303906}
-body{margin:0;background:#f1f5f5;color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
-h1,h2,h3,p,figure{margin:0}h1{font-size:22px;letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.4px}h3{font-size:15px}p,small,.muted{color:var(--mute);font-size:13px}small{display:block}
-button,select,input,a{font:inherit;color:inherit;border-radius:9px;min-width:0}
-button,a{border:1px solid var(--line);background:white;padding:9px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer;transition:background .15s}
-button:hover,a:hover{background:#f1faf8;border-color:#97cfc7}button:disabled{opacity:.55;cursor:default}
-input:not([type=checkbox]),select{width:100%;height:43px;padding:0 11px;border:1px solid #cbd9da;background:white;font-weight:400}
-input::placeholder{color:#72868e}input{accent-color:var(--sea)}:focus-visible{outline:3px solid #39a69b66;outline-offset:2px}
-label{display:grid;gap:6px;font-weight:600;font-size:13px}svg{width:18px;height:18px;flex:none;vertical-align:middle}
-.row,.between,header,.brand,nav,.tools,.who,.actions{display:flex;align-items:center;gap:10px}.between,header{justify-content:space-between}
-header{background:#112e37;color:white;padding:14px max(3vw,calc((100vw - 1440px)/2));gap:12px}
-.brand{gap:12px}.brand svg{width:41px;height:41px}.brand span{border-left:1px solid #537078;color:#c2d5d8;padding-left:16px;margin-left:4px}
-header button{border:0;color:white;background:transparent}#mode{background:#ffca57;color:#21353b;padding-inline:19px}#mode:hover{background:#ffda86}#mode.live{background:#fff}
-#status{font-size:13px;color:#cde4e0}#status:before,.badge:before{content:'';width:8px;height:8px;border-radius:100%;background:#ff977d}#status.ok:before{background:#65e9bb;box-shadow:0 0 0 4px #65e9bb18}
-.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#ffda85;background:#ffcc521a;padding:5px 11px;border-radius:20px}.badge:before{background:currentColor}.badge.live{color:#ff919a;background:#fe687526}
-main{max-width:1440px;margin:24px auto;width:94%;display:grid;grid-template-columns:minmax(300px,29fr) minmax(420px,44fr) minmax(255px,25fr);align-items:start;gap:20px}
-main>*{min-width:0}.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
-#monitor{padding:16px;position:sticky;top:12px}.tools{padding:4px;background:#eef3f4;gap:3px;border-radius:10px;margin:14px 0}
-.tools button{flex:1;border:none;background:none;color:var(--mute);font-size:13px;padding:7px 3px}.tools button[aria-pressed=true]{color:var(--sea);background:white;box-shadow:0 1px 4px #17334120}
-#openGame{padding:6px;border:none;color:var(--sea);font-size:13px}figure{position:relative;width:min(100%,max(245px,calc((100vh - 265px)*.5625)));margin:auto;aspect-ratio:9/16;overflow:hidden;border-radius:10px;background:#142e40}
-iframe{border:none;width:100%;height:100%;display:block}#monitor.wide figure{aspect-ratio:16/9;width:100%}
-#monitor.wide.guide figure:after{content:'';position:absolute;inset:0 34.1796875%;border-inline:1px dashed white;box-shadow:0 0 0 120vw #08153066;pointer-events:none}
-#safe{display:flex;margin:10px 0}.foot{padding-top:12px;text-align:center;font-size:12px;color:var(--mute)}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.metric{padding:14px;display:flex;gap:11px;align-items:center}.metric strong{display:block;font-size:25px;line-height:1.17;font-variant-numeric:tabular-nums}
-.icon{width:37px;height:37px;background:var(--soft);color:var(--sea);display:grid;place-items:center;border-radius:11px;flex:none}.icon svg{width:21px;height:21px}
-.metric:first-child .icon{background:#e8efff;color:#4764c8}.metric:last-child .icon{background:#ffede8;color:#bc503b}
-nav{border-bottom:1px solid var(--line);padding-inline:10px;gap:0}nav button{flex:1;padding:16px 3px;border:0;border-radius:0;background:none;color:var(--mute);font-size:13px;white-space:nowrap}
-nav button[aria-pressed=true]{color:var(--sea);box-shadow:inset 0 -3px var(--sea);background:#f3fcf9}
-section,.stack{display:grid;gap:16px}section{padding:22px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols>*{min-width:0}
-.primary{background:var(--sea);color:white;border-color:transparent;min-height:44px}.primary:hover{background:#005f59}
-.actions{flex-wrap:wrap;gap:7px}.actions button{font-size:13px;padding:7px 11px}.examples button{border-radius:18px;font-weight:500;color:#315459;background:#f4f8f8;border-color:#e2ebeb;padding:5px 10px}.examples button:hover{background:var(--soft)}
-.sub{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:11px}
-details{padding:12px 14px;border-radius:10px;border:1px solid var(--line)}summary{cursor:pointer;font-weight:650;color:var(--sea)}details>*:not(summary){margin-top:11px}
-.note,[role=status]:not(:empty){background:#eef8f5;color:#1c635b;border-radius:9px;padding:10px 12px;overflow-wrap:anywhere;font-size:13px}
-[role=status]:empty{display:none}.notice{background:#fff5dd;color:#86530e}#keyList>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}#keyList button{font-size:12px;padding:5px 9px}#keyList button:last-child{color:#b53c2b}
-#link{word-break:break-all;flex:1;background:#f4f8f8;font-size:13px;font-weight:500;padding:9px}
-#sfx{height:22px;padding:0;margin:0}output{color:var(--sea)}
-.quick{margin-top:16px;padding:14px 17px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}.quick button{border:0;padding:4px;font-size:13px;color:var(--sea)}.quick span{overflow-wrap:anywhere}
-#queue{padding:18px}.count{color:var(--sea);background:var(--soft);font-weight:700;padding:2px 9px;border-radius:14px;font-size:13px}
-#now{padding:13px;background:#e9f8f4;border-radius:12px;margin:16px 0}#now small,.kicker{font-size:11px;color:var(--sea);font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
-#now .who{margin:10px 0}#now p{color:#224e4a;overflow-wrap:anywhere}#source{font-size:12px;margin-top:9px;color:#526b6c}
-.who{min-width:0}.who div{min-width:0}.who strong,.who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.who svg{width:34px;height:34px;border-radius:9px}.who em{font:600 12px system-ui;color:#799095;width:15px;text-align:center}
-#waiting .who{padding:10px 0;border-bottom:1px solid #eef2f3}#waiting .who:last-child{border:none}#waiting{margin-top:6px;max-height:420px;overflow:auto}.empty{padding-block:20px;color:var(--mute)}
-#alert:not(:empty){padding:10px;text-align:center;background:#ffebdf;color:#8d361a}
-@media(min-width:1051px){main:has(.wide){grid-template-columns:minmax(420px,1.35fr) minmax(420px,1fr)}main:has(.wide) #monitor{position:static}main:has(.wide) #queue{grid-column:1;grid-row:2}main:has(.wide) #controls{grid-row:span 2}}
-@media(max-width:1200px){main{gap:13px;width:96%}.metric{padding:11px;gap:7px}.icon{width:30px;height:32px}section{padding:16px}}
-@media(max-width:1050px){main{grid-template-columns:minmax(270px,2fr) minmax(410px,3fr)}#queue{grid-column:2}#monitor{grid-row:span 2}.brand span{display:none}}
-@media(max-width:740px){header{flex-wrap:wrap;padding:12px 4%}.brand svg{width:32px;height:32px}.brand{gap:7px}h1{font-size:19px}header .row{gap:6px}#status{font-size:12px;padding:6px}#mode{padding:8px 10px;font-size:13px}main{display:flex;flex-direction:column;width:94%;margin:12px auto}main>*{width:100%}#monitor{position:static;order:1}#queue{order:2}.metric{padding:10px;display:block;position:relative}.metric .icon{position:absolute;right:7px;bottom:10px;width:23px;height:23px;border-radius:7px}.metric svg{width:16px;height:16px}.metrics{gap:6px;margin-bottom:12px}nav{padding:0}nav button{font-size:12px;gap:4px}nav svg{display:none}.cols{gap:8px}input,select{font-size:16px}.quick{padding:12px}figure{width:min(100%,290px)}}
-#waiting{max-height:clamp(245px,calc(100vh - 422px),520px);scrollbar-width:thin;scrollbar-color:#cbdad9 transparent}
-.brand svg{border-radius:9px}
-#test{gap:12px}.who small{ text-transform:capitalize }
-@media(min-width:1051px) and (max-height:820px){
- main{margin-top:15px}#test{gap:9px;padding:16px 20px}
- .metric{padding-block:10px}.metrics{margin-bottom:12px}
- nav button{padding-block:12px}.sub{padding-top:10px;gap:7px}
- #testHelp{font-size:12px}.quick{margin-top:12px;padding:10px}
-}
-@media(max-width:740px){#monitor.wide figure{width:100%}#monitor{order:1}#waiting{max-height:320px}}
-.eventRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.eventRow button{padding:10px 4px;font-size:14px}
-#like{color:#aa244a;background:#fff1f5;border-color:#f5cfda}
-#share{color:#185c99;background:#edf6ff;border-color:#cde2f4}
-#follow{color:#613da2;background:#f5f0ff;border-color:#ded2f4}
-#gifts{grid-template-columns:repeat(4,minmax(0,1fr))}
-#gifts button{font-size:13px}
-#eventTools{display:grid;gap:9px}
-#eventTools button:hover{filter:brightness(.94)}
-@media(max-width:1150px){#gifts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<header>
-<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#51d5be" d="M0 0h40v40H0z" rx="9"/><path fill="#113944" d="M0 31h40v9H0zM13 14h14v3H13zM18 3h4v5h-4z"/><path fill="#fff7d6" d="M15 17h10v7h2v7H13v-7h2zM16 9h8v5h-8zM4 33h11v2H4zm16 3h10v2H20z"/><path fill="#f46341" d="M13 8h14v3H13zM16 5h8v3h-8zM15 20h10v5H15z"/><path fill="#ffcd57" d="M18 11h4v3h-4zM3 12h8v2H3zm26 0h8v2h-8z"/></svg>
-<h1>Kota Teluk</h1><span>Panel host</span><b id="modeTag" class="badge">…</b></div>
-<div class="row" style="flex-wrap:wrap"><a href="/world" target="_blank" rel="noopener">Jelajah kota ↗</a><a href="/story" target="_blank" rel="noopener">Studio cerita ↗</a><button id="status" data-go="connect" title="Buka koneksi">Menghubungkan…</button><button id="mode" disabled>Pilih mode</button></div>
-</header><div id="alert" role="alert"></div>
-<main>
-<aside class="card" id="monitor">
-<div class="between"><h2>Pratinjau game</h2><a id="openGame" target="_blank" href="/game#portrait">Buka game ↗</a></div>
-<div class="tools"><button id="tall" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20H6z M11 19h2"/></svg> Portrait</button><button id="wide" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2z"/></svg> Landscape</button></div>
-<figure><iframe src="/game" title="Pratinjau game"></iframe></figure>
-<label id="safe" hidden><input type="checkbox" id="guide"> Tandai area portrait</label>
-<div class="foot"><button id="monitorAudio" aria-pressed="false">Aktifkan audio pratinjau</button><p id="monitorHint">Matikan saat audio game sudah aktif di LIVE Studio.</p></div>
-</aside>
-<div id="controls">
-<div class="metrics">
-<div class="card metric"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21v-2a6 6 0 0 1 12 0v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg> </div><div><small>Antrean</small><strong id="total">–</strong></div></div>
-<div class="card metric"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg> </div><div><small>Diterima</small><strong id="accepted">–</strong></div></div>
-<div class="card metric"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> </div><div><small>Ditolak</small><strong id="rejected">–</strong></div></div>
-</div>
-<div class="card">
-<nav aria-label="Pengaturan game">
-<button data-go="test" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 3-3M8 10h8m-8 4h5"/></svg> Tes event</button>
-<button data-go="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z"/></svg> Game & AI</button>
-<button data-go="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></svg> Audio</button>
-<button data-go="connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4M8 10l-4 4a4 4 0 0 0 6 6l4-4M16 14l4-4a4 4 0 0 0-6-6l-4 4"/></svg> Koneksi</button>
-</nav>
-<section id="test">
-<h2 id="testTitle">Tes event</h2>
-<p id="testHelp"></p>
-<div class="cols"><label>Nama penonton<input id="user" value="Andi" maxlength="24" autocomplete="off"></label>
-<label>Contoh profesi<select id="job"><option value="">Pilih profesi</option></select></label></div>
-<div id="eventTools">
-<div class="eventRow">
-<button id="like" data-event="like" disabled>♥ Like</button>
-<button id="share" data-event="share" disabled>➤ Share</button>
-<button id="follow" data-event="follow" disabled>🛸 Follow</button>
-</div>
-<h3>Tes gift</h3>
-<div id="gifts" class="eventRow">
-<button id="rose" data-gift="Rose" disabled>🌹 Mawar</button>
-<button id="heart" data-gift="Finger Heart" disabled>🫰 Finger Heart</button>
-<button id="party" data-gift="Parade" disabled>🎉 Parade</button>
-<button id="otherGift" data-gift="Hadiah" disabled>🎁 Gift biasa</button>
-</div></div>
-<div id="result" role="status"></div>
-<label>Komentar<input id="comment" maxlength="160" placeholder="Tulis komentar penonton…" autocomplete="off"></label>
-<div class="actions examples"><button>Aku mau jadi batu</button><button>Halo Pak!</button><button>Aku capek</button></div>
-<label id="outcomeBox">Hasil simulasi <select id="outcome" aria-label="Hasil simulasi">
-<option value="">Ikuti pengaturan keputusan</option><option value="accept">Diterima</option>
-<option value="ghost">Ditolak • Dijemput hantu</option><option value="kick">Ditolak • Tendangan langit</option>
-<option value="zap">Ditolak • Kesetrum</option><option value="ufo">Ditolak • Diculik UFO</option>
-<option value="rocket">Ditolak • Roket ekspres</option></select></label>
-<button class="primary" id="join" disabled>Kirim komentar</button>
-<p>Gunakan nama baru untuk tes gift tanpa komentar. Mawar memajukan nama yang sudah antre. Follow menampilkan UFO di sela giliran.</p>
-</section>
-<section id="game" hidden>
-<h2>Keputusan wali kota</h2>
-<label>Aturan penerimaan<select id="rate"><option value="ai">Otomatis • AI atau templat</option></select></label>
-<div id="totals" class="note"></div>
-<h3 class="sub">Kunci API Gemini</h3>
-<details><summary id="ai">Pengaturan Gemini</summary>
-<p>Masukkan satu key setiap kali. Pakai kode yang sama untuk key dari proyek Google yang sama. Key disimpan otomatis dengan enkripsi akun Windows dan dimuat setiap kali server berjalan.</p>
-<div id="keyList"></div><p id="keyNote"></p>
-<input id="group"  aria-label="Kode proyek" placeholder="Kode proyek" value="A" maxlength="48">
-<input id="secret" aria-label="API key Gemini" type="password" autocomplete="off" placeholder="API key Gemini" maxlength="256">
-<button id="add">Tambah key</button> <button id="cancelKey" hidden>Batal</button> <span id="keyResult" role="status"></span>
-<p>Gemini menerima komentar tersaring tanpa nama akun serta teks untuk dibacakan. Hindari data pribadi. Simulasi manual dan tes suara memakai kuota jika ada key. Warga demo otomatis memakai template dan suara perangkat.</p>
-</details>
-<details><summary>Daftar profesi</summary><p id="list"></p></details>
-</section>
-<section id="audio" hidden>
-<h2>Suara wali kota</h2>
-<label>Layanan suara <select id="provider" aria-label="Layanan suara"><option value="andika">Microsoft Andika • offline</option><option value="auto">Otomatis</option><option value="eleven">ElevenLabs Flash</option><option value="gemini">Gemini</option><option value="azure">Azure Ardi</option><option value="local">Cache + perangkat</option><option value="off">Tanpa suara</option></select></label>
-<select id="voice" aria-label="Suara Gemini"><option value="Puck">Gemini • Puck</option><option value="Achird">Gemini • Achird</option><option value="Kore">Gemini • Kore</option><option value="Aoede">Gemini • Aoede</option></select>
-<div id="andikaBox" class="stack"><label>Emosi untuk tes suara <select id="emotion"><option value="senang">Senang</option><option value="marah">Marah</option><option value="kaget">Kaget</option><option value="jahil">Jahil</option><option value="sedih">Sedih</option><option value="tertawa">Tertawa</option><option value="santai">Santai</option></select></label><div class="note" id="andikaStatus"></div><p>Andika membaca komentar sebelum jawaban. Emosi jawaban dipilih otomatis. Jika Andika belum ada, jalankan Pasang-Andika.bat.</p></div>
-<div class="actions"><button id="listen" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg> Tes suara</button><button id="currentLine">Tes dialog aktif</button></div>
-<div id="audioInfo" role="status"></div>
-<div class="sub"><div class="between"><h3>Volume efek</h3><output for="sfx" id="level"></output></div>
-<input aria-label="Volume efek" type="range" min="0" max="100" id="sfx">
-<div class="cols"><select id="sound" aria-label="Efek suara"><option value="desk">Gebrak meja</option><option value="zap">Setrum</option><option value="ghost">Hantu</option><option value="kick">Tendangan</option><option value="ufo">UFO</option><option value="rocket">Roket</option></select><button id="playSfx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg> Tes efek</button></div></div>
-<details><summary>Atur ElevenLabs dan Azure</summary>
-<p>Gunakan Voice ID penutur Indonesia untuk ElevenLabs. Untuk Azure, isi region resource Speech. Key hanya disimpan selama sesi server.</p>
-<input id="elevenKey" aria-label="API key ElevenLabs" type="password" autocomplete="off" placeholder="Key ElevenLabs">
-<input id="elevenDetail" aria-label="ElevenLabs Voice ID" placeholder="Voice ID">
-<button id="elevenSave">Simpan ElevenLabs</button>
-<div><input id="azureKey" aria-label="Key Azure Speech" type="password" autocomplete="off" placeholder="Key Azure Speech">
-<input id="azureDetail" aria-label="Region Azure" placeholder="southeastasia"></div>
-<button id="azureSave">Simpan Azure</button>
-<p id="ttsResult" role="status"></p>
-<p>Otomatis memakai cache lebih dulu, lalu mencoba ElevenLabs, Gemini dan Azure Ardi. Layanan suara menerima teks jawaban dan bisa memakai kuota. Cache lokal menyimpan hingga 128 klip selama 30 hari.</p>
-</details>
-<p id="ttsStatus"></p>
-</section>
-<section id="connect" hidden>
-<h2>Kontrol host dari HP</h2>
-<p>Gunakan Wi-Fi pribadi yang sama dengan PC. Hanya satu HP per sesi. Jangan tampilkan kode di siaran.</p>
-<label id="hpSelect">Jaringan<select id="hpIP"></select></label>
-<div class="row"><button class="primary" id="hpStart">Buat kode</button><button id="hpStop" hidden>Putuskan akses</button></div>
-<div class="note" id="hpNote" hidden>
-<strong id="hpURL" style="overflow-wrap:anywhere"></strong>
-<a id="hpLocal" href="/hp" target="_blank" hidden>Buka kontrol di PC ↗</a>
-<div id="hpCode" style="font-size:20px;font-weight:700"></div>
-<details id="hpTLS"><summary>Sertifikat HTTPS</summary>
-<p>Gunakan sertifikat tepercaya untuk mikrofon. Cocokkan sidik jari SHA-256 dengan PC sebelum memasangkan perangkat.</p>
-<small id="hpPrint" style="overflow-wrap:anywhere"></small></details>
-</div>
-<p role="status" id="hpError"></p>
-<h2>Koneksi TikFinity</h2>
-<div class="note"><strong id="connection"></strong><div id="info"></div></div>
-<button id="probe" class="primary">Tes koneksi TikFinity</button>
-<div id="probeResult" role="status"></div>
-<p>Tes memeriksa koneksi ke TikFinity Desktop. Untuk memastikan sesi TikTok aktif, cek waktu event terakhir.</p>
-<div class="sub"><h3>Filter spam otomatis</h3>
-<p id="spamStats"></p>
-<p>Saat LIVE, satu akun bisa antre sekali dalam 15 detik. Komentar yang sama dijeda 90 detik. Sambutan follow hanya sekali per akun sampai server dimulai ulang. Tes komentar tidak dibatasi oleh jeda ini.</p></div>
-<div class="sub"><h3>Sumber TikTok LIVE Studio</h3>
-<div class="row"><a id="link" target="_blank" href="/game"></a><button id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg> Salin</button></div>
-<div id="copied" role="status"></div>
-<p>Tambahkan satu sumber Link tanpa akhiran #portrait dan aktifkan audionya. Gunakan 1080 × 1920 untuk portrait atau 1920 × 1080 untuk landscape dan Dual Layout.</p>
-<details><summary>Jika layar hitam di LIVE Studio</summary>
-<p>Atur sumber Link ke 1080 × 1920 dan muat ulang. Jika masih hitam, coba <a href="/game#ringan" target="_blank">Portrait ringan 2D</a>.</p>
-<p>Untuk 3D, buka Jendela-Game.bat lalu pilih Tangkapan Jendela di LIVE Studio dan pilih Kota Teluk • LIVE. Gunakan satu sumber audio. Uji komentar dari panel untuk mendengar jawaban.</p></details>
-<p>Untuk Dual Layout, pusatkan gambar di tampilan portrait dan perbesar sampai tinggi layar terisi. Tombol pratinjau hanya mengubah panel ini.</p>
-</div></section></div>
-<div class="card quick"><button data-go="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z"/></svg> <span id="aiQuick">Pengaturan AI</span></button><button data-go="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></svg> <span id="voiceQuick">Audio</span></button><button data-go="connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4M8 10l-4 4a4 4 0 0 0 6 6l4-4M16 14l4-4a4 4 0 0 0-6-6l-4 4"/></svg> LIVE Studio</button></div>
-</div>
-<aside class="card" id="queue">
-<div class="between"><h2>Antrean warga</h2><span class="count" id="queueCount">0</span></div>
-<div id="now"><span class="kicker">Sedang dilayani</span><div id="current"></div><p id="viewerComment" style="font-weight:600;margin-bottom:6px"></p><p id="dialog"></p><div id="source"></div></div>
-<div class="between"><strong>Berikutnya</strong><small id="remaining"></small></div>
-<div id="waiting"></div></aside>
-</main>
-<script src="/speech.js"></script><script>
-const $=id=>document.getElementById(id)
-function choose(id){
- for(const b of document.querySelectorAll('nav button')){
-  $(b.dataset.go).hidden=b.dataset.go!==id
-  b.setAttribute('aria-pressed',String(b.dataset.go===id))
- }
- if(id==='game')$('ai').parentElement.open=true
-}
-for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>choose(b.dataset.go)
-for(const b of document.querySelectorAll('.examples button'))b.onclick=()=>{
- $('job').value=''
- $('comment').value=b.textContent
- $('comment').focus()
-}
-$('comment').oninput=()=>{$('job').value=''}
-$('copy').onclick=async()=>{
- let copied=false
- try{await navigator.clipboard.writeText($('link').href);copied=true}
- catch{
-  const range=document.createRange()
-  range.selectNodeContents($('link'))
-  getSelection().removeAllRanges()
-  getSelection().addRange(range)
-  try{copied=document.execCommand('copy')}catch{}
- }
- $('copied').textContent=copied?'Alamat game disalin.':'Tekan Ctrl+C untuk menyalin alamat yang dipilih.'
-}
-function person(p,index){
- const row=document.createElement('div')
- row.className='who'
- if(index){
-  const num=document.createElement('em')
-  num.textContent=index
-  row.append(num)
- }
- const id=Number(p.id)||0,shirt=['#ed7963','#028878','#8880d1','#3b8cd6','#e8a13d'][id%5],skin=['#eda374','#ba7959','#ffd09c'][id%3]
- const hair=['#352e3a','#7e4528','#302324','#55322e'][id%4]
- const avatar=document.createElement('span')
- avatar.style.display='flex'
- avatar.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="'+shirt+'" opacity=".18"/><path d="M5 32v-6h5v-3h12v3h5v6" fill="'+shirt+'"/><path d="M6 8h20v14h-4v3H10v-3H6z" fill="'+skin+'"/><path d="M5 6h4V3h14v3h4v9h-3v-4H13v2H8v3H5z" fill="'+hair+'"/><path d="M10 15h3v4h-3zm9 0h3v4h-3zM14 21h4v1h-4z" fill="#302432"/></svg>'
- if(p.photo){
-  const img=new Image(34,34)
-  img.referrerPolicy='no-referrer'
-  img.alt=''
-  img.style.cssText='object-fit:cover;border-radius:50%'
-  img.onload=()=>avatar.replaceChildren(img)
-  img.src=p.photo
- }
- const content=document.createElement('div'),name=document.createElement('strong'),job=document.createElement('small')
- name.textContent=p.name
- job.textContent=p.gift?'Gift • '+p.giftName:p.chat?'Obrolan':p.job
- content.append(name,job)
- row.append(avatar,content)
- return row
-}
-let lastQueue='',joining=false
-function session(s){
- $('alert').textContent=''
- $('mode').disabled=false
- $('modeTag').textContent=s.demo?'DEMO':'LIVE'
- for(const id of ['mode','modeTag'])$(id).classList.toggle('live',!s.demo)
- $('status').classList.toggle('ok',s.connected)
- $('connection').textContent=s.connected?'Terhubung ke TikFinity Desktop':'TikFinity Desktop terputus'
- $('total').textContent=$('queueCount').textContent=s.waiting
- $('accepted').textContent=s.count
- $('rejected').textContent=s.rejected
- $('remaining').textContent=s.waiting>10?'9 dari '+(s.waiting-1):''
- $('aiQuick').textContent=s.ai.keys?'Gemini · '+s.ai.keys+' key':'Templat'
- $('voiceQuick').textContent=$('provider').selectedOptions[0]?.textContent||'Suara'
- const q=s.queue,stamp=JSON.stringify(q.map(p=>[p.name,p.job,p.id,p.photo]))
- if(lastQueue!==stamp){
-  lastQueue=stamp
-  $('current').replaceChildren()
-  if(q.length)$('current').append(person(q[0],0))
-  $('waiting').replaceChildren(...q.slice(1).map((p,i)=>person(p,i+1)))
-  if(q.length<2)$('waiting').textContent='Belum ada antrean berikutnya.'
- }
- $('viewerComment').textContent=q[0]?.gift?'🎁 '+q[0].giftName+' ×'+q[0].amount:s.commentText?'“'+s.commentText+'”':''
- $('dialog').textContent=q[0]?.line||'Belum ada penonton yang dilayani.'
- if(q[0]?.commentClip&&s.mode==='andika'&&s.now-s.start<2650+(q[0].delay||0))$('source').textContent='Andika • Membaca komentar'
- if(s.follow){
-  $('viewerComment').textContent='🛸 '+s.follow.name
-  $('dialog').textContent=s.follow.line
-  $('source').textContent=s.voice==='off'?'Follow • Senyap':'Follow • Ucapan terima kasih'
- }
- $('testHelp').className=s.demo?'':'note notice'
-}
-async function setting(data){
- try{
-  const r=await send(data)
-  if(!r.ok)throw Error()
-  return true
- }catch{$('alert').textContent='Perubahan belum tersimpan. Periksa koneksi ke server.';return false}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --bg:#edf3f4;
+  --surface:#ffffff;
+  --surface-soft:#f5f9fa;
+  --ink:#132a32;
+  --mute:#567079;
+  --line:#d9e5e7;
+  --line-strong:#c1d4d8;
+  --sea:#007a70;
+  --sea-hover:#00625a;
+  --sea-soft:#e4f6f3;
+  --navy:#0f2831;
+  --amber:#ffca57;
+  --amber-hover:#ffd97d;
+  --rose:#d9465f;
+  --rose-soft:#fff0f3;
+  --blue:#2563eb;
+  --blue-soft:#eff5ff;
+  --violet:#6d44c9;
+  --violet-soft:#f4f0ff;
+  --shadow-sm:0 1px 3px rgba(15,40,49,.05);
+  --shadow-md:0 8px 24px rgba(15,40,49,.08);
+  --shadow-lg:0 20px 50px rgba(10,28,35,.26);
+  --radius:14px;
+  --header-h:58px;
 }
 
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+h1,h2,h3,h4,p,figure{margin:0}
+h1{font-size:18px;font-weight:750;letter-spacing:-.4px}
+h2{font-size:15px;font-weight:700;letter-spacing:-.2px}
+h3{font-size:13.5px;font-weight:700}
+p,small,.muted{color:var(--mute);font-size:12.5px}
+small{display:block}
+svg{width:16px;height:16px;flex:none;vertical-align:middle}
+
+button,select,input,a{
+  font:inherit;
+  color:inherit;
+  border-radius:10px;
+  min-width:0;
+}
+button,a{
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:7px 12px;
+  font-weight:600;
+  font-size:13px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .08s,box-shadow .15s;
+  white-space:nowrap;
+}
+button:hover:not(:disabled),a:hover{background:#f2faf8;border-color:#96cec6}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input:not([type=checkbox]):not([type=range]),select{
+  width:100%;
+  height:36px;
+  padding:0 10px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  font-size:13px;
+  font-weight:500;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:not([type=checkbox]):not([type=range]):focus,select:focus{
+  outline:none;
+  border-color:var(--sea);
+  box-shadow:0 0 0 3px rgba(0,122,112,.14);
+}
+input::placeholder{color:#7f969e;font-weight:400}
+input{accent-color:var(--sea)}
+:focus-visible{outline:2.5px solid rgba(0,122,112,.5);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:600;font-size:12px;color:#355059}
+
+.primary{background:var(--sea);color:#fff;border-color:transparent}
+.primary:hover:not(:disabled){background:var(--sea-hover);border-color:transparent}
+.danger{background:#fff1f1;color:#b83227;border-color:#f3c8c5}
+.danger:hover:not(:disabled){background:#ffe3e1;border-color:#e8aba6}
+.ghost{border-color:transparent;background:transparent}
+.ghost:hover:not(:disabled){background:rgba(0,122,112,.08);border-color:transparent}
+
+.row,.between{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.stack{display:grid;gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols>*{min-width:0}
+
+/* Top Bar */
+header{
+  height:var(--header-h);
+  flex:none;
+  background:var(--navy);
+  color:#fff;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-shadow:0 2px 10px rgba(8,22,28,.16);
+  z-index:10;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:34px;height:34px;border-radius:9px}
+.brand-text{display:flex;align-items:center;gap:10px}
+.brand-sub{border-left:1px solid rgba(255,255,255,.2);padding-left:10px;color:#9fc0c7;font-size:12.5px;font-weight:500}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:800;letter-spacing:.5px;
+  color:#ffdc85;background:rgba(255,204,82,.16);
+  padding:4px 10px;border-radius:999px;
+}
+.badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.live{color:#ff8f9a;background:rgba(254,104,117,.22)}
+
+.top-actions{display:flex;align-items:center;gap:8px;min-width:0}
+header a,header button.nav-pill{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  color:#e4f1f3;
+  padding:6px 11px;
+  font-size:12.5px;
+  border-radius:9px;
+}
+header a:hover,header button.nav-pill:hover{
+  background:rgba(255,255,255,.16);
+  border-color:rgba(255,255,255,.25);
+}
+#status{display:inline-flex;align-items:center;gap:7px}
+#status::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff8b73;flex:none}
+#status.ok::before{background:#52e5b2;box-shadow:0 0 0 3px rgba(82,229,178,.22)}
+
+#mode{
+  background:var(--amber);color:#1a2f35;border:0;
+  padding:7px 15px;font-weight:700;font-size:13px;
+}
+#mode:hover:not(:disabled){background:var(--amber-hover)}
+#mode.live{background:#ffffff;color:var(--navy)}
+#mode.live:hover:not(:disabled){background:#e9f4f5}
+
+/* Floating Alert */
+#alert:not(:empty){
+  position:fixed;top:calc(var(--header-h) + 8px);left:50%;transform:translateX(-50%);
+  z-index:60;background:#fff0ea;color:#992e15;border:1px solid #f4c2b2;
+  padding:8px 16px;border-radius:999px;font-weight:600;font-size:12.5px;
+  box-shadow:var(--shadow-md);
+}
+
+/* Main 3-Column No-Scroll Workspace */
+main{
+  flex:1;
+  min-height:0;
+  width:100%;
+  max-width:1520px;
+  margin:0 auto;
+  padding:12px 16px 14px;
+  display:grid;
+  grid-template-columns:minmax(270px,315px) minmax(420px,1fr) minmax(275px,335px);
+  gap:14px;
+}
+main.wide-mode{
+  grid-template-columns:minmax(360px,450px) minmax(400px,1fr) minmax(265px,315px);
+}
+main>*{min-width:0;min-height:0}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+}
+
+/* Left Column: Game Preview */
+#monitor{
+  display:flex;
+  flex-direction:column;
+  padding:12px;
+  gap:10px;
+  height:100%;
+  overflow:hidden;
+}
+.seg{
+  display:flex;
+  background:#eaf1f2;
+  padding:3px;
+  border-radius:9px;
+  gap:3px;
+}
+.seg button{
+  flex:1;
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  padding:5px 8px;
+  font-size:12px;
+  border-radius:7px;
+}
+.seg button[aria-pressed=true]{
+  background:#fff;
+  color:var(--sea);
+  box-shadow:0 1px 3px rgba(15,40,49,.12);
+}
+#openGame{
+  padding:5px 8px;
+  font-size:12px;
+  color:var(--sea);
+  border-color:transparent;
+  background:var(--sea-soft);
+}
+#openGame:hover{background:#d4efe9}
+
+.stage-wrap{
+  flex:1;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:#0e2330;
+  border-radius:10px;
+  position:relative;
+}
+figure{
+  position:relative;
+  height:100%;
+  max-width:100%;
+  aspect-ratio:9/16;
+  overflow:hidden;
+  background:#142e40;
+}
+iframe{border:0;width:100%;height:100%;display:block}
+#monitor.wide figure{
+  height:auto;
+  width:100%;
+  max-height:100%;
+  aspect-ratio:16/9;
+}
+#monitor.wide.guide figure::after{
+  content:'';
+  position:absolute;
+  inset:0 34.1796875%;
+  border-inline:1.5px dashed #fff;
+  box-shadow:0 0 0 120vw rgba(8,21,48,.48);
+  pointer-events:none;
+}
+#safe{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  padding:2px 2px 0;
+  cursor:pointer;
+}
+.preview-foot{
+  display:grid;
+  gap:5px;
+  text-align:center;
+  flex:none;
+}
+#monitorAudio{
+  width:100%;
+  padding:7px 10px;
+  font-size:12.5px;
+  background:var(--surface-soft);
+}
+#monitorAudio[aria-pressed=true]{
+  background:var(--sea-soft);
+  border-color:#93cfc6;
+  color:var(--sea);
+}
+#monitorHint{
+  font-size:11.5px;
+  line-height:1.3;
+  color:var(--mute);
+  min-height:15px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Center Column: Metrics + Modal Dock + Simulator */
+#center{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  height:100%;
+  min-height:0;
+}
+
+/* Metrics Row */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  flex:none;
+}
+.metric{
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.metric-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;flex:none;
+  background:var(--sea-soft);color:var(--sea);
+}
+.metric-icon svg{width:18px;height:18px}
+.metric.m-queue .metric-icon{background:var(--blue-soft);color:var(--blue)}
+.metric.m-rej .metric-icon{background:var(--rose-soft);color:var(--rose)}
+.metric.m-mayor .metric-icon{background:#fff6dc;color:#b87400}
+.metric-body{min-width:0}
+.metric small{font-size:11.5px;color:var(--mute)}
+.metric strong{
+  display:block;font-size:20px;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.metric.m-mayor strong{font-size:15px;line-height:1.45}
+
+/* Modal Launcher Dock */
+.dock{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  flex:none;
+}
+.dock-btn{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:9px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  text-align:left;
+  box-shadow:var(--shadow-sm);
+}
+.dock-btn:hover{
+  background:#f4fbfa;
+  border-color:#88cbc1;
+  box-shadow:0 4px 12px rgba(0,122,112,.09);
+}
+.dock-ico{
+  width:30px;height:30px;border-radius:8px;
+  display:grid;place-items:center;flex:none;
+  background:var(--sea-soft);color:var(--sea);
+}
+.dock-btn[data-modal="audio"] .dock-ico{background:#eef4ff;color:#3b5ccc}
+.dock-btn[data-modal="connect"] .dock-ico{background:#fff3e6;color:#c26114}
+.dock-btn[data-modal="hp"] .dock-ico{background:var(--violet-soft);color:var(--violet)}
+.dock-text{min-width:0;display:grid;gap:1px}
+.dock-text b{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-text span{font-size:11.5px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Simulator Card */
+#simCard{
+  flex:1;
+  min-height:0;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow:hidden;
+}
+#simCard.live-warn{
+  border-color:#f2c97d;
+  background:linear-gradient(180deg,#fffdf7 0%,#ffffff 34%);
+}
+.sim-head-wrap{display:grid;gap:3px}
+.sim-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sim-pill{
+  font-size:11.5px;font-weight:600;
+  padding:3px 9px;border-radius:999px;
+  background:var(--sea-soft);color:var(--sea);
+}
+#simCard.live-warn .sim-pill{background:#fff1cc;color:#8a5600}
+
+.sim-grid3{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:9px}
+.sim-grid3>*{min-width:0}
+
+.action-group{display:grid;gap:7px}
+.group-label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.eventRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.eventRow button{padding:8px 6px;font-size:12.5px}
+#like{color:#b0224a;background:#fff1f5;border-color:#f5cdd9}
+#like:hover:not(:disabled){background:#ffe3eb}
+#share{color:#175b99;background:#edf6ff;border-color:#cbe1f5}
+#share:hover:not(:disabled){background:#dceeff}
+#follow{color:#613da2;background:#f5f0ff;border-color:#ddd0f5}
+#follow:hover:not(:disabled){background:#ebe2ff}
+
+#gifts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gifts button{background:#fafcfd;border-color:var(--line);font-size:12.5px;padding:8px 5px}
+#gifts button:hover:not(:disabled){background:#eef8f6;border-color:#98cfc7}
+
+.comment-bar{display:flex;gap:8px;align-items:center}
+.comment-bar input{flex:1;height:38px}
+.comment-bar .primary{height:38px;padding:0 16px;flex:none}
+
+.examples{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.examples span{font-size:11.5px;color:var(--mute);margin-right:2px}
+.examples button{
+  border-radius:999px;font-weight:500;font-size:12px;
+  color:#2b5157;background:#f1f7f7;border-color:#dde9ea;
+  padding:4px 10px;
+}
+.examples button:hover{background:var(--sea-soft);border-color:#9bd2ca}
+
+.sim-foot{
+  margin-top:auto;
+  display:flex;align-items:center;gap:10px;
+  min-height:32px;
+}
+#result:not(:empty){
+  width:100%;background:var(--sea-soft);color:#145b53;
+  border:1px solid #bfe6df;
+  padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#result:empty{display:none}
+#testHelp{font-size:12px;color:var(--mute);line-height:1.35}
+#simCard.live-warn #testHelp{
+  color:#85520c;background:#fff4d4;padding:6px 10px;border-radius:8px;margin-top:3px;
+}
+
+/* Right Column: Queue */
+#queue{
+  display:flex;
+  flex-direction:column;
+  padding:14px;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+.count{
+  color:var(--sea);background:var(--sea-soft);
+  font-weight:800;padding:2px 9px;border-radius:999px;font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+#now{
+  margin:10px 0 12px;
+  padding:12px;
+  background:linear-gradient(135deg,#e7f7f3 0%,#f2fbf9 100%);
+  border:1px solid #cdebe4;
+  border-radius:12px;
+  flex:none;
+}
+.kicker{font-size:10.5px;color:var(--sea);font-weight:800;letter-spacing:.9px;text-transform:uppercase}
+#now .who{margin:8px 0 6px}
+#viewerComment{font-weight:650;font-size:12.5px;color:var(--ink);margin-bottom:4px;overflow-wrap:anywhere}
+#dialog{
+  font-size:12.5px;color:#214b47;line-height:1.4;
+  overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+#source{
+  font-size:11.5px;margin-top:7px;color:#4f6b6d;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.who{display:flex;align-items:center;gap:9px;min-width:0}
+.who>div{min-width:0;flex:1}
+.who strong,.who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who strong{font-size:13px}
+.who small{font-size:11.5px;text-transform:capitalize}
+.who svg{width:32px;height:32px;border-radius:8px}
+.who em{font:700 11.5px system-ui;color:#7a9399;width:16px;text-align:center;flex:none}
+
+#waiting{
+  flex:1;
+  min-height:0;
+  margin-top:6px;
+  overflow-y:auto;
+  padding-right:4px;
+  scrollbar-width:thin;
+  scrollbar-color:#c6d8da transparent;
+}
+#waiting .who{padding:7px 2px;border-bottom:1px solid #eef3f4}
+#waiting .who:last-child{border-bottom:0}
+.empty-queue{padding:24px 8px;text-align:center;color:var(--mute);font-size:12.5px}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(12,31,38,.52);
+  backdrop-filter:blur(4px);
+  display:grid;
+  place-items:center;
+  padding:18px;
+  animation:fadeIn .14s ease-out;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+.modal{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow-lg);
+  width:min(100%,680px);
+  max-height:calc(100vh - 36px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  animation:modalIn .16s ease-out;
+}
+.modal.sm{width:min(100%,460px)}
+.modal.lg{width:min(100%,780px)}
+
+.modal-head{
+  padding:14px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:#fafcfd;
+  flex:none;
+}
+.modal-title{display:flex;align-items:center;gap:10px}
+.modal-title .dock-ico{width:30px;height:30px}
+.modal-close{
+  width:32px;height:32px;padding:0;border-radius:8px;
+  border:1px solid transparent;background:transparent;color:var(--mute);
+  font-size:18px;line-height:1;
+}
+.modal-close:hover{background:#edf3f4;color:var(--ink);border-color:var(--line)}
+
+.modal-body{
+  padding:16px 18px 18px;
+  overflow-y:auto;
+  display:grid;
+  gap:14px;
+  scrollbar-width:thin;
+  scrollbar-color:#c6d8da transparent;
+}
+.modal-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.modal-cols>*{min-width:0}
+
+.panel-box{
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px 14px;
+  display:grid;
+  gap:10px;
+}
+.panel-box h3{font-size:13.5px;color:var(--ink)}
+
+.note,[role=status]:not(:empty){
+  background:#e9f6f3;
+  color:#175c54;
+  border-radius:9px;
+  padding:8px 11px;
+  overflow-wrap:anywhere;
+  font-size:12.5px;
+}
+[role=status]:empty{display:none}
+.notice{background:#fff5da;color:#85520c}
+
+details{
+  padding:9px 12px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--surface);
+}
+summary{cursor:pointer;font-weight:650;font-size:12.5px;color:var(--sea);user-select:none}
+details>*:not(summary){margin-top:9px}
+
+#keyList{display:grid;gap:6px;max-height:110px;overflow-y:auto}
+#keyList>div{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#fff;border:1px solid var(--line);border-radius:8px;
+  padding:5px 9px;font-size:12.5px;
+}
+#keyList .key-btns{display:flex;gap:5px;flex:none}
+#keyList button{font-size:11.5px;padding:4px 8px}
+#keyList button:last-child{color:#b53c2b}
+
+.job-chips{
+  display:flex;flex-wrap:wrap;gap:5px;
+  max-height:115px;overflow-y:auto;
+}
+.job-chips span{
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;font-size:11.5px;color:#35565e;text-transform:capitalize;
+}
+
+#link{
+  word-break:break-all;flex:1;background:#fff;
+  font-size:12.5px;font-weight:500;padding:7px 10px;
+  justify-content:flex-start;
+}
+#sfx{width:100%;height:20px;padding:0;margin:0;cursor:pointer}
+output{color:var(--sea);font-weight:700;font-size:13px}
+
+.hp-code-box{
+  background:#fff;border:1px dashed #8bcac1;border-radius:10px;
+  padding:10px 12px;text-align:center;
+}
+#hpCode{font-size:20px;font-weight:800;letter-spacing:.6px;color:var(--navy)}
+
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+
+/* Responsive fallback for small viewports */
+@media(max-width:1080px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dock{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sim-grid3{grid-template-columns:1fr 1fr}
+  .sim-grid3>label:last-child{grid-column:span 2}
+  .brand-sub{display:none}
+}
+@media(max-width:940px),(max-height:600px){
+  body{overflow:auto;height:auto}
+  main,main.wide-mode{
+    height:auto;
+    grid-template-columns:1fr;
+    max-width:760px;
+  }
+  .stage-wrap{height:440px}
+  #waiting{max-height:280px}
+  .modal-cols{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  header{height:auto;flex-wrap:wrap;padding:10px 12px}
+  .top-actions{flex-wrap:wrap}
+  #gifts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sim-grid3{grid-template-columns:1fr}
+  .sim-grid3>label:last-child{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#51d5be"/>
+      <path fill="#113944" d="M0 31h40v9H0zM13 14h14v3H13zM18 3h4v5h-4z"/>
+      <path fill="#fff7d6" d="M15 17h10v7h2v7H13v-7h2zM16 9h8v5h-8zM4 33h11v2H4zm16 3h10v2H20z"/>
+      <path fill="#f46341" d="M13 8h14v3H13zM16 5h8v3h-8zM15 20h10v5H15z"/>
+      <path fill="#ffcd57" d="M18 11h4v3h-4zM3 12h8v2H3zm26 0h8v2h-8z"/>
+    </svg>
+    <div class="brand-text">
+      <h1>Kota Teluk</h1>
+      <span class="brand-sub">Panel Host</span>
+      <b id="modeTag" class="badge">…</b>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a href="/world" target="_blank" rel="noopener">Jelajah kota ↗</a>
+    <a href="/story" target="_blank" rel="noopener">Studio cerita ↗</a>
+    <button id="status" class="nav-pill" data-modal="connect" title="Buka pengaturan koneksi">Menghubungkan…</button>
+    <button id="mode" disabled>Pilih mode</button>
+  </div>
+</header>
+
+<div id="alert" role="alert"></div>
+
+<main id="workspace">
+  <!-- LEFT: Game Preview -->
+  <aside class="card" id="monitor">
+    <div class="between">
+      <h2>Pratinjau Game</h2>
+      <a id="openGame" target="_blank" href="/game#portrait">Buka game ↗</a>
+    </div>
+    <div class="seg" role="group" aria-label="Orientasi pratinjau">
+      <button id="tall" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20H6zM11 19h2"/></svg>
+        Portrait
+      </button>
+      <button id="wide" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2z"/></svg>
+        Landscape
+      </button>
+    </div>
+    <div class="stage-wrap">
+      <figure><iframe src="/game" title="Pratinjau game"></iframe></figure>
+    </div>
+    <label id="safe" hidden><input type="checkbox" id="guide"> Tandai area portrait (Dual Layout)</label>
+    <div class="preview-foot">
+      <button id="monitorAudio" aria-pressed="false">Aktifkan audio pratinjau</button>
+      <p id="monitorHint">Matikan saat audio game sudah aktif di LIVE Studio.</p>
+    </div>
+  </aside>
+
+  <!-- CENTER: Metrics + Quick Modal Dock + Event Simulator -->
+  <div id="center">
+    <div class="metrics">
+      <div class="card metric m-queue">
+        <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21v-2a6 6 0 0 1 12 0v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg></div>
+        <div class="metric-body"><small>Antrean</small><strong id="total">–</strong></div>
+      </div>
+      <div class="card metric">
+        <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></div>
+        <div class="metric-body"><small>Diterima</small><strong id="accepted">–</strong></div>
+      </div>
+      <div class="card metric m-rej">
+        <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+        <div class="metric-body"><small>Ditolak</small><strong id="rejected">–</strong></div>
+      </div>
+      <div class="card metric m-mayor">
+        <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4z"/></svg></div>
+        <div class="metric-body"><small>Wali Kota</small><strong id="mayorName">–</strong></div>
+      </div>
+    </div>
+
+    <!-- Modal Launchers -->
+    <div class="dock" role="navigation" aria-label="Menu pengaturan">
+      <button class="dock-btn" data-modal="game">
+        <span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z"/></svg></span>
+        <span class="dock-text"><b>Game & AI</b><span id="aiQuick">Pengaturan AI</span></span>
+      </button>
+      <button class="dock-btn" data-modal="audio">
+        <span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></svg></span>
+        <span class="dock-text"><b>Audio & SFX</b><span id="voiceQuick">Suara</span></span>
+      </button>
+      <button class="dock-btn" data-modal="connect">
+        <span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4M8 10l-4 4a4 4 0 0 0 6 6l4-4M16 14l4-4a4 4 0 0 0-6-6l-4 4"/></svg></span>
+        <span class="dock-text"><b>Koneksi</b><span id="connectQuick">TikFinity</span></span>
+      </button>
+      <button class="dock-btn" data-modal="hp">
+        <span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <span class="dock-text"><b>Kontrol HP</b><span id="hpQuick">Siap</span></span>
+      </button>
+    </div>
+
+    <!-- Main Simulator Card -->
+    <section class="card" id="simCard" aria-label="Simulasi event">
+      <div class="sim-head-wrap">
+        <div class="sim-head">
+          <h2 id="testTitle">Tes Event</h2>
+          <span class="sim-pill" id="simPill">Mode Simulasi</span>
+        </div>
+        <p id="testHelp"></p>
+      </div>
+
+      <div class="sim-grid3">
+        <label>Nama penonton
+          <input id="user" value="Andi" maxlength="24" autocomplete="off">
+        </label>
+        <label>Contoh profesi
+          <select id="job"><option value="">Pilih profesi…</option></select>
+        </label>
+        <label id="outcomeBox">Hasil simulasi
+          <select id="outcome" aria-label="Hasil simulasi">
+            <option value="">Ikuti pengaturan</option>
+            <option value="accept">Diterima</option>
+            <option value="ghost">Ditolak • Hantu</option>
+            <option value="kick">Ditolak • Tendangan</option>
+            <option value="zap">Ditolak • Kesetrum</option>
+            <option value="ufo">Ditolak • UFO</option>
+            <option value="rocket">Ditolak • Roket</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="eventTools" class="action-group">
+        <span class="group-label">Interaksi & Gift Cepat</span>
+        <div class="eventRow">
+          <button id="like" data-event="like" disabled>♥ Like</button>
+          <button id="share" data-event="share" disabled>➤ Share</button>
+          <button id="follow" data-event="follow" disabled>🛸 Follow</button>
+        </div>
+        <div id="gifts" class="eventRow">
+          <button id="rose" data-gift="Rose" disabled>🌹 Mawar</button>
+          <button id="heart" data-gift="Finger Heart" disabled>🫰 Finger Heart</button>
+          <button id="party" data-gift="Parade" disabled>🎉 Parade</button>
+          <button id="otherGift" data-gift="Hadiah" disabled>🎁 Hadiah</button>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <span class="group-label">Kirim Komentar Penonton</span>
+        <div class="comment-bar">
+          <input id="comment" maxlength="160" placeholder="Tulis komentar penonton lalu tekan Enter…" autocomplete="off" aria-label="Komentar">
+          <button class="primary" id="join" disabled>Kirim komentar</button>
+        </div>
+        <div class="examples">
+          <span>Coba cepat:</span>
+          <button type="button">Aku mau jadi batu</button>
+          <button type="button">Halo Pak!</button>
+          <button type="button">Aku capek</button>
+        </div>
+      </div>
+
+      <div class="sim-foot">
+        <div id="result" role="status"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT: Live Queue -->
+  <aside class="card" id="queue">
+    <div class="between">
+      <h2>Antrean Warga</h2>
+      <span class="count" id="queueCount">0</span>
+    </div>
+    <div id="now">
+      <span class="kicker">Sedang dilayani</span>
+      <div id="current"></div>
+      <p id="viewerComment"></p>
+      <p id="dialog"></p>
+      <div id="source"></div>
+    </div>
+    <div class="between">
+      <strong style="font-size:12.5px">Berikutnya</strong>
+      <small id="remaining"></small>
+    </div>
+    <div id="waiting"></div>
+  </aside>
+</main>
+
+<!-- MODAL 1: GAME & AI -->
+<div class="modal-backdrop" id="modal-game" role="dialog" aria-modal="true" aria-labelledby="title-game" hidden>
+  <div class="modal lg">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="dock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z"/></svg></span>
+        <div>
+          <h2 id="title-game">Game & AI Wali Kota</h2>
+          <small>Aturan penerimaan warga dan manajemen kunci API Gemini</small>
+        </div>
+      </div>
+      <button class="modal-close" data-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cols">
+        <div class="stack">
+          <div class="panel-box">
+            <h3>Keputusan Wali Kota</h3>
+            <label>Aturan penerimaan
+              <select id="rate"><option value="ai">Otomatis • AI atau templat</option></select>
+            </label>
+            <div id="totals" class="note"></div>
+          </div>
+          <div class="panel-box">
+            <h3>Daftar Profesi Bawaan</h3>
+            <div id="list" class="job-chips"></div>
+          </div>
+        </div>
+        <div class="panel-box">
+          <h3 id="ai">Kunci API Gemini</h3>
+          <p id="keyStorageDesc">Gunakan kode proyek sama untuk key dari proyek Google yang sama. Key yang disimpan dari panel dienkripsi otomatis oleh sistem dan dimuat setiap kali server berjalan.</p>
+          <div id="keyList"></div>
+          <p id="keyNote"></p>
+          <div class="cols">
+            <label>Kode proyek<input id="group" aria-label="Kode proyek" placeholder="A" value="A" maxlength="48"></label>
+            <label>API key Gemini<input id="secret" aria-label="API key Gemini" type="password" autocomplete="off" placeholder="AIza…" maxlength="256"></label>
+          </div>
+          <div class="row">
+            <button id="add" class="primary">Tambah key</button>
+            <button id="cancelKey" hidden>Batal</button>
+          </div>
+          <div id="keyResult" role="status"></div>
+          <small>Gemini hanya menerima komentar tersaring tanpa nama akun. Warga demo otomatis memakai templat tanpa kuota API.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: AUDIO & SFX -->
+<div class="modal-backdrop" id="modal-audio" role="dialog" aria-modal="true" aria-labelledby="title-audio" hidden>
+  <div class="modal lg">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="dock-ico" style="background:#eef4ff;color:#3b5ccc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></svg></span>
+        <div>
+          <h2 id="title-audio">Audio & Efek Suara</h2>
+          <small>Pengaturan suara Wali Kota, tes dialog, dan volume efek penolakan</small>
+        </div>
+      </div>
+      <button class="modal-close" data-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cols">
+        <div class="panel-box">
+          <h3>Suara Wali Kota</h3>
+          <label>Layanan suara
+            <select id="provider" aria-label="Layanan suara">
+              <option value="andika">Microsoft Andika • offline</option>
+              <option value="auto">Otomatis (Cache & Cloud)</option>
+              <option value="eleven">ElevenLabs Flash</option>
+              <option value="gemini">Gemini TTS</option>
+              <option value="azure">Azure Ardi</option>
+              <option value="local">Cache + perangkat</option>
+              <option value="off">Tanpa suara</option>
+            </select>
+          </label>
+          <select id="voice" aria-label="Suara Gemini">
+            <option value="Puck">Gemini • Puck</option>
+            <option value="Achird">Gemini • Achird</option>
+            <option value="Kore">Gemini • Kore</option>
+            <option value="Aoede">Gemini • Aoede</option>
+          </select>
+          <div id="andikaBox" class="stack">
+            <label>Emosi untuk tes suara
+              <select id="emotion">
+                <option value="senang">Senang</option>
+                <option value="marah">Marah</option>
+                <option value="kaget">Kaget</option>
+                <option value="jahil">Jahil</option>
+                <option value="sedih">Sedih</option>
+                <option value="tertawa">Tertawa</option>
+                <option value="santai">Santai</option>
+              </select>
+            </label>
+            <div class="note" id="andikaStatus"></div>
+          </div>
+          <div class="row">
+            <button id="listen" class="primary" style="flex:1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>
+              Tes suara
+            </button>
+            <button id="currentLine" style="flex:1">Tes dialog aktif</button>
+          </div>
+          <div id="audioInfo" role="status"></div>
+          <small id="ttsStatus"></small>
+        </div>
+
+        <div class="stack">
+          <div class="panel-box">
+            <div class="between">
+              <h3>Volume Efek Suara</h3>
+              <output for="sfx" id="level">75%</output>
+            </div>
+            <input aria-label="Volume efek" type="range" min="0" max="100" id="sfx">
+            <div class="cols">
+              <select id="sound" aria-label="Efek suara">
+                <option value="desk">Gebrak meja</option>
+                <option value="zap">Setrum</option>
+                <option value="ghost">Hantu</option>
+                <option value="kick">Tendangan</option>
+                <option value="ufo">UFO</option>
+                <option value="rocket">Roket</option>
+              </select>
+              <button id="playSfx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>
+                Tes efek
+              </button>
+            </div>
+          </div>
+
+          <details>
+            <summary>Atur Key ElevenLabs & Azure (Sesi ini)</summary>
+            <p>Key hanya disimpan selama sesi server berjalan. Untuk permanen, tulis di file <code>.env</code>.</p>
+            <div class="cols">
+              <input id="elevenKey" aria-label="API key ElevenLabs" type="password" autocomplete="off" placeholder="Key ElevenLabs">
+              <input id="elevenDetail" aria-label="ElevenLabs Voice ID" placeholder="Voice ID Indonesia">
+            </div>
+            <button id="elevenSave">Simpan ElevenLabs</button>
+            <div class="cols">
+              <input id="azureKey" aria-label="Key Azure Speech" type="password" autocomplete="off" placeholder="Key Azure Speech">
+              <input id="azureDetail" aria-label="Region Azure" placeholder="southeastasia">
+            </div>
+            <button id="azureSave">Simpan Azure</button>
+            <div id="ttsResult" role="status"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: KONEKSI & LIVE STUDIO -->
+<div class="modal-backdrop" id="modal-connect" role="dialog" aria-modal="true" aria-labelledby="title-connect" hidden>
+  <div class="modal lg">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="dock-ico" style="background:#fff3e6;color:#c26114"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l4-4M8 10l-4 4a4 4 0 0 0 6 6l4-4M16 14l4-4a4 4 0 0 0-6-6l-4 4"/></svg></span>
+        <div>
+          <h2 id="title-connect">Koneksi TikFinity & LIVE Studio</h2>
+          <small>Status WebSocket TikFinity, link sumber game, dan filter spam</small>
+        </div>
+      </div>
+      <button class="modal-close" data-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cols">
+        <div class="stack">
+          <div class="panel-box">
+            <h3>Koneksi TikFinity Desktop</h3>
+            <div class="note">
+              <strong id="connection"></strong>
+              <div id="info"></div>
+            </div>
+            <button id="probe" class="primary">Tes koneksi TikFinity</button>
+            <div id="probeResult" role="status"></div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Filter Spam Otomatis</h3>
+            <p id="spamStats" style="font-weight:600;color:var(--ink)"></p>
+            <small>Saat LIVE, jeda 15 detik per akun dan 90 detik untuk komentar yang sama. Follow dibacakan sekali per akun.</small>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Sumber TikTok LIVE Studio</h3>
+          <div class="row">
+            <a id="link" target="_blank" href="/game"></a>
+            <button id="copy" class="primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg>
+              Salin
+            </button>
+          </div>
+          <div id="copied" role="status"></div>
+          <p>Tambahkan 1 sumber <strong>Link</strong> tanpa akhiran <code>#portrait</code> dan aktifkan audionya. Gunakan <strong>1080 × 1920</strong> (Portrait) atau <strong>1920 × 1080</strong> (Landscape / Dual Layout).</p>
+          <details>
+            <summary>Solusi jika layar hitam di LIVE Studio</summary>
+            <p>Atur ukuran sumber Link ke 1080 × 1920 lalu muat ulang. Jika masih hitam, gunakan <a href="/game#ringan" target="_blank" style="padding:2px 7px;font-size:12px">Mode ringan 2D ↗</a>.</p>
+            <p>Untuk 3D di Windows, jalankan <code>Jendela-Game.bat</code> lalu pakai Tangkapan Jendela (Window Capture) untuk <strong>Kota Teluk • LIVE</strong>.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 4: KONTROL HP -->
+<div class="modal-backdrop" id="modal-hp" role="dialog" aria-modal="true" aria-labelledby="title-hp" hidden>
+  <div class="modal sm">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="dock-ico" style="background:var(--violet-soft);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+        <div>
+          <h2 id="title-hp">Kontrol Host dari HP</h2>
+          <small>Sapa penonton, picu aksi, dan bicara lewat mikrofon HP</small>
+        </div>
+      </div>
+      <button class="modal-close" data-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Pastikan HP dan PC berada di jaringan Wi-Fi pribadi yang sama. Hanya 1 HP per sesi. Jangan tampilkan kode ini di layar siaran.</p>
+      <label id="hpSelect">Pilih alamat jaringan
+        <select id="hpIP"></select>
+      </label>
+      <div class="row">
+        <button class="primary" id="hpStart" style="flex:1">Buat kode akses</button>
+        <button class="danger" id="hpStop" style="flex:1" hidden>Putuskan akses</button>
+      </div>
+      <div class="panel-box" id="hpNote" hidden>
+        <strong id="hpURL" style="overflow-wrap:anywhere;text-align:center;color:var(--sea)"></strong>
+        <a id="hpLocal" href="/hp" target="_blank" class="primary" hidden>Buka kontrol lokal di PC ↗</a>
+        <div class="hp-code-box">
+          <div id="hpCode"></div>
+        </div>
+        <details id="hpTLS">
+          <summary>Sidik jari sertifikat HTTPS (SHA-256)</summary>
+          <p>Cocokkan sidik jari ini dengan perangkat sebelum memasangkan.</p>
+          <small id="hpPrint" style="overflow-wrap:anywhere;font-family:monospace"></small>
+        </details>
+      </div>
+      <div role="status" id="hpError" class="notice"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 5: KONFIRMASI -->
+<div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+  <div class="modal sm">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Konfirmasi</h2>
+      <button class="modal-close" id="confirmCancelX" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="font-size:13.5px;color:var(--ink)"></p>
+      <div class="confirm-actions">
+        <button id="confirmNo">Batal</button>
+        <button id="confirmYes" class="primary">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/speech.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+
+/* Modal System */
+let activeModal=null,confirmResolver=null
+function openModal(name){
+  closeModal()
+  const el=$('modal-'+name)
+  if(!el)return
+  el.hidden=false
+  activeModal=name
+  if(name==='game')manageKeys({action:'listKeys'})
+  if(name==='hp')hpManage('hpStatus')
+  const first=el.querySelector('button.modal-close, input, select')
+  first?.focus()
+}
+function closeModal(){
+  if(!activeModal)return
+  const el=$('modal-'+activeModal)
+  if(el)el.hidden=true
+  activeModal=null
+}
+for(const b of document.querySelectorAll('[data-modal]'))b.onclick=()=>openModal(b.dataset.modal)
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=closeModal
+for(const backdrop of document.querySelectorAll('.modal-backdrop')){
+  backdrop.addEventListener('click',e=>{
+    if(e.target!==backdrop)return
+    if(backdrop.id==='modal-confirm')resolveConfirm(false)
+    else closeModal()
+  })
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return
+  if(!$('modal-confirm').hidden)resolveConfirm(false)
+  else closeModal()
+})
+
+function askConfirm(title,msg,yesLabel='Lanjutkan',isDanger=false){
+  return new Promise(resolve=>{
+    confirmResolver=resolve
+    $('confirmTitle').textContent=title
+    $('confirmMsg').textContent=msg
+    $('confirmYes').textContent=yesLabel
+    $('confirmYes').className=isDanger?'danger':'primary'
+    $('modal-confirm').hidden=false
+    $('confirmYes').focus()
+  })
+}
+function resolveConfirm(ok){
+  $('modal-confirm').hidden=true
+  if(confirmResolver){const r=confirmResolver;confirmResolver=null;r(ok)}
+}
+$('confirmYes').onclick=()=>resolveConfirm(true)
+$('confirmNo').onclick=$('confirmCancelX').onclick=()=>resolveConfirm(false)
+
+/* Quick Example Chips */
+for(const b of document.querySelectorAll('.examples button'))b.onclick=()=>{
+  $('job').value=''
+  $('comment').value=b.textContent
+  $('comment').focus()
+}
+$('comment').oninput=()=>{$('job').value=''}
+
+/* Copy Link */
+$('copy').onclick=async()=>{
+  let copied=false
+  try{await navigator.clipboard.writeText($('link').href);copied=true}
+  catch{
+    const range=document.createRange()
+    range.selectNodeContents($('link'))
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    try{copied=document.execCommand('copy')}catch{}
+  }
+  $('copied').textContent=copied?'Alamat game berhasil disalin.':'Tekan Ctrl+C / Cmd+C untuk menyalin.'
+}
+
+/* Queue Person Row */
+function person(p,index){
+  const row=document.createElement('div')
+  row.className='who'
+  if(index){
+    const num=document.createElement('em')
+    num.textContent=index
+    row.append(num)
+  }
+  const id=Number(p.id)||0
+  const shirt=['#ed7963','#028878','#8880d1','#3b8cd6','#e8a13d'][id%5]
+  const skin=['#eda374','#ba7959','#ffd09c'][id%3]
+  const hair=['#352e3a','#7e4528','#302324','#55322e'][id%4]
+  const avatar=document.createElement('span')
+  avatar.style.display='flex'
+  avatar.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="'+shirt+'" opacity=".18"/><path d="M5 32v-6h5v-3h12v3h5v6" fill="'+shirt+'"/><path d="M6 8h20v14h-4v3H10v-3H6z" fill="'+skin+'"/><path d="M5 6h4V3h14v3h4v9h-3v-4H13v2H8v3H5z" fill="'+hair+'"/><path d="M10 15h3v4h-3zm9 0h3v4h-3zM14 21h4v1h-4z" fill="#302432"/></svg>'
+  if(p.photo){
+    const img=new Image(32,32)
+    img.referrerPolicy='no-referrer'
+    img.alt=''
+    img.style.cssText='object-fit:cover;border-radius:50%'
+    img.onload=()=>avatar.replaceChildren(img)
+    img.src=p.photo
+  }
+  const content=document.createElement('div'),name=document.createElement('strong'),job=document.createElement('small')
+  name.textContent=p.name
+  job.textContent=p.gift?'Gift • '+p.giftName:p.chat?'Obrolan':p.job
+  content.append(name,job)
+  row.append(avatar,content)
+  return row
+}
+
+/* State Render */
+let lastQueue='',joining=false,isMac=false
+function session(s){
+  isMac=s.platform==='darwin'
+  const offlineLabel=isMac?'Suara macOS':'Microsoft Andika'
+  const andikaOpt=$('provider').querySelector('option[value="andika"]')
+  if(andikaOpt)andikaOpt.textContent=offlineLabel+' • offline'
+  $('keyStorageDesc').textContent=isMac
+    ?'Gunakan kode proyek sama untuk key dari proyek Google yang sama. Key dienkripsi otomatis memakai macOS Keychain dan dimuat setiap kali server berjalan.'
+    :'Gunakan kode proyek sama untuk key dari proyek Google yang sama. Key dienkripsi otomatis memakai akun Windows dan dimuat setiap kali server berjalan.'
+  $('alert').textContent=''
+  $('mode').disabled=false
+  $('modeTag').textContent=s.demo?'DEMO':'LIVE'
+  for(const id of ['mode','modeTag'])$(id).classList.toggle('live',!s.demo)
+  $('simCard').classList.toggle('live-warn',!s.demo)
+  $('simPill').textContent=s.demo?'Mode Demo':'Tampil di LIVE (TES)'
+  $('status').classList.toggle('ok',s.connected)
+  $('connection').textContent=s.connected?'Terhubung ke TikFinity Desktop':'TikFinity Desktop terputus'
+  $('connectQuick').textContent=s.connected?'TikFinity OK':'Terputus'
+  $('total').textContent=$('queueCount').textContent=s.waiting
+  $('accepted').textContent=s.count
+  $('rejected').textContent=s.rejected
+  $('mayorName').textContent=s.previewMayor?.name||s.mayor||'Bu Sari'
+  $('remaining').textContent=s.waiting>10?'9 dari '+(s.waiting-1):''
+  $('aiQuick').textContent=s.ai.keys?'Gemini · '+s.ai.keys+' key':'Templat'
+  const shortVoice={andika:isMac?'macOS':'Andika',auto:'Otomatis',eleven:'ElevenLabs',gemini:'Gemini',azure:'Azure',local:'Lokal',off:'Senyap'}[s.mode]||'Audio'
+  $('voiceQuick').textContent=shortVoice+' · '+s.sfxVolume+'%'
+  const q=s.queue,stamp=JSON.stringify(q.map(p=>[p.name,p.job,p.id,p.photo]))
+  if(lastQueue!==stamp){
+    lastQueue=stamp
+    $('current').replaceChildren()
+    if(q.length)$('current').append(person(q[0],0))
+    if(q.length<2){
+      const empty=document.createElement('div')
+      empty.className='empty-queue'
+      empty.textContent='Belum ada antrean berikutnya.'
+      $('waiting').replaceChildren(empty)
+    }else{
+      $('waiting').replaceChildren(...q.slice(1).map((p,i)=>person(p,i+1)))
+    }
+  }
+  $('viewerComment').textContent=q[0]?.gift?'🎁 '+q[0].giftName+' ×'+q[0].amount:s.commentText?'“'+s.commentText+'”':''
+  $('dialog').textContent=q[0]?.line||'Belum ada penonton yang dilayani.'
+  if(q[0]?.commentClip&&s.mode==='andika'&&s.now-s.start<2650+(q[0].delay||0))$('source').textContent=offlineLabel+' • Membaca komentar'
+  if(s.follow){
+    $('viewerComment').textContent='🛸 '+s.follow.name
+    $('dialog').textContent=s.follow.line
+    $('source').textContent=s.voice==='off'?'Follow • Senyap':'Follow • Ucapan terima kasih'
+  }
+}
+
+async function setting(data){
+  try{
+    const r=await send(data)
+    if(!r.ok)throw Error()
+    return true
+  }catch{
+    $('alert').textContent='Perubahan belum tersimpan. Periksa koneksi ke server.'
+    return false
+  }
+}
+
+/* Preview Layout */
 $('link').textContent=$('link').href
 function previewLayout(wide){
- $('monitor').classList.toggle('wide',wide)
- $('safe').hidden=!wide
- $('wide').setAttribute('aria-pressed',String(wide))
- $('tall').setAttribute('aria-pressed',String(!wide))
- $('openGame').href=wide?'/game#landscape':'/game#portrait'
- $('openGame').textContent='Buka game ↗'
+  $('monitor').classList.toggle('wide',wide)
+  $('workspace').classList.toggle('wide-mode',wide)
+  $('safe').hidden=!wide
+  $('wide').setAttribute('aria-pressed',String(wide))
+  $('tall').setAttribute('aria-pressed',String(!wide))
+  $('openGame').href=wide?'/game#landscape':'/game#portrait'
 }
 $('wide').onclick=()=>previewLayout(true)
 $('tall').onclick=()=>previewLayout(false)
 $('guide').onchange=()=>$('monitor').classList.toggle('guide',$('guide').checked)
-fetch('/jobs').then(r=>r.json()).then(j=>{for(let v of j)$('job').add(new Option(v,v));$('list').textContent=j.join(', ')})
+
+/* Jobs & Rejection Rates */
+fetch('/jobs').then(r=>r.json()).then(j=>{
+  for(const v of j){
+    $('job').add(new Option(v,v))
+    const chip=document.createElement('span')
+    chip.textContent=v
+    $('list').append(chip)
+  }
+})
 let demo,activeLine=''
 for(let i=0;i<=100;i+=5)$('rate').add(new Option('Tolak '+i+'%',i))
 $('rate').onchange=()=>setting({action:'rate',rate:$('rate').value==='ai'?'ai':Number($('rate').value)})
+
+/* Live EventSource */
 const events=new EventSource('/events')
-events.onerror=()=>{$('alert').textContent='Koneksi server terputus. Menyambung kembali…';$('mode').disabled=$('join').disabled=true;$('status').classList.remove('ok');$('status').textContent='Server terputus'}
-events.onmessage=e=>{
- const s=JSON.parse(e.data)
- if(demo!==s.demo)$('result').textContent=''
- demo=s.demo
- activeLine=s.queue[0]?.line||''
- if(document.activeElement!==$('sfx'))$('sfx').value=s.sfxVolume
- $('level').textContent=$('sfx').value+'%'
- if(document.activeElement!==$('rate'))$('rate').value=s.aiDecides?'ai':s.rejectionRate
- $('totals').textContent=s.count+' diterima • '+s.rejected+' ditolak • '+(s.aiDecides?(s.ai.keys?'Mode AI':'Template, belum ada key'):'Peluang manual')
- if(s.ai){
- $('ai').textContent='Atur Gemini • '+s.ai.keys+' key • '+s.ai.ready+'/'+s.ai.projects+' proyek tersedia'
- $('source').textContent=[s.queue[0]?.source||'Menunggu komentar',s.voice==='off'?'Senyap':s.queue[0]?.sound].filter(Boolean).join(' • ')
- if(s.tts){
- $('andikaBox').hidden=s.mode!=='andika'
- $('voice').hidden=s.mode!=='gemini'&&s.mode!=='auto'
- $('andikaStatus').textContent='Andika • '+s.andikaStatus+' | Emosi aktif • '+(s.queue[0]?.emotion||'—')
- const configured=[s.tts.eleven&&'ElevenLabs',s.ai.keys&&'Gemini',s.tts.azure&&'Azure'].filter(Boolean)
- $('ttsStatus').textContent=(configured.length?'Key terpasang • '+configured.join(', '):'Belum ada key suara')+' | '+(s.tts.canWrite?'Cache '+s.tts.count+' klip • '+s.tts.hits+' dipakai':'Cache tidak bisa ditulis')
- if(!voicePending){
- if(document.activeElement!==$('voice'))$('voice').value=s.geminiVoice
- if(document.activeElement!==$('provider'))$('provider').value=s.mode
- }
- }
- }
- $('status').textContent='TikFinity '+(s.connected?'tersambung':'terputus')
- $('info').textContent='Event TikFinity • '+s.last
- $('spamStats').textContent='Follow baru '+s.followCount+' • Komentar disaring '+s.blockedChats+' • Follow berulang '+s.blockedFollows
- $('mode').textContent=demo?'Pindah ke LIVE':'Kembali ke demo'
- $('testTitle').textContent=demo?'Tes event Demo':'Tes event LIVE'
- $('testHelp').textContent=demo?'Isi nama dan pilih event. Hanya tombol komentar yang memerlukan teks atau profesi.':'Tes terlihat dan terdengar di LIVE dengan label TES. Simulasi tidak dikirim ke TikTok atau dihitung dalam statistik. Finger Heart mengganti wali kota selama 6 detik.'
- for(const button of eventButtons)button.disabled=button.dataset.busy==='1'
- $('join').textContent=demo?'Kirim komentar':'Tes komentar di LIVE'
- session(s)
- $('join').disabled=joining
- if(location.port==='3213'&&location.hostname!=='localtest.me'){
-  $('probe').disabled=true
-  $('join').disabled=!demo
-  if(!$('probeResult').firstChild){
-   const link=document.createElement('a')
-   link.href='http://localtest.me:3214/'
-   link.textContent='Buka panel baru untuk tes TikFinity dan komentar LIVE'
-   $('probeResult').append(link)
-  }
- }
+events.onerror=()=>{
+  $('alert').textContent='Koneksi server terputus. Menyambung kembali…'
+  $('mode').disabled=$('join').disabled=true
+  $('status').classList.remove('ok')
+  $('status').textContent='Server terputus'
+  $('connectQuick').textContent='Server putus'
 }
-function send(data){return fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uniqueId:$('user').value.trim(),...data})})}
+events.onmessage=e=>{
+  const s=JSON.parse(e.data)
+  if(demo!==s.demo)$('result').textContent=''
+  demo=s.demo
+  activeLine=s.queue[0]?.line||''
+  if(document.activeElement!==$('sfx'))$('sfx').value=s.sfxVolume
+  $('level').textContent=$('sfx').value+'%'
+  if(document.activeElement!==$('rate'))$('rate').value=s.aiDecides?'ai':s.rejectionRate
+  $('totals').textContent=s.count+' diterima • '+s.rejected+' ditolak • '+(s.aiDecides?(s.ai.keys?'Mode AI':'Templat (belum ada key)'):'Peluang manual')
+  if(s.ai){
+    $('ai').textContent='Kunci API Gemini • '+s.ai.keys+' key ('+s.ai.ready+'/'+s.ai.projects+' proyek siap)'
+    $('source').textContent=[s.queue[0]?.source||'Menunggu komentar',s.voice==='off'?'Senyap':s.queue[0]?.sound].filter(Boolean).join(' • ')
+    if(s.tts){
+      $('andikaBox').hidden=s.mode!=='andika'
+      $('voice').hidden=s.mode!=='gemini'&&s.mode!=='auto'
+      $('andikaStatus').textContent=(s.platform==='darwin'?'Suara macOS: ':'Andika: ')+s.andikaStatus+' • Emosi aktif: '+(s.queue[0]?.emotion||'—')
+      const configured=[s.tts.eleven&&'ElevenLabs',s.ai.keys&&'Gemini',s.tts.azure&&'Azure'].filter(Boolean)
+      $('ttsStatus').textContent=(configured.length?'Key siap: '+configured.join(', '):'Belum ada key suara cloud')+' • '+(s.tts.canWrite?'Cache '+s.tts.count+' klip ('+s.tts.hits+' dipakai)':'Cache nonaktif')
+      if(!voicePending){
+        if(document.activeElement!==$('voice'))$('voice').value=s.geminiVoice
+        if(document.activeElement!==$('provider'))$('provider').value=s.mode
+      }
+    }
+  }
+  $('status').textContent='TikFinity '+(s.connected?'tersambung':'terputus')
+  $('info').textContent='Event terakhir: '+s.last
+  $('spamStats').textContent='Follow baru: '+s.followCount+' • Komentar disaring: '+s.blockedChats+' • Follow berulang: '+s.blockedFollows
+  $('mode').textContent=demo?'Pindah ke LIVE':'Kembali ke Demo'
+  $('testTitle').textContent=demo?'Simulasi Event Demo':'Tes Event LIVE'
+  $('testHelp').textContent=demo?'Pilih nama lalu klik event atau tulis komentar untuk mencoba di layar.':'Tes tampil di LIVE dengan label TES & tidak masuk statistik. Finger Heart berlaku 6 detik.'
+  for(const button of eventButtons)button.disabled=button.dataset.busy==='1'
+  $('join').textContent=demo?'Kirim komentar':'Tes di LIVE'
+  session(s)
+  $('join').disabled=joining
+  if(location.port==='3213'&&location.hostname!=='localtest.me'){
+    $('probe').disabled=true
+    $('join').disabled=!demo
+    if(!$('probeResult').firstChild){
+      const link=document.createElement('a')
+      link.href='http://localtest.me:3214/'
+      link.textContent='Buka panel baru untuk tes TikFinity dan komentar LIVE'
+      $('probeResult').append(link)
+    }
+  }
+}
+
+function send(data){
+  return fetch('/control',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({uniqueId:$('user').value.trim(),...data})
+  })
+}
 
 $('join').disabled=true
+
+/* Mobile Host Control (HP) */
 let hpBusy=false
 async function hpManage(action){
- if(hpBusy)return
- hpBusy=true
- $('hpStart').disabled=$('hpStop').disabled=true
- try{
-  const r=await send({action,ip:$('hpIP').value})
-  if(!r.ok&&action==='hpStatus')throw Error('Mulai ulang server lewat Mulai.bat untuk memakai kontrol HP.')
-  const data=await r.json()
-  if(!r.ok)throw Error(data.error||'Server tidak merespons.')
-  if(action!=='hpStatus')$('hpError').textContent=''
-  if(data.addresses){
-   const ips=[...data.addresses,'127.0.0.1']
-   if(ips.join()!==Array.from($('hpIP').options,o=>o.value).join()){
-    $('hpIP').replaceChildren(...ips.map(ip=>new Option(ip==='127.0.0.1'?'Uji hanya di PC':'LAN • '+ip,ip)))
-   }
+  if(hpBusy)return
+  hpBusy=true
+  $('hpStart').disabled=$('hpStop').disabled=true
+  try{
+    const r=await send({action,ip:$('hpIP').value})
+    if(!r.ok&&action==='hpStatus')throw Error('Mulai ulang server untuk memakai kontrol HP.')
+    const data=await r.json()
+    if(!r.ok)throw Error(data.error||'Server tidak merespons.')
+    if(action!=='hpStatus')$('hpError').textContent=''
+    if(data.addresses){
+      const ips=[...data.addresses,'127.0.0.1']
+      if(ips.join()!==Array.from($('hpIP').options,o=>o.value).join()){
+        $('hpIP').replaceChildren(...ips.map(ip=>new Option(ip==='127.0.0.1'?'Uji hanya di PC':'LAN • '+ip,ip)))
+      }
+    }
+    const active=!!data.url,local=data.url==='/hp'
+    $('hpSelect').hidden=$('hpStart').hidden=active
+    $('hpStop').hidden=$('hpNote').hidden=!active
+    $('hpLocal').hidden=!local
+    $('hpURL').textContent=local?'':data.url||''
+    $('hpTLS').hidden=local
+    $('hpPrint').textContent=data.fingerprint||''
+    $('hpCode').textContent=data.code?'Kode '+data.code+' • berlaku 5 menit':data.online?'Host HP terhubung':data.paired?'Menunggu HP kembali':'Sesi habis. Buat kode baru.'
+    $('hpQuick').textContent=data.online?'Terhubung':data.code?'Ada kode':data.paired?'Terpasang':'Siap'
+  }catch(e){
+    $('hpError').textContent=e.message
+  }finally{
+    hpBusy=false
+    $('hpStart').disabled=$('hpStop').disabled=false
   }
-  const active=!!data.url,local=data.url==='/hp'
-  $('hpSelect').hidden=$('hpStart').hidden=active
-  $('hpStop').hidden=$('hpNote').hidden=!active
-  $('hpLocal').hidden=!local
-  $('hpURL').textContent=local?'':data.url||''
-  $('hpTLS').hidden=local
-  $('hpPrint').textContent=data.fingerprint||''
-  $('hpCode').textContent=data.code?'Kode '+data.code+' • berlaku 5 menit':data.online?'Host terhubung':data.paired?'Menunggu HP kembali':'Sesi habis. Putuskan lalu buat kode baru.'
- }catch(e){$('hpError').textContent=e.message}
- finally{hpBusy=false;$('hpStart').disabled=$('hpStop').disabled=false}
 }
 $('hpStart').onclick=()=>hpManage('hpStart')
 $('hpStop').onclick=()=>hpManage('hpStop')
 hpManage('hpStatus')
-setInterval(()=>{if(!$('connect').hidden)hpManage('hpStatus')},2500)
+setInterval(()=>{if(activeModal==='hp')hpManage('hpStatus')},2500)
+
+/* TikFinity Probe */
 $('probe').onclick=async()=>{
- $('probe').disabled=true
- $('probeResult').textContent='Menghubungi TikFinity…'
- try{
-  const r=await send({action:'testTikFinity'})
-  $('probeResult').textContent=await r.text()+' • '+new Date().toLocaleTimeString('id-ID')
- }catch{$('probeResult').textContent='Server game terputus.'}
- finally{$('probe').disabled=false}
+  $('probe').disabled=true
+  $('probeResult').textContent='Menghubungi TikFinity…'
+  try{
+    const r=await send({action:'testTikFinity'})
+    $('probeResult').textContent=await r.text()+' • '+new Date().toLocaleTimeString('id-ID')
+  }catch{$('probeResult').textContent='Server game terputus.'}
+  finally{$('probe').disabled=false}
 }
+
+/* Audio & SFX */
 let voicePending=false,preview=new Audio()
 const sampleSfx=new Audio()
 $('sfx').oninput=()=>{
- $('level').textContent=$('sfx').value+'%'
- sampleSfx.volume=Number($('sfx').value)/100
+  $('level').textContent=$('sfx').value+'%'
+  sampleSfx.volume=Number($('sfx').value)/100
 }
 $('sfx').onchange=()=>setting({action:'sfx',volume:Number($('sfx').value)})
 $('playSfx').onclick=()=>{
- preview.pause();synth?.cancel()
- sampleSfx.src='/sfx/'+$('sound').value+'.mp3'
- sampleSfx.volume=Number($('sfx').value)/100
- sampleSfx.play().catch(()=>{$('audioInfo').textContent='Efek tidak bisa diputar.'})
+  preview.pause();synth?.cancel()
+  sampleSfx.src='/sfx/'+$('sound').value+'.mp3'
+  sampleSfx.volume=Number($('sfx').value)/100
+  sampleSfx.play().catch(()=>{$('audioInfo').textContent='Efek tidak bisa diputar.'})
 }
 for(const provider of ['eleven','azure']){
- $(provider+'Save').onclick=async()=>{
-  const key=$(provider+'Key').value.trim(),detail=$(provider+'Detail').value.trim()
-  $(provider+'Key').value=''
-  try{
-   const r=await send({action:'ttsKey',provider,key,detail})
-   $('ttsResult').textContent=await r.text()
-  }catch{$('ttsResult').textContent='Server terputus.'}
- }
+  $(provider+'Save').onclick=async()=>{
+    const key=$(provider+'Key').value.trim(),detail=$(provider+'Detail').value.trim()
+    $(provider+'Key').value=''
+    try{
+      const r=await send({action:'ttsKey',provider,key,detail})
+      $('ttsResult').textContent=await r.text()
+    }catch{$('ttsResult').textContent='Server terputus.'}
+  }
 }
 $('provider').onchange=$('voice').onchange=async()=>{
- preview.pause();synth?.cancel()
- voicePending=true
- try{if(!await setting({action:'voice',voice:$('voice').value,provider:$('provider').value}))return
- $('audioInfo').textContent='Pilihan berlaku untuk dialog yang disiapkan berikutnya.'}
- finally{voicePending=false}
+  preview.pause();synth?.cancel()
+  voicePending=true
+  try{
+    if(!await setting({action:'voice',voice:$('voice').value,provider:$('provider').value}))return
+    $('audioInfo').textContent='Pilihan berlaku untuk dialog yang disiapkan berikutnya.'
+  }finally{voicePending=false}
 }
 $('listen').onclick=()=>previewSpeech(false)
 $('currentLine').onclick=()=>previewSpeech(true)
 async function previewSpeech(current){
- const voice=$('voice').value,provider=$('provider').value
- if(provider==='off'){$('audioInfo').textContent='Pilih layanan suara terlebih dahulu.';return}
- preview.pause();sampleSfx.pause();synth?.cancel()
- $('currentLine').disabled=$('listen').disabled=$('voice').disabled=$('provider').disabled=true
- $('audioInfo').textContent='Menyiapkan contoh suara…'
- try{
- const line=current?activeLine:'Wah, tukang bakso! Diterima! Tapi saya dapat gratis seumur hidup, ya?'
- const r=await send({action:'preview',voice,provider,current,emotion:$('emotion').value})
- if(!r.ok){
- const reason=await r.text()
- if(provider==='andika'){$('audioInfo').textContent=reason+'. Untuk cek speaker, klik Tes efek.';return}
- const ok=line&&localSpeech(line)
- $('audioInfo').textContent=reason+' • '+(ok?'Suara Indonesia dari browser':'Suara Indonesia tidak tersedia di browser')
- return
- }
- const url=URL.createObjectURL(await r.blob())
- preview.src=url
- preview.onended=()=>URL.revokeObjectURL(url)
- await preview.play()
- $('audioInfo').textContent=decodeURIComponent(r.headers.get('X-Voice')||'Audio lokal')
- }catch{$('audioInfo').textContent='Contoh suara gagal diputar.'}
- finally{$('currentLine').disabled=$('listen').disabled=$('voice').disabled=$('provider').disabled=false}
+  const voice=$('voice').value,provider=$('provider').value
+  if(provider==='off'){$('audioInfo').textContent='Pilih layanan suara terlebih dahulu.';return}
+  preview.pause();sampleSfx.pause();synth?.cancel()
+  $('currentLine').disabled=$('listen').disabled=$('voice').disabled=$('provider').disabled=true
+  $('audioInfo').textContent='Menyiapkan contoh suara…'
+  try{
+    const line=current?activeLine:'Wah, tukang bakso! Diterima! Tapi saya dapat gratis seumur hidup, ya?'
+    const r=await send({action:'preview',voice,provider,current,emotion:$('emotion').value})
+    if(!r.ok){
+      const reason=await r.text()
+      if(provider==='andika'){$('audioInfo').textContent=reason+'. Untuk cek speaker, klik Tes efek.';return}
+      const ok=line&&localSpeech(line)
+      $('audioInfo').textContent=reason+' • '+(ok?'Suara Indonesia dari browser':'Suara Indonesia tidak tersedia di browser')
+      return
+    }
+    const url=URL.createObjectURL(await r.blob())
+    preview.src=url
+    preview.onended=()=>URL.revokeObjectURL(url)
+    await preview.play()
+    $('audioInfo').textContent=decodeURIComponent(r.headers.get('X-Voice')||'Audio lokal')
+  }catch{$('audioInfo').textContent='Contoh suara gagal diputar.'}
+  finally{$('currentLine').disabled=$('listen').disabled=$('voice').disabled=$('provider').disabled=false}
 }
-$('mode').onclick=()=>{
- const next=demo?'LIVE':'DEMO'
- if(confirm('Pindah ke '+next+'? Antrean dan statistik akan direset. Ini tidak memulai atau menghentikan siaran TikTok.'))setting({mode:demo?'live':'demo'})
+
+/* Mode Switch with Friendly Modal */
+$('mode').onclick=async()=>{
+  const next=demo?'LIVE':'DEMO'
+  const ok=await askConfirm(
+    'Pindah ke mode '+next+'?',
+    'Antrean dan statistik sesi saat ini akan direset. Tindakan ini tidak memulai atau menghentikan siaran TikTok.',
+    'Pindah ke '+next
+  )
+  if(ok)setting({mode:demo?'live':'demo'})
 }
+
+/* Gemini Keys */
 let editing=null,keyBusy=false
 function editKey(item){
- editing=item
- $('group').disabled=!!item
- if(item)$('group').value=item.group
- $('secret').value=''
- $('secret').placeholder=item?'Key baru untuk ••••'+item.suffix:'API key Gemini'
- $('add').textContent=item?'Simpan pengganti':'Tambah key'
- $('cancelKey').hidden=!item
- if(item)$('secret').focus()
+  editing=item
+  $('group').disabled=!!item
+  if(item)$('group').value=item.group
+  $('secret').value=''
+  $('secret').placeholder=item?'Key baru untuk ••••'+item.suffix:'AIza…'
+  $('add').textContent=item?'Simpan pengganti':'Tambah key'
+  $('cancelKey').hidden=!item
+  if(item)$('secret').focus()
 }
 $('cancelKey').onclick=()=>editKey(null)
 async function manageKeys(data){
- if(keyBusy)return
- keyBusy=true
- $('keyResult').textContent=data.action==='listKeys'?'':'Menyimpan…'
- $('add').disabled=true
- try{
-  const r=await send(data)
-  const state=await r.json()
-  $('keyList').replaceChildren()
-  $('keyNote').textContent=state.locked?'Penyimpanan terkunci. Periksa akun Windows lalu mulai ulang server.':
-   (state.items.length+' key tersimpan di Windows.'+(state.external?' '+state.external+' key lain dikelola lewat .env atau variabel lingkungan.':''))
-  for(const item of state.items){
-   const row=document.createElement('div')
-   row.style.overflowWrap='anywhere'
-   const label='Proyek '+item.group+' ••••'+item.suffix
-   const change=document.createElement('button'),remove=document.createElement('button')
-   change.textContent='Ganti'
-   remove.textContent='Hapus'
-   change.onclick=()=>{if(!keyBusy){editKey(item);$('keyResult').textContent=''}}
-   remove.onclick=()=>{
-    if(!keyBusy&&confirm('Hapus '+label+' dari penyimpanan game?'+(item.alsoExternal?' Key masih aktif melalui konfigurasi lingkungan.':'')))manageKeys({action:'deleteKey',id:item.id})
-   }
-   row.append(label+' ',change,' ',remove)
-   $('keyList').append(row)
-  }
-  if(!state.error&&data.action!=='listKeys')editKey(null)
-  $('keyResult').textContent=state.error||({addKey:'Key tersimpan. Akses diuji saat ada komentar.',replaceKey:'Key diganti dan disimpan.',deleteKey:'Key dihapus dari penyimpanan game.'}[data.action]||'')
- }catch{$('keyResult').textContent='Tidak bisa memeriksa penyimpanan. Muat ulang panel.'}
- finally{keyBusy=false;$('add').disabled=false}
+  if(keyBusy)return
+  keyBusy=true
+  $('keyResult').textContent=data.action==='listKeys'?'':'Menyimpan…'
+  $('add').disabled=true
+  try{
+    const r=await send(data)
+    const state=await r.json()
+    $('keyList').replaceChildren()
+    $('keyNote').textContent=state.locked
+      ?(isMac?'Penyimpanan macOS Keychain terkunci. Periksa izin Keychain lalu mulai ulang server.':'Penyimpanan terenkripsi Windows terkunci. Periksa akun Windows lalu mulai ulang server.')
+      :(state.items.length+' key tersimpan'+(isMac?' di macOS Keychain':' di Windows')+'.'+(state.external?' '+state.external+' key lain aktif dari .env.':''))
+    for(const item of state.items){
+      const row=document.createElement('div')
+      const label=document.createElement('span')
+      label.textContent='Proyek '+item.group+' ••••'+item.suffix
+      const btns=document.createElement('span')
+      btns.className='key-btns'
+      const change=document.createElement('button'),remove=document.createElement('button')
+      change.textContent='Ganti'
+      remove.textContent='Hapus'
+      change.onclick=()=>{if(!keyBusy){editKey(item);$('keyResult').textContent=''}}
+      remove.onclick=async()=>{
+        if(keyBusy)return
+        const ok=await askConfirm(
+          'Hapus kunci Gemini?',
+          'Hapus '+label.textContent+' dari penyimpanan game?'+(item.alsoExternal?' Key masih aktif melalui konfigurasi lingkungan.':''),
+          'Hapus key',
+          true
+        )
+        if(ok)manageKeys({action:'deleteKey',id:item.id})
+      }
+      btns.append(change,remove)
+      row.append(label,btns)
+      $('keyList').append(row)
+    }
+    if(!state.error&&data.action!=='listKeys')editKey(null)
+    $('keyResult').textContent=state.error||({
+      addKey:'Key tersimpan. Akses diuji saat ada komentar.',
+      replaceKey:'Key diganti dan disimpan.',
+      deleteKey:'Key dihapus dari penyimpanan game.'
+    }[data.action]||'')
+  }catch{$('keyResult').textContent='Tidak bisa memeriksa penyimpanan. Muat ulang panel.'}
+  finally{keyBusy=false;$('add').disabled=false}
 }
-$('ai').parentElement.ontoggle=e=>{if(e.target.open)manageKeys({action:'listKeys'})}
 $('add').onclick=()=>{
- const key=$('secret').value.trim()
- if(!key){$('keyResult').textContent='Isi API key Gemini.';return}
- $('secret').value=''
- manageKeys({action:editing?'replaceKey':'addKey',id:editing?.id,group:$('group').value.trim(),key})
+  const key=$('secret').value.trim()
+  if(!key){$('keyResult').textContent='Isi API key Gemini terlebih dahulu.';return}
+  $('secret').value=''
+  manageKeys({action:editing?'replaceKey':'addKey',id:editing?.id,group:$('group').value.trim(),key})
 }
+
+/* Simulator Controls */
 $('job').onchange=()=>{$('comment').value=$('job').value}
 $('join').onclick=async()=>{
- if(!$('comment').value.trim()&&!$('job').value){$('result').textContent='Tulis komentar atau pilih profesi.';$('comment').focus();return}
- joining=$('join').disabled=true
- try{
- const r=await send({action:'testEvent',event:'chat',comment:$('comment').value.trim()||$('job').value,outcome:$('outcome').value})
- $('result').textContent=await r.text()||'Periksa koneksi server.'
- }catch{$('result').textContent='Server terputus.'}finally{joining=false;$('join').disabled=false}
+  if(!$('comment').value.trim()&&!$('job').value){
+    $('result').textContent='Tulis komentar atau pilih profesi.'
+    $('comment').focus()
+    return
+  }
+  joining=$('join').disabled=true
+  try{
+    const r=await send({action:'testEvent',event:'chat',comment:$('comment').value.trim()||$('job').value,outcome:$('outcome').value})
+    $('result').textContent=await r.text()||'Periksa koneksi server.'
+  }catch{$('result').textContent='Server terputus.'}
+  finally{joining=false;$('join').disabled=false}
 }
 $('comment').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)$('join').click()}
+
 const eventButtons=document.querySelectorAll('#eventTools button')
 events.addEventListener('error',()=>{for(const b of eventButtons)b.disabled=true})
 for(const button of eventButtons)button.onclick=async()=>{
- if(!$('user').value.trim()){$('result').textContent='Isi nama penonton dulu.';$('user').focus();return}
- button.disabled=true
- button.dataset.busy='1'
- try{
-  const r=await send({action:'testEvent',event:button.dataset.event||'gift',giftName:button.dataset.gift,diamondCount:button.id==='party'?10:1})
-  $('result').textContent=await r.text()||'Periksa koneksi server.'
- }catch{$('result').textContent='Server terputus.'}
- finally{delete button.dataset.busy;button.disabled=events.readyState!==1}
+  if(!$('user').value.trim()){
+    $('result').textContent='Isi nama penonton dulu.'
+    $('user').focus()
+    return
+  }
+  button.disabled=true
+  button.dataset.busy='1'
+  try{
+    const r=await send({action:'testEvent',event:button.dataset.event||'gift',giftName:button.dataset.gift,diamondCount:button.id==='party'?10:1})
+    $('result').textContent=await r.text()||'Periksa koneksi server.'
+  }catch{$('result').textContent='Server terputus.'}
+  finally{delete button.dataset.busy;button.disabled=events.readyState!==1}
 }
-</script></html>
-
+</script>
+</body>
+</html>

@@ -95,7 +95,7 @@ window.startWalk=({places,allowed,render})=>{
   yaw=0
   const wheel=here?.id==='wahana'
   pitch=wheel?0:.18
-  distance=wheel?15.5:innerWidth<600?11:9
+  distance=wheel?14:innerWidth<600?9.5:7.6
  }
  function travel(p){
   player.x=p.x;player.z=p.z;player.angle=Math.PI;player.step=0
@@ -196,7 +196,7 @@ window.startWalk=({places,allowed,render})=>{
   if(drag?.id===e.pointerId&&$('hud').hidden&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5)$('clean').click()
  }
  view.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
- view.onwheel=e=>{distance=clamp(distance+e.deltaY*.008,3.8,16)}
+ view.onwheel=e=>{distance=clamp(distance+e.deltaY*.008,3.2,16)}
  const pad=$('joystick')
  pad.onpointerdown=e=>{stick=e.pointerId;pad.setPointerCapture(stick);pad.onpointermove(e)}
  pad.onpointermove=e=>{

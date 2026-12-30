@@ -203,13 +203,13 @@ window.startFilm=async render=>{
   $('autoAI').replaceChildren(...Array.from($('ai').options,o=>new Option(o.text,o.value)))
   for(const {id,name} of places)$('place').add(new Option(name,id))
   if(places.some(p=>p.id===location.hash.slice(1)))$('place').value=location.hash.slice(1)
-  $('session').replaceChildren(...sessions.map(f=>new Option('LIVE • '+new Date(Number(f.slice(0,13))).toLocaleString('id-ID'),f)),new Option('Contoh satpam • Dimas','demo-guard'),new Option('Contoh simulasi • Rara','demo'))
+  $('session').replaceChildren(...sessions.map(f=>new Option('LIVE • '+new Date(Number(f.slice(0,13))).toLocaleString('id-ID'),f)),new Option('Contoh polisi • Bima','demo-police'),new Option('Contoh satpam • Dimas','demo-guard'),new Option('Contoh simulasi • Rara','demo'))
   $('session').add(new Option('Contoh AI Director • Bakso keliling','demo-bakso'))
   $('session').add(new Option('Contoh AI Director • Layang-layang','demo-kite'))
   $('session').add(new Option('Contoh 3D • Naik becak','demo-becak'))
   $('session').add(new Option('Coba komentar sendiri','demo-custom'))
   function selectDemo(){
-   if(running||automatic||!['#demo-guard','#demo-bakso','#demo-kite','#demo-becak','#demo-custom'].includes(location.hash))return false
+   if(running||automatic||!['#demo-guard','#demo-police','#demo-bakso','#demo-kite','#demo-becak','#demo-custom'].includes(location.hash))return false
    $('session').value=location.hash.slice(1)
    $('ai').value='local';$('plot').value='auto';$('place').value='auto'
    return true

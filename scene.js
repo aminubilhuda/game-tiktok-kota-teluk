@@ -58,29 +58,29 @@ for(let i=0;i<110;i++)brick(Math.sin(i*17)*13,-.52,-15-i%14,.3+i%4*.35,.03,.11,0
 for(let x=-8;x<=8;x+=1.5)brick(x,.52,-14,.22,1.1,.22,wood)
 brick(0,.89,-14,18,.16,.21,0xc16d35)
 for(let i=-10;i<=10;i++){
- const h=1.5+Math.abs(Math.sin(i*34+4))*3.1
- const house=group(town,i*2.38,-.35,-25-Math.abs(i%3)*2)
+ const h=3+Math.abs(Math.sin(i*34+4))*4.2
+ const house=group(town,i*2.48,-.35,-25-Math.abs(i%3)*2)
  house.rotation.y=.21
- block(house,0,h/2,0,2.28,h,3,[0xffb349,0xfd8061,0xfaf2cb,0x50bcc0][(i+12)%4])
- block(house,0,h,0,2.5,.32,3.2,cream)
+ block(house,0,h/2,0,2.42,h,3.2,[0xffb349,0xfd8061,0xfaf2cb,0x50bcc0][(i+12)%4])
+ block(house,0,h,0,2.64,.34,3.4,cream)
  if(i%2){
- for(let r=0;r<4;r++)block(house,0,h+.26+.19*r,0,2.47-.54*r,.21,3.13,i%3?0xd35336:0x20787e)
+ for(let r=0;r<4;r++)block(house,0,h+.28+.22*r,0,2.62-.56*r,.24,3.33,i%3?0xd35336:0x20787e)
 }else{
- block(house,.4,h+.4,0,.76,.6,.9,0x547084)
- block(house,.4,h+.78,0,.84,.16,1,cream)
+ block(house,.4,h+.48,0,.84,.72,.96,0x547084)
+ block(house,.4,h+.92,0,.92,.18,1.06,cream)
 }
-for(let x of [-1,1])block(house,x,.47,1.56,.17,1.4,.16,cream)
- for(let y=1;y<h-.4;y+=1.15)for(let x of [-.66,0,.66]){
- block(house,x,y,1.51,.42,.69,.05,x===0&&i%2?0xffc852:0x285476)
- block(house,x,y-.37,1.56,.57,.08,.21,cream)
+for(let x of [-1,1])block(house,x,.55,1.66,.18,1.6,.18,cream)
+ for(let y=1.35;y<h-.55;y+=1.45)for(let x of [-.7,0,.7]){
+ block(house,x,y,1.61,.46,.82,.06,x===0&&i%2?0xffc852:0x285476)
+ block(house,x,y-.44,1.66,.6,.09,.22,cream)
  }
 }
 brick(0,-.61,-28,54,.51,10,0x8f8370)
 brick(0,-.39,-23,54,.18,.63,0x609549)
-for(let i=0;i<5;i++)brick(-5.3,.5+i,-19,2.3-i*.14,1,2.3-i*.14,i%2?cream:coral)
-brick(-5.3,5.1,-19,2,.24,2,navy)
-brick(-5.3,5.7,-19,1.2,1.05,1.2,brass)
-brick(-5.3,6.33,-19,1.8,.25,1.8,coral)
+for(let i=0;i<7;i++)brick(-5.3,.6+i*1.12,-19,2.6-i*.14,1.12,2.6-i*.14,i%2?cream:coral)
+brick(-5.3,8.05,-19,2.2,.26,2.2,navy)
+brick(-5.3,8.75,-19,1.35,1.18,1.35,brass)
+brick(-5.3,9.45,-19,2,.28,2,coral)
 for(const [x,z] of [[-3.84,-4.5],[4.99,-8],[-5.1,-12]]){
  const tree=group(town,x,0,z)
  for(let i=0;i<11;i++)block(tree,0,.23+i*.4,0,.4,.4,.4,i%2?0x8e4e32:0xa86339)
@@ -95,12 +95,14 @@ block(boat,0,1.35,0,.08,2.7,.08,navy)
 for(let i=1;i<=8;i++)block(boat,.085*i,2.65-i*.29,0,.17*i,.29,.07,cream)
 const desk=group(town,-.72,0,1.18)
 desk.rotation.y=-.08
+desk.scale.setScalar(.86)
 for(const x of [-1.18,1.18])for(const z of [-.44,.44])block(desk,x,.52,z,.18,1,.18,wood)
 block(desk,0,.81,0,2.65,.42,1,wood)
 for(let i=-2;i<=2;i++)block(desk,0,1.055,i*.255,2.94,.15,.25,i%2?0xc37236:0xd48643)
 block(desk,.45,1.15,0,.65,.035,.84,cream)
 for(let i=0;i<4;i++)block(desk,.4,1.173,.12*i-.25,.42,.013,.023,navy)
-const stamp=group(world,-.08,1.2,1.18)
+const stamp=group(world,-.08,1.03,1.18)
+stamp.scale.setScalar(.86)
 block(stamp,0,.07,0,.48,.14,.32,coral);block(stamp,0,.23,0,.14,.28,.14,wood);block(stamp,0,.39,0,.27,.16,.24,wood)
 // The fish market, lanterns, and flower beds frame the public square.
 const stall=group(town,-2.87,0,-9.65)
@@ -158,10 +160,10 @@ for(let i=-10;i<11;i++){
  if(i%3===0)brick(x,.59,-23,.66,.68,.74,0x44873a)
 }
 for(const i of [-1,1]){
- brick(-5.3+i*.51,5.72,-18.36,.09,1.02,.09,navy)
+ brick(-5.3+i*.56,8.76,-18.3, .1,1.14,.1,navy)
 }
-brick(-5.3,6.55,-19,1.18,.21,1.18,coral)
-brick(-5.3,6.8,-19,.19,.37,.19,navy)
+brick(-5.3,9.7,-19,1.34,.24,1.34,coral)
+brick(-5.3,10.02,-19,.22,.42,.22,navy)
 block(boat,.36,2.8,0,.72,.33,.08,coral)
 block(boat,-.74,1,0,1.15,1.14,.09,0xffbf25)
 block(desk,-.27,1.23,-.25,.54,.17,.45,0x0a7072)
@@ -183,56 +185,59 @@ for(const d of [-1,1]){
  brick(d*9.27,0,-2,1.32,.09,24,0xe9b484)
  for(const z of [-9,-3,3])for(let j=-2;j<=2;j++)brick(d*(6.67+j*.59),0,z,.34,.032,1.02,cream)
  for(let i=0;i<5;i++){
-  const shop=group(town,d*11.86,0,-12+i*3.95)
+  const shop=group(town,d*12.15,0,-12+i*3.95)
   shop.rotation.y=-d*.86
   const color=[0x128c98,0xffc553,0xe46351,0x408fc4,0x6fbc75][i+(d>0?1:0)]||coral
-  const h=i%2?3.3:4.55
-  block(shop,0,h/2,0,3.26,h,2.78,color)
-  block(shop,0,h,0,3.49,.24,3.04,cream)
-  for(let j=0;j<4;j++)block(shop,0,h+.21+j*.24,0,3.48-.69*j,.25,3,j%2?0xa84036:0xd5573e)
-  for(const x of [-1,0,1]){
-   block(shop,x,1,1.4,.83,1.87,.06,navy)
-   block(shop,x,1.27,1.45,.7,1.09,.06,0x64cada)
-   if(h>4){
-    block(shop,x,3.46,1.41,.63,.88,.06,navy)
-    block(shop,x,2.98,1.49,.83,.12,.25,cream)
+  const h=i%2?4.9:7.1
+  block(shop,0,h/2,0,3.5,h,3.1,color)
+  block(shop,0,h,0,3.74,.28,3.36,cream)
+  for(let j=0;j<4;j++)block(shop,0,h+.24+j*.28,0,3.72-.72*j,.29,3.3,j%2?0xa84036:0xd5573e)
+  for(const x of [-1.06,0,1.06]){
+   block(shop,x,1.2,1.56,.9,2.35,.07,navy)
+   block(shop,x,1.52,1.61,.74,1.35,.07,0x64cada)
+   if(h>6){
+    block(shop,x,5.15,1.57,.72,1.12,.07,navy)
+    block(shop,x,4.55,1.65,.92,.14,.28,cream)
    }
   }
   for(let j=-4;j<=4;j++){
-   block(shop,j*.37,2.33,1.77,.37,.13,1.05,j%2?cream:color).rotation.x=.28
-   block(shop,j*.37,2.07,2.24,.37,.28,.12,j%2?cream:color)
+   block(shop,j*.4,3.08,1.96,.4,.15,1.15,j%2?cream:color).rotation.x=.28
+   block(shop,j*.4,2.8,2.47,.4,.3,.13,j%2?cream:color)
   }
  }
  for(const z of [-10.6,-6.4,-1.4,2.4,5.4]){
-  const x=d*9.68
-  brick(x,1,z,.26,2,.26,wood)
-  for(let j=0;j<3;j++)brick(x,1.6+j*.52,z,1.55-.38*j,.76,1.55-.38*j,[0x158460,0x48a947,0x92cb40][j])
+  const x=d*9.82
+  brick(x,1.45,z,.32,2.9,.32,wood)
+  for(let j=0;j<3;j++)brick(x,2.55+j*.74,z,2.15-.48*j,1.05,2.15-.48*j,[0x158460,0x48a947,0x92cb40][j])
  }
  for(const z of [-7.2,-1.4,2.1]){
   const x=d*4.73
-  brick(x,1.13,z,.11,2.26,.11,navy)
-  brick(x,2.36,z,.31,.48,.31,0xffdd83)
-  brick(x,2.66,z,.48,.13,.48,navy)
-  brick(x,2.8,z,.24,.16,.24,navy)
+  brick(x,1.85,z,.13,3.7,.13,navy)
+  brick(x,3.84,z,.38,.58,.38,0xffdd83)
+  brick(x,4.2,z,.58,.15,.58,navy)
+  brick(x,4.36,z,.28,.19,.28,navy)
  }
  for(let i=0;i<3;i++){
   const car=group(world,d*5.87,0,0),dir=d
   const paint=[coral,0x13a99c,brass,0x328ee6][i+(d===1?1:0)]
-  block(car,0,.46,0,1.14,.44,2.1,paint)
-  block(car,0,.84,-.12,.97,.49,1.24,0x234763)
-  block(car,0,1.1,-.12,1.09,.12,1.36,cream)
+  block(car,0,.62,0,1.38,.62,3.05,paint)
+  block(car,0,1.18,-.16,1.22,.66,1.76,0x234763)
+  block(car,0,1.54,-.16,1.34,.15,1.9,cream)
+  block(car,0,.38,1.54,1.34,.16,.12,navy)
+  block(car,0,.38,-1.54,1.34,.16,.12,navy)
   for(const k of [-1,1]){
-   block(car,k*.41,.52,1.06,.23,.15,.05,cream)
-   block(car,k*.41,.52,-1.06,.21,.12,.05,coral)
-   block(car,k*.5,.86,-.15,.055,.36,.09,paint)
-   for(const z of [-.68,.68])block(car,k*.54,.24,z,.17,.47,.47,navy)
+   block(car,k*.48,.7,1.55,.28,.18,.06,cream)
+   block(car,k*.48,.7,-1.55,.26,.15,.06,coral)
+   block(car,k*.62,1.2,-.2,.07,.48,.11,paint)
+   for(const z of [-.96,.96])block(car,k*.66,.32,z,.22,.64,.64,navy)
   }
   traffic.push({car,dir,phase:i/3+(d>0?.14:0)})
   const body=group(world,d*8.98,0,0)
-  block(body,0,.72,0,.46,.54,.36,paint)
-  block(body,0,1.17,0,.58,.5,.55,0xffb57d)
-  block(body,0,1.43,0,.63,.21,.59,wood)
-  const feet=[-1,1].map(k=>block(body,k*.12,.23,0,.2,.43,.22,navy))
+  block(body,0,.84,0,.52,.6,.38,paint)
+  block(body,0,1.36,0,.62,.54,.56,0xffb57d)
+  block(body,0,1.65,0,.67,.22,.61,wood)
+  const feet=[-1,1].map(k=>block(body,k*.14,.28,0,.22,.56,.26,navy))
+  for(const k of [-1,1])block(body,k*.35,.86,0,.16,.48,.22,paint)
   walkers.push({body,feet,phase:i*5+d})
  }
 }
@@ -255,7 +260,7 @@ function appendBlocks(batch,root){
 town.updateMatrixWorld()
 appendBlocks(makeBatch(town.getObjectsByProperty('isMesh',true).length),town)
 world.remove(town)
-const street=makeBatch(160)
+const street=makeBatch(320)
 street.frustumCulled=false
 street.instanceMatrix.setUsage(T.DynamicDrawUsage)
 const crowd=makeBatch(2048)
@@ -349,7 +354,7 @@ function zapActor(m,x,z){
  const collapse=m.ash
  if(collapse>=1)return
  rig.position.set(x+m.dx,m.dy,z)
- rig.scale.set(1+collapse*.2,1-collapse,.97)
+ rig.scale.set((1+collapse*.2)*.84,(1-collapse)*.84,.97*.84)
  rig.rotation.set(0,-.13,m.roll)
  rig.updateMatrixWorld()
  appendBlocks(crowd,rig)
@@ -362,14 +367,14 @@ function effectProps(m,x,z){
   o.scale.setScalar(k);o.rotation.z=tilt
   o.updateMatrixWorld();appendBlocks(crowd,o)
  }
- if(kind==='ghost')show(ghost,x+dx,3.07+dy+Math.max(0,1-u*5)*2,z,Math.min(1,u*7),Math.sin(u*16)*.1)
+ if(kind==='ghost')show(ghost,x+dx,2.76+dy+Math.max(0,1-u*5)*2,z,Math.min(.9,u*7),Math.sin(u*16)*.1)
  if(kind==='kick'&&u<.55){
   const hit=Math.min(1,u/.24)
-  show(boot,x-1.19-2.3*(1-hit)**2-9*Math.max(0,u-.34),1.3+hit*.42,z+.45,1.08,-1.36+hit*1.74)
+  show(boot,x-1.15-2.3*(1-hit)**2-9*Math.max(0,u-.34),1.16+hit*.38,z+.45,.96,-1.36+hit*1.74)
  }
- if(kind==='zap'&&u<.58)show(cloud,x,4+.09*Math.sin(u*16),z,Math.min(1,u*8,(.58-u)*7))
+ if(kind==='zap'&&u<.58)show(cloud,x,3.65+.09*Math.sin(u*16),z,Math.min(.95,u*8,(.58-u)*7))
  if(kind==='ufo')show(saucer,x+.12*Math.sin(u*12),4.13+10*Math.max(0,u-.73),z,Math.min(1,u*7))
- if(kind==='rocket')show(rocket,x+dx-.64,1.22+dy,z+.34,Math.min(1,u*6),.12)
+ if(kind==='rocket')show(rocket,x+dx-.58,1.08+dy,z+.34,Math.min(.9,u*6),.12)
 }
 
 const actors=new Map()
@@ -510,7 +515,8 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
   rig.shine.rotation.z=phase*1.57
   rig.shine.scale.setScalar(.01+1.18*Math.sin(phase*Math.PI)**6)
  }
- root.scale.setScalar(mayor?1:1-.18*T.MathUtils.smoothstep(-z,0,6));root.visible=true;root.position.set(x,0,z);root.rotation.y=angle
+ const defaultScale=key.startsWith('visitor:')?.72:mayor?(label?.walk?.74:.84):.84-.14*T.MathUtils.smoothstep(-z,0,6)
+ root.scale.setScalar(defaultScale);root.visible=true;root.position.set(x,0,z);root.rotation.y=angle
  body.position.y=Math.abs(step)*.085+.018*Math.sin(clock*3+n)
  head.rotation.y=.105*Math.sin(clock*2+n)
  if(!mayor){
@@ -706,9 +712,9 @@ function animate(s,t,a,fx,now){
  actor(p.name+':'+p.id,p.id,x,z,exit?-1.72:heading,gait,exit||m?null:{name:p.name,index:i,priority:p.priority,talking:s.shot?.type==='guest'},false,m,null,!!p.crowned)
  }
  lift=!s.queue[0]?.chat&&a>6.85&&a<7.68?Math.min(1,(a-6.85)*2,(7.68-a)*7):0
- stamp.position.y=1.19+lift*.88
+ stamp.position.y=1.02+lift*.76
  stamp.rotation.z=lift*.25
- if(s.shot?.type!=='guest')actor('mayor',3,-1.36,2.25,2.54,0,{name:'Wali Kota • '+s.mayor,mood,hit,gesture,film:!!s.shot,age:gesture?2.3+elapsed:a},true,null,null,!!s.mayorCrowned)
+ if(s.shot?.type!=='guest')actor('mayor',3,-1.36,2.25,2.54,0,{name:'Wali Kota • '+s.mayor,mood,hit,gesture,film:!!s.shot,walk:s.shot?.type==='walk',age:gesture?2.3+elapsed:a},true,null,null,!!s.mayorCrowned)
  const flight=followFlight(s.follow,now)
  if(flight)actor('follow:'+flight.id,flight.id,0,0,0,0,null,false,null,flight,!!s.follow.crowned)
  if(fx?.label==='Parade untuk'||fx?.kind==='parade')for(let i=0;i<6;i++)

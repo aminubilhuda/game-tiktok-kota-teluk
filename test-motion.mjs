@@ -38,6 +38,7 @@ function check(plan){
 check(sample)
 for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','guru','jadi presiden','jadi ceo',
  'jadi kaya','buka lapak','tukang sayur','montir','sepeda bmx','kontraktor','tentara','sekretaris',
+ 'polisi lalu lintas','polisi patroli malam','polwan ramah','jadi polisi','jadi polisi','jadi polisi',
  'chef','penjual nasi','jual bakso','penjual soto','tukang mi ayam','penjual kue','ikut'].entries()){
  const plan=stagePlan([{actor,comment}],'auto')
  assert.equal(plan.kind,'free',comment)

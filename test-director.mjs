@@ -18,7 +18,7 @@ const render=new Function('T',scene.slice(scene.indexOf('const world='))+`
   return crowd.count<=crowd.instanceMatrix.count&&crowd.instanceMatrix.array.subarray(0,crowd.count*16).every(Number.isFinite)
  }
 `)(T)
-for(const [kind,comment] of Object.entries({guard:'pak aku mau jadi satpan',fire:'aku mau jadi damkar',medic:'mau jadi dokter',pilot:'aku mau jadi pilot',trade:'jualan di pasar',sport:'pemain bola',lost:'jadi penata rambut'})){
+for(const [kind,comment] of Object.entries({guard:'pak aku mau jadi satpan',police:'mau patroli lalu lintas',fire:'aku mau jadi damkar',medic:'mau jadi dokter',pilot:'aku mau jadi pilot',trade:'jualan di pasar',sport:'pemain bola',lost:'jadi penata rambut'})){
  const story=stagePlan([{comment}],'auto','auto')
  assert.equal(story.kind,kind)
  assert(story.beats.length>=4)

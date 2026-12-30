@@ -7,13 +7,20 @@ import {verdict} from './verdict.mjs'
 
 // Each entry has a playable sequence in story-action.js. No generated code is executed.
 export const scripts={
- guard:{match:/\b(satpa[mn]|sat pam|security|sekuriti|polisi|polwan|petugas keamanan|penjaga keamanan|hansip|ronda|maling|pencuri|detektif)\b/i,
+ guard:{match:/\b(satpa[mn]|sat pam|security|sekuriti|petugas keamanan|penjaga keamanan|hansip|ronda|maling|pencuri|detektif)\b/i,
   place:'pasar',title:'Tas Merah yang Raib',beats:[
    ['snatch',3.1,'Tolong! Tas saya! Uang jualan saya ada di situ!','kaget'],
    ['pursuit',3.3,'Semua terpaku. Hanya satu orang yang mengejar.','kaget'],
    ['intercept',3,'Ia menyalip dan menghadang si pencuri!','senang'],
    ['arrest',2.8,'Petugas datang dan mengamankan pelakunya.','santai'],
    ['return',3.1,'Uang dagangan kembali, lengkap sampai koin terakhir.','senang']
+  ]},
+ police:{match:/\b(polisi|polwan|lalu lintas|tilang|patroli)\b/i,
+  place:'polisi',title:'Jaga Persimpangan',beats:[
+   ['cones',3,'Dua kerucut jalan roboh saat arus di depan markas mulai ramai!','kaget'],
+   ['whistleStop',3.1,'Peluit berbunyi! Ia menegakkan kerucut dan mengangkat rambu berhenti.','senang'],
+   ['escort',3.2,'Ia mengawal warga menyeberang dengan tertib dan aman.','santai'],
+   ['salute',3,'Persimpangan kembali lancar. Warga melambaikan salam hormat.','senang']
   ]},
  medic:{match:/\b(dokter|perawat|medis|bidan|ambulans|apoteker|sakit)\b/i,
   place:'klinik',title:'Sebelum Ambulans Tiba',beats:[
@@ -69,6 +76,9 @@ export const failedScripts={
  guard:failed('guard','Terlewat Satu Tikungan',2,
   ['wrongTurn','Ia salah belok! Pencuri lolos sambil membawa tas merah.','pursuit'],
   ['emptyHanded','Ia kembali ke pedagang tanpa membawa tas itu.']),
+ police:failed('police','Kerucut yang Terguling',1,
+  ['coneSlip','Saat mengangkat rambu, kakinya menyenggol kerucut hingga terguling lagi!','spill'],
+  ['jammed','Persimpangan kembali semrawut. Petugas lain turun mengambil alih.','arrive']),
  medic:failed('medic','Kotak yang Tertinggal',1,
   ['forgot','Ia hendak menolong, tetapi kotak bantuannya tertinggal.','arrive'],
   ['backup','Petugas datang mengambil alih. Ia hanya bisa menunggu di tepi jalan.','arrive'],

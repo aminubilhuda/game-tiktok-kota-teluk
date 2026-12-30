@@ -17,14 +17,14 @@ export function foley(pcm,beat,rate){
    pcm.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(pcm.readInt16LE(j)+level*v))),j)
   }
  }
- if(['pursuit','escape','carry','collect','dribble','arrive','intercept'].includes(beat)){
-  const walk=beat==='arrive'
+ if(['pursuit','escape','carry','collect','dribble','arrive','intercept','escort'].includes(beat)){
+  const walk=beat==='arrive'||beat==='escort'
   for(let s=.03;s<.94;s+=(walk?.36:.22)*rate/length)burst(s,.14,walk?3700:5700)
  }
- if(['snatch','fall','shoot','spill','intercept'].includes(beat)){
+ if(['snatch','fall','shoot','spill','intercept','cones','coneSlip'].includes(beat)){
   burst(.12,.52,6600,'wind');burst(.36,.3,9800)
  }
- if(['arrest','goal'].includes(beat))burst(.04,.32,6800,'whistle')
+ if(['arrest','goal','whistleStop','salute'].includes(beat))burst(.04,.32,6800,'whistle')
  if(['spark','escape','spray','clear'].includes(beat))burst(0,length/rate,beat==='clear'?2600:6400,'fire')
  if(['signal','drop','spray'].includes(beat))burst(.05,length/rate*.84,9300,'wind')
  if(['deliver','return','drop','gather'].includes(beat))burst(.68,.21,5200)

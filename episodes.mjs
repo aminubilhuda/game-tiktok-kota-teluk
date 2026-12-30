@@ -194,8 +194,96 @@ function build(){
  return f
 }
 
+function trafficDuty(){
+ const cone={name:'kerucut',blocks:[
+  block('#f05a22',[0,.05,0,.44,.1,.44]),block('#f05a22',[0,.33,0,.33,.54,.33],'cone'),
+  block('#fff7e6',[0,.31,0,.25,.12,.25],'cylinder'),block('#fff7e6',[0,.47,0,.15,.08,.15],'cylinder')]}
+ const paddle={name:'rambu',blocks:[
+  block('#7a5230',[0,-.14,0,.055,.52,.055],'cylinder'),block('#d92626',[0,.24,0,.44,.44,.07]),
+  block('#fff8e6',[0,.24,.04,.34,.09,.02]),block('#fff8e6',[0,.24,-.04,.34,.09,.02])]}
+ const f=film('Penjaga Zebra Cross','polisi',[cone,paddle])
+ const kid=person(2,'kaget',pose(0,1.45,-62,60,65),pose(55,1.3,-56,115,90),pose(100,1.25,-52,40,35))
+ f.add('Dua kerucut lalu lintas terguling tepat saat si kecil hendak menyeberang.','jatuh',[
+  hero(pose(0,-2,72),pose(50,-1.1,56,42,74),pose(100,-.95,52,32,48,0,14,18)),kid],
+  [item(cone.name,[0,-.2,0,.5],[38,.12,.16,.52,-88],[100,.12,.16,.52,-88]),
+   item(cone.name,[0,.48,0,.22],[46,.68,.16,.24,90],[100,.68,.16,.24,90]),
+   still(paddle.name,-1.4,.3,-.6)],'kaget')
+ f.add('Calon polisi sigap menegakkan kerucut dan mengangkat rambu berhenti.','peluit',[
+  hero(pose(0,-.95,52,32,48),pose(34,-.55,40,22,26,-.42,36),pose(68,-.65,24,48,96),pose(100,-.6,10,36,154))],
+  [item(cone.name,[0,.12,.16,.52,-88],[36,-.2,0,.5],[100,-.2,0,.5]),
+   item(cone.name,[0,.68,.16,.24,90],[52,.48,0,.22],[100,.48,0,.22]),
+   item(paddle.name,[0,-1.4,.3,-.6],[56,-1.4,.3,-.6],grip(76,1),grip(100,1))])
+ f.add('Ia memberi tanda berhenti lalu mengawal si kecil menyeberang aman.','langkah',[
+  hero(pose(0,-.6,10,36,154),pose(48,-.45,25,92,152),pose(100,-.35,-18,75,144)),
+  person(2,'senang',pose(0,1.4,-75),pose(52,.1,-78,42,56),pose(100,-1.55,-64,65,80))],
+  [still(cone.name,-.2,0,-.75),still(cone.name,.75,0,-.75),item(paddle.name,grip(0,1),grip(100,1))])
+ f.add('Si kecil sampai di seberang dan melambaikan tangan penuh terima kasih.','langkah',[
+  hero(pose(0,.75,-52,20,148),pose(45,.7,-20,40,152),pose(100,.68,-12,18,136)),cheer(2,-1.15)],
+  [still(cone.name,-.2,0,-.75),still(cone.name,.75,0,-.75),item(paddle.name,grip(0,1),grip(100,1))])
+ return f
+}
+
+function nightPatrol(){
+ const torch={name:'senter',blocks:[
+  block('#1f2c3d',[0,0,0,.09,.44,.09],'cylinder'),block('#f5b82e',[0,.24,0,.16,.11,.16],'cylinder'),
+  block('#fff7a8',[0,.31,0,.13,.04,.13],'cylinder'),block('#d93829',[0,.05,.05,.04,.07,.03])]}
+ const wallet={name:'dompet',blocks:[
+  block('#7c4324',[0,0,0,.36,.24,.11]),block('#592d16',[0,0,.06,.37,.1,.04]),
+  block('#ffcb45',[0,0,.085,.08,.06,.02]),block('#fff6dc',[.05,.12,0,.22,.08,.05])]}
+ const f=film('Patroli Senter Kota','polisi',[torch,wallet])
+ const bench=still('bangku',0,0,-1.35)
+ f.add('Seorang warga panik mencari dompetnya yang jatuh di dekat bangku.','langkah',[
+  hero(pose(0,-2,72),pose(52,-1.05,54,40,86),pose(100,-.95,52,28,88)),
+  person(1,'sedih',pose(0,1.15,-56,95,88),pose(55,.95,-58,120,110,0,12,18),pose(100,1.02,-46,60,55))],
+  [bench,item(torch.name,grip(0,1),grip(100,1)),still(wallet.name,.28,.12,-.95)],'kaget')
+ f.add('Calon polisi menyalakan senter patroli dan menyisir kolong bangku.','peluit',[
+  hero(pose(0,-.95,52,28,88),pose(36,-.35,142,24,78,-.36,34),pose(72,.15,155,20,82,-.42,38),pose(100,.1,130,30,90,-.32,26))],
+  [bench,item(torch.name,grip(0,1),grip(100,1)),still(wallet.name,.28,.12,-.95)])
+ f.add('Ketemu! Ia memungut dompet itu dan langsung mengembalikannya.','serah',[
+  hero(pose(0,-.4,65,80,75),pose(42,-.72,58,86,62),pose(74,-.72,52,32,24),pose(100,-.8,25,22,126)),
+  person(1,'senang',pose(0,1.05,-58,50,60),pose(54,.78,-55,88,68),pose(100,.82,-22,95,135))],
+  [bench,item(torch.name,grip(0,-1),grip(100,-1)),item(wallet.name,grip(0,1),grip(42,1),grip(64,-2),grip(100,-2))])
+ f.add('Dompet kembali utuh. Warga tersenyum lega memuji patroli pertamanya.','langkah',[
+  hero(pose(0,-.8,25,22,126),pose(46,-.76,12,35,152),pose(100,-.74,8,18,140)),cheer(1,.82)],
+  [bench,item(torch.name,grip(0,-1),grip(100,-1)),item(wallet.name,grip(0,-2),grip(100,-2))])
+ return f
+}
+
+function lostChild(){
+ const radio={name:'radio',blocks:[
+  block('#1e2c3d',[0,0,0,.18,.34,.11]),block('#374b63',[0,.05,.06,.14,.11,.02]),
+  block('#33d685',[.04,.13,.06,.04,.04,.02]),block('#111824',[-.05,.28,0,.03,.26,.03],'cylinder')]}
+ const balloon={name:'balon',blocks:[
+  block('#e83845',[0,.34,0,.42,.48,.42],'sphere'),block('#ff8a93',[-.1,.43,.14,.11,.14,.09],'sphere'),
+  block('#d42432',[0,.09,0,.09,.07,.09],'cone'),block('#f0e5d1',[0,-.18,0,.025,.48,.025],'cylinder')]}
+ const f=film('Mengantar Pulang Si Kecil','polisi',[radio,balloon])
+ const kid=person(2,'sedih',pose(0,.98,-52,25,75),pose(55,.92,-56,30,82,0,12,18),pose(100,.94,-48,22,78))
+ f.add('Seorang anak terpisah dari kakaknya sambil memegangi balon di tepi jalan.','langkah',[
+  hero(pose(0,-2,72),pose(55,-.95,55,40,68),pose(100,-.85,56,28,36,-.34,20)),kid],
+  [item(radio.name,grip(0,-1),grip(100,-1)),item(balloon.name,grip(0,3),grip(100,3))],'sedih')
+ f.add('Calon polisi menenangkan si kecil lalu menghubungi pos lewat radio HT.','peluit',[
+  hero(pose(0,-.85,56,95,30,-.34,20),pose(42,-.8,32,126,42,-.12,8),pose(78,-.8,18,128,68),pose(100,-.85,48,118,52)),kid],
+  [item(radio.name,grip(0,-1),grip(100,-1)),item(balloon.name,grip(0,3),grip(100,3))])
+ f.add('Sang kakak datang berlari! Si kecil langsung berlari memeluknya.','lari',[
+  hero(pose(0,-1.35,62,75,40),pose(55,-1.25,52,40,128),pose(100,-1.2,48,30,140)),
+  person(2,'senang',pose(0,-.15,65,45,80),pose(58,.62,68,92,88),pose(100,.72,48,110,96)),
+  person(1,'senang',pose(0,2.4,-78),pose(58,1.55,-65,95,95),pose(100,1.48,-58,108,110))],
+  [item(radio.name,grip(0,-1),grip(100,-1)),item(balloon.name,grip(0,3),grip(100,3))])
+ f.add('Keduanya kembali berkumpul. Si kecil memberi salam hormat kecil.','serah',[
+  hero(pose(0,-1.2,48,30,140),pose(46,-1.1,26,20,152),pose(100,-1.05,14,18,146)),
+  cheer(2,.58),person(1,'senang',pose(0,1.55,-56,40,80),pose(60,1.5,-48,60,138),pose(100,1.5,-40,35,120))],
+  [item(radio.name,grip(0,-1),grip(100,-1)),item(balloon.name,grip(0,3),grip(100,3))])
+ return f
+}
+
 const opening={
  guru:school,sepeda:()=>repair(false),bengkel:()=>repair(true),bangun:build,kaya:treasure,
+ polisi:p=>{
+  if(/lalu lintas|macet|tilang|jalan|rambu|seberang|zebra/i.test(p.comment))return trafficDuty()
+  if(/patroli|senter|dompet|hilang|maling|pencuri|malam/i.test(p.comment))return nightPatrol()
+  if(/anak|tolong|bantu|radio|polwan|sabar|ramah/i.test(p.comment))return lostChild()
+  return [trafficDuty,nightPatrol,lostChild][Math.abs(Number(p.actor)||0)%3]()
+ },
  warga:p=>{
   if(/bantu|baik|rendah hati/i.test(p.comment)||p.actor%3===0)return garden()
   if(/kerja keras/i.test(p.comment)||p.actor%3===1)return delivery('Paket untuk Tetangga','pasar',[
@@ -308,6 +396,43 @@ function spill(f,what,why,ending,model='paket'){
 
 function setback(f,key){
  const models=f.scenes[0].items.map(i=>i.model)
+ if(models.includes('kerucut')){
+  f.title='Rambu yang Terlepas'
+  f.scenes.splice(2)
+  f.add('Baru meniup peluit, rambu berhenti terlepas dan menyenggol kerucut lagi!','jatuh',[
+   worried(pose(0,-.6,10,36,154),pose(36,-.52,26,120,148,.14),pose(72,-.68,38,94,88,-.24,24),pose(100,-.78,42,42,36)),sadChild(1.25)],
+   [item('kerucut',[0,-.2,0,.5],[44,-.2,0,.5],[74,.16,.16,.54,-88],[100,.16,.16,.54,-88]),
+    item('kerucut',[0,.48,0,.22],[50,.48,0,.22],[82,.82,.16,.28,90],[100,.82,.16,.28,90]),
+    item('rambu',grip(0,1),grip(28,1),[54,.04,1.18,.48,64],[78,.28,.16,.56,92],[100,.28,.16,.56,92])],'kaget')
+  f.add('Kerucut kembali berserakan. Penyeberangan tertunda dan ia menunduk malu.','sunyi',
+   [slump(-.82),sadChild(1.25)],[item('kerucut',[0,.16,.16,.54,-88]),item('kerucut',[0,.82,.16,.28,90]),item('rambu',[0,.28,.16,.56,92])],'sedih')
+  return
+ }
+ if(models.includes('senter')){
+  f.title='Senter yang Padam'
+  f.scenes.splice(2)
+  const bench=still('bangku',0,0,-1.35)
+  f.add('Baru melangkah ke bangku, senter patroli terlepas dan langsung padam!','jatuh',[
+   worried(pose(0,.1,130,30,90,-.32,26),pose(36,-.1,86,118,125,.12),pose(72,-.38,52,72,68,-.22,22),pose(100,-.58,46,28,34)),
+   person(1,'sedih',pose(0,1.15,-56,60,55),pose(100,1.12,-48,18,22,0,12,20))],
+   [bench,still('dompet',.28,.12,-.95),item('senter',grip(0,1),grip(26,1),[56,.18,.95,.25,75],[80,.35,.09,.45,90],[100,.35,.09,.45,90])],'kaget')
+  f.add('Dompet belum ketemu dan senter malah padam. Patroli pertama harus diulang.','sunyi',
+   [slump(-.68),person(1,'sedih',pose(0,1.12,-48,18,22,0,12,20),pose(100,1.1,-40,10,12,0,14,22))],
+   [bench,still('dompet',.28,.12,-.95),item('senter',[0,.35,.09,.45,90])],'sedih')
+  return
+ }
+ if(models.includes('radio')){
+  f.title='Sinyal Radio Terputus'
+  f.scenes.splice(2)
+  f.add('Saat memanggil pos, radio HT macet dan balon si kecil malah terlepas!','angin',[
+   worried(pose(0,-.85,48,118,52),pose(38,-.65,24,136,120,.2),pose(76,-.42,10,120,138,0,0,-24),pose(100,-.52,20,65,78,0,0,-22)),
+   person(2,'kaget',pose(0,.94,-48,22,78),pose(44,1.02,-42,135,132,0,0,-26),pose(100,1.05,-40,54,48,0,10,16))],
+   [item('radio',grip(0,-1),grip(100,-1)),
+    item('balon',grip(0,3),[26,1.12,1.65,.22,12],[62,1.45,3.1,.1,-18],[100,1.88,4.6,-.2,22,0,0,0])],'kaget')
+  f.add('Si kecil menatap balonnya terbang. Petugas lain datang turun membantu.','langkah',
+   [slump(-.88),sadChild(1.05)],[item('radio',grip(0,-1),grip(100,-1))],'sedih')
+  return
+ }
  if(models.includes('kertas'))return missPaper(f,key)
  if(models.includes('paket')){
   const end={warga:'Paket tetangga penyok sebelum sempat diantar.',ceo:'Kiriman pertama rusak. Pesanan harus dibuat ulang.',

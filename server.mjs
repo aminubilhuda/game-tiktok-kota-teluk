@@ -449,7 +449,7 @@ const remote=createRemote({
  clear(){delete s.gesture;delete s.hostReply;delete s.hostUntil;broadcast()}
 })
 function broadcast(){
- const message='data: '+JSON.stringify({...s,gameAudio:gameAudio.size>0,commentText:comments.get(s.queue[0]),voice:mode==='off'?'off':voice,geminiVoice:voice,mode,tts:tts.status(),andikaStatus,moods:mode==='andika'?Object.fromEntries(Object.entries(moods).map(([k,v])=>[k,v.slice(0,3)])):undefined,sfxVolume,rejectionRate,aiDecides,ai:mayor.status(),gameVersion,queue:displayQueue(s.queue),waiting:s.queue.length,connected,last,now:Date.now()})+'\n\n'
+ const message='data: '+JSON.stringify({...s,platform:process.platform,gameAudio:gameAudio.size>0,commentText:comments.get(s.queue[0]),voice:mode==='off'?'off':voice,geminiVoice:voice,mode,tts:tts.status(),andikaStatus,moods:mode==='andika'?Object.fromEntries(Object.entries(moods).map(([k,v])=>[k,v.slice(0,3)])):undefined,sfxVolume,rejectionRate,aiDecides,ai:mayor.status(),gameVersion,queue:displayQueue(s.queue),waiting:s.queue.length,connected,last,now:Date.now()})+'\n\n'
  for(const c of clients)c.write(message)
 }
 const tikURL=process.env.TIKFINITY_URL||'ws://localhost:21213/'
