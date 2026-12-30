@@ -75,7 +75,7 @@ details{padding:12px 14px;border-radius:10px;border:1px solid var(--line)}summar
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#51d5be" d="M0 0h40v40H0z" rx="9"/><path fill="#113944" d="M0 31h40v9H0zM13 14h14v3H13zM18 3h4v5h-4z"/><path fill="#fff7d6" d="M15 17h10v7h2v7H13v-7h2zM16 9h8v5h-8zM4 33h11v2H4zm16 3h10v2H20z"/><path fill="#f46341" d="M13 8h14v3H13zM16 5h8v3h-8zM15 20h10v5H15z"/><path fill="#ffcd57" d="M18 11h4v3h-4zM3 12h8v2H3zm26 0h8v2h-8z"/></svg>
 <h1>Kota Teluk</h1><span>Panel host</span><b id="modeTag" class="badge">…</b></div>
-<div class="row"><button id="status" data-go="connect" title="Buka koneksi">Menghubungkan…</button><button id="mode" disabled>Pilih mode</button></div>
+<div class="row"><a href="/story" target="_blank" rel="noopener">Studio cerita ↗</a><button id="status" data-go="connect" title="Buka koneksi">Menghubungkan…</button><button id="mode" disabled>Pilih mode</button></div>
 </header><div id="alert" role="alert"></div>
 <main>
 <aside class="card" id="monitor">
@@ -166,6 +166,19 @@ details{padding:12px 14px;border-radius:10px;border:1px solid var(--line)}summar
 <p id="ttsStatus"></p>
 </section>
 <section id="connect" hidden>
+<h2>Kontrol host dari HP</h2>
+<p>Gunakan Wi-Fi pribadi yang sama dengan PC. Hanya satu HP per sesi. Jangan tampilkan kode di siaran.</p>
+<label id="hpSelect">Jaringan<select id="hpIP"></select></label>
+<div class="row"><button class="primary" id="hpStart">Buat kode</button><button id="hpStop" hidden>Putuskan akses</button></div>
+<div class="note" id="hpNote" hidden>
+<strong id="hpURL" style="overflow-wrap:anywhere"></strong>
+<a id="hpLocal" href="/hp" target="_blank" hidden>Buka kontrol di PC ↗</a>
+<div id="hpCode" style="font-size:20px;font-weight:700"></div>
+<details id="hpTLS"><summary>Sertifikat HTTPS</summary>
+<p>Gunakan sertifikat tepercaya untuk mikrofon. Cocokkan sidik jari SHA-256 dengan PC sebelum memasangkan perangkat.</p>
+<small id="hpPrint" style="overflow-wrap:anywhere"></small></details>
+</div>
+<p role="status" id="hpError"></p>
 <h2>Koneksi TikFinity</h2>
 <div class="note"><strong id="connection"></strong><div id="info"></div></div>
 <button id="probe" class="primary">Tes koneksi TikFinity</button>
@@ -353,6 +366,38 @@ events.onmessage=e=>{
 function send(data){return fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uniqueId:$('user').value.trim(),...data})})}
 
 $('join').disabled=true
+let hpBusy=false
+async function hpManage(action){
+ if(hpBusy)return
+ hpBusy=true
+ $('hpStart').disabled=$('hpStop').disabled=true
+ try{
+  const r=await send({action,ip:$('hpIP').value})
+  if(!r.ok&&action==='hpStatus')throw Error('Mulai ulang server lewat Mulai.bat untuk memakai kontrol HP.')
+  const data=await r.json()
+  if(!r.ok)throw Error(data.error||'Server tidak merespons.')
+  if(action!=='hpStatus')$('hpError').textContent=''
+  if(data.addresses){
+   const ips=[...data.addresses,'127.0.0.1']
+   if(ips.join()!==Array.from($('hpIP').options,o=>o.value).join()){
+    $('hpIP').replaceChildren(...ips.map(ip=>new Option(ip==='127.0.0.1'?'Uji hanya di PC':'LAN • '+ip,ip)))
+   }
+  }
+  const active=!!data.url,local=data.url==='/hp'
+  $('hpSelect').hidden=$('hpStart').hidden=active
+  $('hpStop').hidden=$('hpNote').hidden=!active
+  $('hpLocal').hidden=!local
+  $('hpURL').textContent=local?'':data.url||''
+  $('hpTLS').hidden=local
+  $('hpPrint').textContent=data.fingerprint||''
+  $('hpCode').textContent=data.code?'Kode '+data.code+' • berlaku 5 menit':data.online?'Host terhubung':data.paired?'Menunggu HP kembali':'Sesi habis. Putuskan lalu buat kode baru.'
+ }catch(e){$('hpError').textContent=e.message}
+ finally{hpBusy=false;$('hpStart').disabled=$('hpStop').disabled=false}
+}
+$('hpStart').onclick=()=>hpManage('hpStart')
+$('hpStop').onclick=()=>hpManage('hpStop')
+hpManage('hpStatus')
+setInterval(()=>{if(!$('connect').hidden)hpManage('hpStatus')},2500)
 $('probe').onclick=async()=>{
  $('probe').disabled=true
  $('probeResult').textContent='Menghubungi TikFinity…'

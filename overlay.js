@@ -334,6 +334,17 @@ function drawNames(follow){
  }
 }
 let s,delta=0
+if(typeof window.startFilm==='function'){
+ window.startFilm((state,t,age,fx)=>{
+  if(typeof renderer==='undefined')throw Error('Aktifkan WebGL 2 untuk Studio cerita.')
+  if(renderer.domElement.width!==1080||renderer.domElement.height!==1920)renderer.setSize(1080,1920,false)
+  camera.aspect=9/16
+  camera.zoom=1
+  camera.updateProjectionMatrix()
+  animate(state,t,age,fx,t*1000)
+  return renderer.domElement
+ })
+}else{
 const stream=window.gameStream||new EventSource('/events')
 stream.addEventListener("message",e=>{
  const next=JSON.parse(e.data)
@@ -352,6 +363,14 @@ stream.addEventListener("message",e=>{
  delta=s.now-Date.now()
 })
 function drawSocial(s,now){
+ if(now<s.hostReply?.until){
+  const parts=s.hostReply.text.match(/.{1,32}(?:\s|$)|.{1,32}/gu)||[]
+  const y=160
+  tag('',270,y+parts.length*11,462,36+parts.length*22,ink)
+  text('HOST',270,y-2,15,gold)
+  parts.forEach((line,i)=>text(line,270,y+22+i*22,18,white,440))
+ }
+ if(now<s.hostUntil)tag('●  Mikrofon host',270,870,192,34,teal,white,17)
  for(const kind of ['like','share']){
   const item=s[kind]
   if(!item)continue
@@ -384,7 +403,7 @@ function draw(){
  if(a>1.45)a=Math.max(1.45,a-(p?.delay||0)/1000)
  if(!fx&&p?.gift==='parade'&&a>=0&&a<4)fx={name:p.name,label:'Parade untuk',time:s.start}
  const follow=now<s.follow?.end?s.follow:null
- animate(now<s.previewMayor?.until?{...s,mayor:s.previewMayor.name}:s,t,a,fx,now)
+ animate(now<s.previewMayor?.until?{...s,mayor:s.previewMayor.name,mayorCrowned:true}:s,t,a,fx,now)
  if(follow||fx||p&&!p.chat&&!p.effect&&a>7.65&&a<9.7){
  for(let i=0;i<74;i++)box(i*157%540,(t*210+i*67)%810,8,12,[gold,white,red,teal][i%4])
  }
@@ -431,6 +450,7 @@ function draw(){
  }
 }
 draw()
+}
 
 
 

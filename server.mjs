@@ -1,5 +1,7 @@
 import {andika,moods,emotionFor} from './andika.mjs'
+import {addresses,createRemote} from './remote.mjs'
 import http from 'node:http'
+import {studio} from './story.mjs'
 import {createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {cleanComment,infer,fallback,giftGreeting,timeGreeting,chatRide} from './conversation.mjs'
@@ -10,6 +12,7 @@ const config=fileURLToPath(new URL('.env',import.meta.url))
 if(import.meta.main&&existsSync(config))process.loadEnvFile(config)
 const {createMayor}=await import('./mayor.mjs')
 const mayor=createMayor()
+const cinema=import.meta.main?studio(mayor):null
 const speaker=createMayor()
 const tts=createTTS({speaker})
 let mode=providers.includes(process.env.TTS_PROVIDER)?process.env.TTS_PROVIDER:'andika'
@@ -90,9 +93,11 @@ const jobs={
 }
 const aliases={chef:'koki',polwan:'polisi',damkar:'pemadam',montir:'mekanik',artist:'pelukis',developer:'programmer','sepak bola':'pemain bola'}
 const names=['Rara','Bagas','Dimas','Ayu','Tio','Eka','Nanda','Bima','Putri','Wulan','Rio','Bayu']
+let recent=[]
 let s,index,connected=false,last='Belum ada event',seen=new Set()
 const liveFollowers=new Set(),demoFollowers=new Set()
 const chats=new Map(),messages=new Set(),owners=new WeakMap()
+const gifters=new Set()
 const pendingFollows=[]
 const eventTypes=['chat','gift','follow','like','share']
 let followId=0
@@ -137,10 +142,12 @@ async function voiceFollow(f){
 }
 function flushFollow(now,between=false){
  if(s.follow||!pendingFollows.length||s.queue.length&&!between)return
- const {name,count,id}=pendingFollows.shift()
+ const {name,count,id,owner}=pendingFollows.shift()
  const spoken=cleanComment(name.replace(/^TES • /,'').replace(/[^\p{L}\p{M} ]/gu,' ')).trim()||'Kak'
  const line='Terima kasih sudah follow, '+spoken+(count>1?' dan teman-teman!':'!')
  s.follow={name,count,id,line,time:now,end:now+5000}
+ owners.set(s.follow,owner)
+ if(gifters.has(owner))s.follow.crowned=true
  s.start=s.follow.end
  voiceFollow(s.follow)
 }
@@ -159,6 +166,9 @@ function decide(random=Math.random){
  return random()*100<rejectionRate?effects[Math.floor(random()*effects.length)]:null
 }
 function reset(demo){
+ cinema?.log.reset()
+ gifters.clear()
+ recent=[]
  cancel.abort()
  clips.clear()
  cancel=new AbortController()
@@ -186,6 +196,7 @@ function enter(name,job,bot=false,effect=decide(),input=null,owner='bot:'+name){
   Object.hasOwn(jobs,job)?jobs[job]:null,rejections)
  const p={name,...outcome,source:bot?'Template demo':null,id:Math.floor(Math.random()*99999)}
  owners.set(p,owner)
+ if(gifters.has(owner))p.crowned=true
  if(p.chat)p.ride=input.ride=chatRide(input.comment)
  p.emotion=emotionFor(p)
  if(input)requests.set(p,input)
@@ -203,7 +214,7 @@ function welcome(name,d,kind,giftName,owner){
  if(s.queue.length>=150)return 'Antrean penuh. Terima kasih tampil di layar.'
  const job={rose:'Mawar',heart:'Finger Heart',parade:'Parade',thanks:'Hadiah'}[kind]
  const amount=Math.max(1,Math.min(9999,Math.floor(Number(d.repeatCount)||1)))
- const p={name,photo:profilePhoto(d),job,gift:kind,giftName:giftName||job,amount,chat:true,
+ const p={name,photo:profilePhoto(d),job,gift:kind,giftName:giftName||job,amount,chat:true,crowned:true,
   effect:null,title:'',id:Math.floor(Math.random()*99999),source:null,
   line:giftGreeting(name,kind),emotion:({rose:'jahil',heart:'kaget',parade:'tertawa',thanks:'senang'})[kind]}
  owners.set(p,owner)
@@ -307,7 +318,7 @@ function handle(event,d,test=false,live=false){
   }
   if(test&&pendingFollows.length>=5)return 'Sambutan penuh. Coba lagi setelah UFO pergi.'
   if(!test){followers.add(owner);s.followCount++}
-  if(pendingFollows.length<5)pendingFollows.push({name,count:1,id:++followId})
+  if(pendingFollows.length<5)pendingFollows.push({name,count:1,id:++followId,owner})
   else pendingFollows.at(-1).count++
   flushFollow(Date.now())
   return 'Sambutan follow untuk '+name+' dijadwalkan.'
@@ -336,6 +347,8 @@ function handle(event,d,test=false,live=false){
  },owner)
  if(s.queue.length>before){
   s.queue.at(-1).photo=profilePhoto(d)
+  recent.unshift({name,comment})
+  recent.length=Math.min(20,recent.length)
  }
  if(test&&s.queue.length>before){
   const p=s.queue.at(-1)
@@ -350,6 +363,9 @@ function handle(event,d,test=false,live=false){
  if(+d.giftType===1&&!Number(d.repeatEnd))return
  if(!test&&d.msgId&&seen.has(String(d.msgId)))return
  if(!test&&d.msgId){seen.add(String(d.msgId));if(seen.size>2000)seen.delete(seen.values().next().value)}
+ gifters.add(owner)
+ for(const p of s.queue)if(owners.get(p)===owner)p.crowned=true
+ if(owners.get(s.follow)===owner)s.follow.crowned=true
  const raw=cleanComment(d.giftName||d.gift?.name||'').slice(0,32)
  const gift=raw.toLowerCase()
  const i=s.queue.findIndex(p=>!p.gift&&owners.get(p)===owner)
@@ -364,7 +380,7 @@ function handle(event,d,test=false,live=false){
  }else if(['finger heart','hati jari'].includes(gift)){
  kind='heart';giftName='Finger Heart'
  if(test)s.previewMayor={name,until:Date.now()+6000}
- else {s.mayor=name;delete s.previewMayor}
+ else {s.mayor=name;s.mayorCrowned=true;delete s.previewMayor}
  label='Wali kota baru'
  }else if(+d.diamondCount*(+d.repeatCount||1)>=10){kind='parade';label='Parade untuk'}
  s.fx={label,name,time:Date.now(),kind}
@@ -388,6 +404,7 @@ function tick(){
  const duration=first?.chat&&!first.ride?8500:first?.effect==='zap'?11000:10000
  if(s.queue.length&&Date.now()-s.start>=duration+(s.queue[0].delay||0)+(s.queue[0].extra||0)){
  const finished=s.queue.shift()
+ if(process.env.STORY_RECORD!=='0')cinema?.log.save(finished,owners.get(finished),comments.get(finished),s)
  clips.delete(finished.clip)
  clips.delete(finished.commentClip)
  if(!finished.chat&&!finished.test){
@@ -410,6 +427,27 @@ const version=createHash('sha256')
 for(const path of ['game.html','draw.js','speech.js'])version.update(readFileSync(new URL(path,import.meta.url)))
 const gameVersion=version.digest('hex').slice(0,12)
 const clients=new Set(),gameAudio=new Set()
+const remote=createRemote({
+ snapshot:()=>({demo:s.demo,connected,waiting:s.queue.length,count:s.count,mayor:s.mayor,
+  active:s.queue[0]?.name,line:s.queue[0]?.line,game:gameAudio.size>0,recent,
+  audioReady:[...gameAudio].some(c=>c.readyUntil>Date.now())}),
+ act(kind,text){
+  const now=Date.now()
+  if(kind==='parade')s.fx={name:'Kota Teluk',label:'Parade host',kind,time:now}
+  else if(kind==='reply')s.hostReply={text,until:now+9000}
+  else s.gesture={kind,time:now}
+  broadcast()
+ },
+ voice(body){
+  const now=Date.now()
+  const out=[...gameAudio].find(c=>c.readyUntil>now)
+  if(!out||out.writableLength>24000)return false
+  s.hostUntil=now+500
+  out.write('event: mic\ndata: '+body.toString('base64')+'\n\n')
+  return true
+ },
+ clear(){delete s.gesture;delete s.hostReply;delete s.hostUntil;broadcast()}
+})
 function broadcast(){
  const message='data: '+JSON.stringify({...s,gameAudio:gameAudio.size>0,commentText:comments.get(s.queue[0]),voice:mode==='off'?'off':voice,geminiVoice:voice,mode,tts:tts.status(),andikaStatus,moods:mode==='andika'?Object.fromEntries(Object.entries(moods).map(([k,v])=>[k,v.slice(0,3)])):undefined,sfxVolume,rejectionRate,aiDecides,ai:mayor.status(),gameVersion,queue:displayQueue(s.queue),waiting:s.queue.length,connected,last,now:Date.now()})+'\n\n'
  for(const c of clients)c.write(message)
@@ -453,6 +491,8 @@ const sounds=new Map([...effects,'desk','stamp'].map(k=>['/sfx/'+k+'.mp3',readFi
 const server=http.createServer((req,res)=>{
  const url=req.url.replace(/^(\/(?:draw|speech)\.js)\?v=[a-f0-9]+$/,'$1')
  if(!['localhost','127.0.0.1','localtest.me'].some(host=>req.headers.host===host+':'+port))return res.writeHead(403).end()
+ if(url==='/story'||url==='/story.js'||url.startsWith('/story/'))return cinema.route(req,res)
+ if(url==='/hp'||url.startsWith('/hp/'))return remote.route(req,res)
  if(sounds.has(url))return res.writeHead(200,{'Content-Type':'audio/mpeg','Content-Length':sounds.get(url).length}).end(sounds.get(url))
  if(/^\/clip\/\d+$/.test(url)){
   const clip=clips.get(Number(url.slice(6)))
@@ -461,7 +501,11 @@ const server=http.createServer((req,res)=>{
  }
  if(url==='/events'||url==='/events?gameAudio'){
  res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
- if(url==='/events?gameAudio')gameAudio.add(res)
+ if(url==='/events?gameAudio'){
+  gameAudio.add(res)
+  res.audioId=crypto.randomUUID()
+  res.write('event: receiver\ndata: '+res.audioId+'\n\n')
+ }
  clients.add(res);req.on('close',()=>{clients.delete(res);gameAudio.delete(res)});broadcast();return
  }
  if(url==='/control'&&req.method==='POST'&&req.headers.origin==='http://'+req.headers.host&&req.headers['content-type']==='application/json'){
@@ -470,6 +514,16 @@ const server=http.createServer((req,res)=>{
  req.on('end',async()=>{
  try{
  const d=JSON.parse(buf)
+ if(d.action==='receiver'){
+  for(const c of gameAudio)if(c.audioId===d.id)c.readyUntil=Date.now()+7000
+  return res.end()
+ }
+ if(d.action==='hpStatus')return res.end(JSON.stringify({...remote.status(),addresses:addresses()}))
+ if(d.action==='hpStop'){remote.stop();return res.end('{}')}
+ if(d.action==='hpStart'){
+  try{return res.end(JSON.stringify(await remote.start(d.ip)))}
+  catch(e){return res.writeHead(400).end(JSON.stringify({error:e.message}))}
+ }
  if(d.action==='testTikFinity')return res.end(await probeTikFinity())
  if(d.action==='sfx'&&Number.isInteger(d.volume)&&d.volume>=0&&d.volume<=100){
   sfxVolume=d.volume;broadcast();return res.end()

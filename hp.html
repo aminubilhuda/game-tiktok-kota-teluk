@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103e40">
+<title>Kota Teluk • Kontrol host</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:auto;max-width:540px;background:#eff5f3;color:#14393b;font:15px/1.45 system-ui,sans-serif;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+header{background:#103e40;color:white;padding:22px 20px;margin:0 -14px 14px;display:flex;align-items:center;justify-content:space-between;border-radius:0 0 22px 22px}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-1px}h2{font-size:17px}
+small{font-size:12px;color:#566e70}header small{color:#94e8cc;font-weight:700;letter-spacing:2px}
+#mode{font-size:12px;font-weight:800;color:#122f34;background:#ffce62;border-radius:6px;padding:6px 11px}
+section,form,aside{background:white;border:1px solid #dbe7e2;border-radius:16px;padding:16px;margin:12px 0;display:grid;gap:11px;overflow-wrap:anywhere}
+button,input,select{font:inherit;font-size:16px;border-radius:10px;padding:12px;border:1px solid #cadbd5;color:inherit;background:white;min-width:0}
+button{font-weight:650;cursor:pointer;touch-action:manipulation}button:active{background:#c9f3e7}button:disabled{opacity:.55}
+.primary,#talk{background:#007369;color:white;border:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#talk{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:18px;width:100%;font-size:17px}
+#talk.on{background:#b53633}#notice,aside{background:#fff0cb;color:#663b08;padding:12px;border-radius:10px}
+#notice:empty{display:none}#notice{position:sticky;top:6px;z-index:2}
+#code{text-align:center;letter-spacing:5px;font-size:23px}
+#stats{font-size:13px;color:#486766}#line{font-size:14px}
+#messages{max-height:245px;overflow:auto}
+#messages button{display:block;width:100%;text-align:left;font-size:14px;font-weight:400;border:0;border-top:1px solid #e3ebe8;border-radius:0;padding:11px 0}
+#messages b{color:#007369;margin-right:8px}
+#delay{padding:6px;font-size:14px}#name{font-size:19px}#hint{min-height:18px}
+</style>
+<header><div><small>KONTROL HOST</small><h1>Kota Teluk</h1></div><span id="mode">LOKAL</span></header>
+<p id="notice" role="status"></p>
+<form id="pair">
+<h2>Hubungkan ke PC</h2>
+<p>Di panel host, buka Koneksi dan pilih Buat kode.</p>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="8 digit" aria-label="Kode dari PC" required pattern="[0-9]{8}" maxlength="8">
+<button class="primary">Hubungkan</button>
+</form>
+<main hidden>
+<aside id="remind" hidden><b>Waktunya menyapa penonton</b><span>Belum ada aksi dari HP. Periksa komentar atau ambil alih mikrofon.</span><button id="ack">Saya sudah mengecek</button></aside>
+<section>
+<div class="row"><small id="link"></small><small id="game"></small></div>
+<b id="name"></b><p id="line"></p><p id="stats"></p>
+<button id="talk" disabled>Tahan untuk bicara</button>
+<small id="hint"></small>
+</section>
+<section><h2>Aksi wali kota</h2>
+<div class="grid"><button data-kind="wave">👋 Sapa</button><button data-kind="laugh">😄 Tertawa</button><button data-kind="desk">✊ Gebrak meja</button><button data-kind="parade">🎉 Parade</button></div>
+</section>
+<section><div class="row"><h2>Komentar terbaru</h2><small>Ketuk untuk balas</small></div>
+<div id="messages"></div></section>
+<form id="reply"><label for="text"><b>Pesan host</b></label><input id="text" maxlength="96" required placeholder="Tulis balasan untuk penonton">
+<button class="primary">Tampilkan di game</button><small>Tampil 9 detik. Pesan tidak dikirim ke chat TikTok.</small></form>
+<div class="row"><label for="delay">Pengingat saat diam</label><select id="delay"><option value="60">1 menit</option><option selected value="180">3 menit</option><option value="300">5 menit</option><option value="0">Mati</option></select></div>
+<small>Pengingat pribadi aktif selama halaman terbuka. Putuskan akses dari panel PC setelah selesai.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id),main=document.querySelector('main'),talk=el('talk')
+let token=sessionStorage.hostKey||'',busy=false,lastMessages='',noticeTimer,recording,ready=false
+function note(message){
+ clearTimeout(noticeTimer)
+ el('notice').textContent=message
+ noticeTimer=setTimeout(()=>el('notice').textContent='',4000)
+}
+async function api(path,data={},audio=false){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),audio?1500:4000)
+ try{
+  const r=await fetch('/hp/'+path,{method:'POST',headers:{'Content-Type':audio?'application/octet-stream':'application/json',Authorization:'Bearer '+token},body:audio?data:JSON.stringify(data),signal:ctrl.signal})
+  if(!r.ok){
+   if(path==='pair')throw Error('Kode salah atau kedaluwarsa. Cek panel PC.')
+   if([401,403].includes(r.status)){
+    stop();token='';sessionStorage.removeItem('hostKey')
+    main.hidden=true;el('pair').hidden=false
+    throw Error('Sesi berakhir. Buat kode baru di PC.')
+   }
+   throw Error('Aksi gagal. Periksa halaman game di PC.')
+  }
+  return await r.json()
+ }finally{clearTimeout(timer)}
+}
+el('pair').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+  const result=await api('pair',{code:el('code').value})
+  token=sessionStorage.hostKey=result.token
+  el('code').value='';note('');poll()
+ }catch(e){note(e.message)}
+}
+function render(s){
+ main.hidden=false;el('pair').hidden=true
+ el('mode').textContent=s.demo?'DEMO':'LIVE'
+ el('link').textContent=s.connected?'● TikFinity terhubung':'TikFinity terputus'
+ el('game').textContent=s.game?'Game terbuka':'Game belum dibuka'
+ el('name').textContent=s.active||'Menunggu penonton'
+ el('line').textContent=s.line||''
+ el('stats').textContent=s.waiting+' dalam antrean  •  '+s.count+' warga  •  Wali kota '+s.mayor
+ const delay=Number(el('delay').value)
+ el('remind').hidden=!delay||s.idle<delay*1000
+ ready=s.audioReady&&!!navigator.mediaDevices?.getUserMedia&&!!window.AudioWorkletNode
+ if(!ready)stop()
+ talk.disabled=!ready
+ if(!recording)el('hint').textContent=!s.audioReady?'Buka /game di PC lalu klik layar untuk mengaktifkan audio.':!ready?'Mikrofon perlu HTTPS tepercaya dan browser yang mendukung audio.':'Suara langsung masuk ke game. Lepaskan untuk berhenti.'
+ const key=JSON.stringify(s.recent)
+ if(lastMessages===key)return
+ lastMessages=key
+ const list=el('messages')
+ list.replaceChildren()
+ if(!s.recent.length)list.textContent='Belum ada komentar yang masuk antrean.'
+ for(const {name,comment} of s.recent){
+  const b=document.createElement('button'),n=document.createElement('b')
+  n.textContent=name;b.append(n,comment)
+  b.onclick=()=>{el('text').value=('@'+name+' ').slice(0,64);el('text').focus()}
+  list.append(b)
+ }
+}
+async function poll(){
+ if(busy||!token)return
+ busy=true
+ try{render(await api('state'))}
+ catch(e){stop();ready=false;talk.disabled=true;el('game').textContent='Terputus';note(token?'Koneksi terputus. Mencoba lagi…':e.message)}
+ finally{busy=false}
+}
+async function action(kind,text){
+ try{
+  await api('action',{kind,text})
+  note(kind==='reply'?'Pesan tampil di game':kind==='ack'?'Pengingat diatur ulang':'Aksi dikirim')
+  if(kind==='reply')el('text').value=''
+  poll()
+ }catch(e){note(e.message)}
+}
+for(const button of document.querySelectorAll('[data-kind]'))button.onclick=()=>action(button.dataset.kind)
+el('ack').onclick=()=>action('ack')
+el('reply').onsubmit=e=>{e.preventDefault();if(el('text').value.trim())action('reply',el('text').value.trim())}
+function stop(){
+ const r=recording
+ if(!r)return
+ recording=null
+ r.stream?.getTracks().forEach(t=>t.stop())
+ r.ctx.close().catch(()=>{})
+ clearTimeout(r.timer)
+ talk.classList.remove('on');talk.textContent='Tahan untuk bicara'
+}
+const processor=`class Mic extends AudioWorkletProcessor{
+ constructor(){super();this.pcm=new Int16Array(1600);this.i=0}
+ process(inputs){
+  const channel=inputs[0][0]
+  if(channel)for(const x of channel){
+   this.pcm[this.i++]=Math.min(1,Math.max(-1,x))*32767
+   if(this.i===1600){this.port.postMessage(this.pcm);this.i=0}
+  }
+  return true
+ }
+}
+registerProcessor('host-mic',Mic)`
+async function speak(){
+ if(recording||!ready)return
+ try{
+ const r=recording={ctx:new AudioContext({sampleRate:16000}),sending:false}
+  talk.textContent='Menyiapkan mikrofon…'
+  r.timer=setTimeout(stop,60000)
+  await r.ctx.resume()
+  if(recording!==r)return
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+  if(recording!==r){stream.getTracks().forEach(t=>t.stop());return}
+  r.stream=stream
+  stream.getAudioTracks()[0].onended=stop
+  const url=URL.createObjectURL(new Blob([processor],{type:'text/javascript'}))
+  try{await r.ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+  if(recording!==r)return
+  const mic=new AudioWorkletNode(r.ctx,'host-mic')
+  mic.port.onmessage=async({data})=>{
+   if(recording!==r||r.sending)return
+   r.sending=true
+   try{await api('voice',data.buffer,true)}
+   catch(e){if(recording===r){stop();note(e.message)}}
+   finally{r.sending=false}
+  }
+  r.source=r.ctx.createMediaStreamSource(stream)
+  r.source.connect(mic).connect(r.ctx.destination)
+  talk.classList.add('on');talk.textContent='● Sedang bicara'
+  el('hint').textContent='Lepaskan untuk berhenti. Batas 60 detik per giliran.'
+ }catch{stop();note('Mikrofon gagal. Periksa izin dan sertifikat HTTPS.')}
+}
+talk.onpointerdown=e=>{if(e.isPrimary&&e.button===0){talk.setPointerCapture(e.pointerId);speak()}}
+talk.onpointerup=talk.onpointercancel=talk.onlostpointercapture=stop
+talk.oncontextmenu=e=>e.preventDefault()
+talk.onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();speak()}}
+talk.onkeyup=talk.onblur=stop
+document.onvisibilitychange=()=>{if(document.hidden)stop();else poll()}
+window.addEventListener('pagehide',stop)
+poll();setInterval(poll,1300)
+</script>
+</html>

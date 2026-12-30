@@ -40,14 +40,14 @@ export function createMayor(request=fetch){
   for(const p of projects.values())if(p.until<=Date.now()&&p.keys.some(k=>k.until<=Date.now()))ready++
   return {ready,projects:projects.size,keys:known.size}
  }
- async function reply(job,signal,voice){
+ async function reply(job,signal,voice,story=false){
   const path=voice?'interactions':'models/'+encodeURIComponent(model)+':generateContent'
   const body=voice?{
    model:process.env.GEMINI_TTS_MODEL||'gemini-3.8-flash-tts',
    input:[{type:'user_input',content:[{type:'text',text:job,annotations:[{type:'speech_metadata',
     style:'Bahasa Indonesia sehari-hari. Perankan wali kota pria sekitar 40 tahun, sok berwibawa tetapi hangat dan kocak. Artikulasi jelas, sedikit heran, tempo lincah dengan jeda pendek sebelum bagian lucu. Bacakan hanya naskah.'}]}]}],
    response_format:{type:'audio'},generation_config:{speech_config:[{voice}]}
-  }:promptFor(job)
+  }:story?{contents:[{parts:[{text:job}]}],generationConfig:{responseMimeType:'application/json',temperature:.3}}:promptFor(job)
   const pool=[...projects.values()]
   let reason=pool.length?'Menunggu kuota atau key aktif':'Belum ada key'
   for(let i=0;i<pool.length;i++){
@@ -83,7 +83,8 @@ export function createMayor(request=fetch){
      }
      const c=data?.candidates?.[0]
      const line=c?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').replace(/\s+/g,' ').trim()
-     const verdict=c?.finishReason==='STOP'&&readDecision(line,job)
+     if(story&&c?.finishReason==='STOP')return JSON.parse(line)
+     const verdict=!story&&c?.finishReason==='STOP'&&readDecision(line,job)
      if(!verdict)return {reason:'Jawaban disaring'}
      active=n
      return {...verdict,source:'Gemini • proyek '+(n+1)}
@@ -92,5 +93,5 @@ export function createMayor(request=fetch){
   }
   return {reason}
  }
- return {add,updateKey,status,reply,speak:(line,voice,signal)=>reply(line,signal,voice)}
+ return {add,updateKey,status,reply,direct:(prompt,signal)=>reply(prompt,signal,null,true),speak:(line,voice,signal)=>reply(line,signal,voice)}
 }

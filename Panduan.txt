@@ -148,3 +148,105 @@ Andika menyebut nama tampilan. Saat lima sambutan menunggu, sisanya digabung ke 
 terakhir. Unfollow tidak memicu aksi. Follow ulang diabaikan sampai server dimulai ulang.
 Untuk mencoba, pilih Demo, isi nama lalu klik Follow dua kali. Simulasi terpisah dari LIVE.
 
+
+KONTROL HOST DARI HP
+1. Jika server lama masih aktif, tunggu sampai siaran selesai. Tekan Ctrl+C di jendela
+   server lama, lalu jalankan Mulai.bat. Muat ulang panel dan sumber game.
+2. Hubungkan HP dan PC ke jaringan pribadi yang sama. PC boleh memakai kabel LAN.
+   Di panel PC buka Koneksi > Kontrol host dari HP. Pilih alamat LAN lalu Buat kode.
+   Pilihan Uji hanya di PC membuka kontrol lokal tanpa mengaktifkan port LAN.
+3. Buka alamat HTTPS yang ditampilkan di HP. Kode 8 digit berlaku 5 menit, satu kali
+   pakai, maksimal 5 percobaan. Jangan bagikan kode atau tampilkan panel di siaran.
+   Setelah sesi tidak terhubung selama 30 menit, buat kode baru. Jika tab tertutup,
+   tekan Putuskan akses di PC dan pasangkan kembali. Putuskan akses setelah acara.
+4. Periksa status TikFinity, giliran aktif, dialog, jumlah warga dan panjang antrean.
+   Ketuk salah satu dari 20 komentar terakhir yang masuk antrean untuk menyapa namanya.
+   Balasan maksimal 96 karakter muncul selama 9 detik di game. Tidak dikirim ke TikTok.
+   Sapa, Tertawa, Gebrak meja dan Parade dapat digunakan tanpa gift atau komentar.
+5. Buka satu sumber /game di PC. Klik layar game untuk mengaktifkan audio jika perlu.
+   Tahan untuk bicara di HP dan berikan izin mikrofon. Setelah memberi izin pertama,
+   tekan lagi bila diperlukan. Tunggu tombol merah sebelum bicara. Lepaskan untuk
+   berhenti. Mikrofon juga berhenti saat halaman disembunyikan atau setelah 60 detik.
+   Suara masuk ke sumber game dan memotong dialog otomatis yang sedang berjalan.
+   Periksa meter audio sumber di LIVE Studio sebelum siaran. Hindari sumber ganda.
+   Gunakan headphone agar tidak terjadi gema. Suara host tidak disimpan di server.
+6. Pengingat visual di HP mengikuti waktu sejak aksi terakhir dari HP. Pilih 1, 3,
+   atau 5 menit, atau matikan. Biarkan tab di depan. Pengingat ini tidak mengukur
+   aktivitas TikTok, tidak mengirim event otomatis dan tidak menggantikan host.
+
+JARINGAN DAN SERTIFIKAT
+Port panel admin 3214 tetap lokal. Port HP HTTPS bawaan 3215 hanya dibuka di IP LAN
+pilihan saat Buat kode ditekan. Jangan teruskan port ini ke internet. Bila HP tidak
+bisa membuka alamat, cek jaringan tamu, isolasi perangkat, dan kebijakan firewall.
+Aplikasi tidak mengubah firewall. Tes koneksi di PC saja tidak memastikan HP bisa masuk.
+Untuk HTTPS, aplikasi memakai OpenSSL di PATH untuk membuat sertifikat lokal per IP
+di %LOCALAPPDATA%\KotaTeluk\tls. Sertifikat buatan sendiri tidak otomatis dipercaya HP.
+Jika browser memberi peringatan, jangan masukkan kode sebelum identitas PC terverifikasi.
+Untuk koneksi tepercaya, gunakan sertifikat PEM dari CA yang dipercaya HP dengan SAN
+sesuai IP LAN. Di .env isi HOST_CERT dan HOST_KEY dengan lokasi lengkap sertifikat
+dan kunci privat di PC, lalu mulai ulang. Jangan pindahkan kunci privat ke HP.
+HOST_PORT dapat diubah di .env bila perlu. Mikrofon membutuhkan konteks aman, izin,
+dan dukungan AudioWorklet. Jika mikrofon ditolak, periksa sertifikat serta izin situs.
+
+PENGIRIM GIFT
+Semua jenis gift memberi mahkota emas berkilau pada karakter pengirim selama sesi.
+Mahkota juga muncul saat pengirim kembali mengantre, muncul di UFO atau menjadi wali kota.
+Gift beruntun dihitung setelah rangkaian selesai. Simulasi TES di LIVE terpisah dari
+penonton asli. Mahkota hilang saat server dimulai ulang atau mode Demo/LIVE berganti.
+
+STUDIO CERITA
+Setelah memperbarui aplikasi, mulai ulang server di luar jam siaran melalui Mulai.bat.
+Buka Studio cerita dari panel PC atau http://127.0.0.1:3214/story.
+Setiap giliran penonton LIVE yang selesai disimpan di %LOCALAPPDATA%\KotaTeluk\Cerita.
+File JSONL berisi nama tampilan, nomor tokoh lokal, waktu, tampilan awal tokoh, komentar
+tersaring, dialog, hasil, mahkota, dan sambutan gift. Tidak ada rekaman kamera atau mikrofon.
+Ini adalah rekonstruksi per giliran. Like, share, follow, pesan manual host dan seluruh
+percakapan di luar giliran tidak direkam. Demo dan simulasi TES tidak masuk arsip.
+Setiap pergantian mode atau restart memulai sesi terpisah. Arsip lama tetap di PC
+hingga dihapus manual. Gunakan STORY_RECORD=0 di .env dan restart untuk mematikan arsip.
+
+1. Pilih sesi dan tokoh. Pilih Komentar utama untuk menentukan dialog pertama.
+   Hanya giliran dari akun yang sama sejak komentar tersebut yang dapat dipilih.
+   Teks dialog memakai komentar tersaring dan jawaban wali kota yang tersimpan.
+   Pilihan 30 detik, 1 menit, 3 menit mengambil hingga 2, 5, 15 giliran.
+   Durasi mengikuti dialog. Gunakan Contoh simulasi untuk mencoba tanpa sesi LIVE.
+2. Klik Susun cerita. Pilihan lokal tidak memerlukan key. Jika Gemini dicentang,
+   maksimal 60 calon giliran tokoh terpilih termasuk komentar dan dialog dikirim
+   untuk pemilihan adegan. Jika gagal, aplikasi memakai pilihan lokal.
+3. Tonton pratinjau, periksa nama, komentar, subtitle, dan penggunaan data penonton
+   sebelum membagikan film. Suara dibuat ulang dengan Microsoft Andika di Windows.
+   Jika suara tidak tersedia, adegan tetap memiliki subtitle.
+4. Ekspor MP4 setelah siaran. Gunakan browser dengan WebGL 2, FFmpeg dengan libx264
+   dan AAC di PATH, dan satu tab Studio. Biarkan tab terbuka hingga muncul Unduh MP4.
+   Hasil 1080 x 1920 pada 24 fps disimpan di folder Cerita. Tidak ada unggahan otomatis.
+
+KLIP OTOMATIS SAAT LIVE
+Di PC, buka Studio cerita > Klip otomatis saat LIVE > Aktifkan. Mode otomatis
+hanya bekerja selama tab tetap terbuka. Gunakan satu tab. Menutup atau memuat
+ulang tab menghentikan pemantauan. Browser yang menidurkan tab bisa memperlambat
+render. Klik Hentikan untuk kembali ke mode manual.
+• Mode ini memeriksa arsip sesi LIVE berjalan setiap 15 detik. Giliran yang sudah
+  selesai sebelum fitur diaktifkan dalam sesi ini juga dapat terpilih.
+• Sistem mencari komentar tersaring dan satu giliran berikutnya dari akun yang sama.
+  Jika belum ada kelanjutan setelah 90 detik, satu giliran bisa menjadi klip.
+  Dialog mengikuti arsip. Prioritas diberikan pada penolakan lalu penerimaan, efek,
+  dan gift. Opsi Gemini mengirim maksimal dua calon giliran per klip ke layanan AI.
+• Jeda 5 menit dihitung sejak klip otomatis terakhir selesai pada sesi yang sama.
+  MP4 dan metadata JSON disimpan di %LOCALAPPDATA%\KotaTeluk\Cerita. Biarkan kedua
+  file berpasangan agar riwayat dan pencegahan pengulangan tetap berfungsi.
+• Render otomatis memakai dua thread encoder dan jeda 40 ms per frame. Biarkan
+  mode ini mati jika siaran tersendat dan buat film setelah LIVE selesai.
+
+TINJAU DAN BAGIKAN
+Buka Film tersimpan. Pilih video, periksa dialog serta identitas penonton,
+edit caption dan hashtag lalu Simpan teks. Unduh MP4 dan Salin teks untuk unggah
+manual. Hanya film yang diekspor sejak versi ini muncul di daftar.
+Untuk pengiriman draf opsional, diperlukan aplikasi TikTok yang memiliki akses
+Content Posting API dan token pengguna sah dengan scope video.upload. Isikan
+TIKTOK_UPLOAD_TOKEN hanya di .env lokal dan restart server. Perbarui token bila
+kedaluwarsa. Studio ini tidak mengurus pendaftaran aplikasi, login atau refresh token.
+Periksa video, centang persetujuan lalu tekan Kirim ke draf TikTok. Tekan Cek status
+TikTok untuk melihat perkembangan. Saat notifikasi masuk di TikTok, buka di HP,
+tempel caption yang sudah disalin lalu tentukan pengaturan posting. Pengiriman draf
+hanya mengirim MP4. Tidak ada posting publik otomatis atau perubahan di LIVE Studio.
+Jika transfer terputus, cek kotak masuk TikTok sebelum mengirim ulang.

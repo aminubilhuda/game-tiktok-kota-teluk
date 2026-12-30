@@ -42,6 +42,36 @@ function startPlayback(){
  }
  const stateStream=new EventSource(monitor?'/events':'/events?gameAudio')
  if(!monitor)window.gameStream=stateStream
+ let speakingUntil=0,gestureTime
+ if(!monitor&&window.AudioContext){
+  let context,next=0,id
+  function ready(){
+   if(id&&context?.state==='running')fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'receiver',id})}).catch(()=>{})
+  }
+  function enable(){
+   context??=new AudioContext()
+   context.resume().then(ready).catch(()=>{})
+  }
+  document.addEventListener('pointerdown',enable)
+  stateStream.addEventListener('receiver',e=>{id=e.data;enable()})
+  setInterval(ready,3000)
+  stateStream.addEventListener('mic',e=>{
+   if(context?.state!=='running')return
+   const bytes=Uint8Array.from(atob(e.data),c=>c.charCodeAt(0))
+   const pcm=new Int16Array(bytes.buffer)
+   const b=context.createBuffer(1,pcm.length,16000)
+   const samples=b.getChannelData(0)
+   for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768
+   const src=context.createBufferSource()
+   src.buffer=b;src.connect(context.destination)
+   if(next>context.currentTime+.45)return
+   next=Math.max(context.currentTime+.04,next)
+   src.start(next);next+=b.duration
+   speakingUntil=Date.now()+550
+   pending=false;commentBlocked=false
+   player.pause();comment.pause();greeting?.pause();synth?.cancel()
+  })
+ }
  let start,played=false,player=new Audio(),pending
  const sounds=new Map(['ghost','kick','zap','rocket','ufo'].map(k=>[k,new Audio('/sfx/'+k+'.mp3')]))
  const knock=new Audio('/sfx/desk.mp3')
@@ -96,6 +126,13 @@ function startPlayback(){
    document.getElementById('monitorHint').textContent=s.gameAudio?'Audio diputar di halaman game. Pratinjau dijeda agar tidak dobel.':'Audio pratinjau aktif.'
    if(s.gameAudio){if(start!==undefined)stop();return}
   }
+  if(s.gesture?.kind==='desk'&&gestureTime!==s.gesture.time&&s.now-s.gesture.time<900){
+   gestureTime=s.gesture.time
+   const desk=new Audio('/sfx/desk.mp3')
+   desk.volume=(s.sfxVolume??75)/100
+   setTimeout(()=>desk.play().catch(()=>{}),900-(s.now-gestureTime))
+  }
+  if(Date.now()<speakingUntil||s.now<s.hostUntil)return
   followVoice(s)
   const age=s.now-s.start
   cueStamp(s,p)

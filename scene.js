@@ -258,7 +258,7 @@ world.remove(town)
 const street=makeBatch(160)
 street.frustumCulled=false
 street.instanceMatrix.setUsage(T.DynamicDrawUsage)
-const crowd=makeBatch(1024)
+const crowd=makeBatch(2048)
 crowd.frustumCulled=false
 crowd.instanceMatrix.setUsage(T.DynamicDrawUsage)
 // Props share the same instanced blocks as the crowd.
@@ -375,8 +375,37 @@ function effectProps(m,x,z){
 const actors=new Map()
 const shadowMat=new T.MeshBasicMaterial({color:0x502812,transparent:true,opacity:.23})
 const disc=new T.CircleGeometry(.64,16)
-function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
+function giftCrown(head){
+ const base=group(head,0,.53,0)
+ const light=0xffeb87,amber=0xf59612,ruby=0xe01047
+ block(base,0,0,0,1.07,.18,.99,amber)
+ block(base,0,.02,0,1.08,.10,1,0x952040)
+ for(const y of [-.075,.105])block(base,0,y,0,1.12,.06,1.04,light)
+ for(const d of [-1,1]){
+  for(const side of [-1,1]){
+   block(base,d*.47,.205,side*.43,.15,.23,.15,brass)
+   block(base,d*.49,.34,side*.45,.105,.105,.105,light)
+   block(base,d*.32,.02,side*.515,.08,.08,.04,0x43f5e1).rotation.z=.785
+  }
+  block(base,d*.46,.19,0,.14,.2,.18,brass)
+  block(base,d*.55,.045,0,.05,.14,.14,0x25d6cf).rotation.x=.785
+  block(base,0,.215,d*.43,.21,.23,.14,brass)
+  block(base,0,.33,d*.43,.17,.17,.14,light).rotation.z=.785
+  block(base,0,.08,d*.535,.235,.235,.055,light).rotation.z=.785
+  block(base,0,.08,d*.57,.165,.165,.05,ruby).rotation.z=.785
+  block(base,-.025,.119,d*.6,.05,.05,.018,0xffd4dc)
+ }
+ const shine=group(base)
+ block(shine,0,0,0,.035,.27,.035,0xffffee)
+ block(shine,0,0,0,.21,.034,.034,0xffffee)
+ return shine
+}
+function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned=false){
  let rig=actors.get(key)
+ if(rig&&!!rig.shine!==crowned){
+  world.remove(rig.root)
+  rig=null
+ }
  if(!rig){
  const root=group(world),body=group(root),limbs=[]
  const skin=[0xbe7142,0xffb57d,0x884727,0xe99964][Math.floor(n/5)%4],hair=[0x43231d,0x26192b,0x9b4825][n%3]
@@ -410,7 +439,7 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
  head.userData.mouth=block(head,0,-.239,.406,.16,.038,.03,hair)
  block(head,.094,-.216,.406,.04,.05,.03,hair)
  if(!mayor){
-  const style=Math.floor(n/17)%4
+  const style=crowned?-1:Math.floor(n/17)%4
   if(style===0){
    block(head,0,.52,0,1.03,.18,.95,shirt)
    block(head,0,.38,.46,1.03,.1,.45,shirt)
@@ -425,20 +454,20 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
     for(const xx of [.054,.37])block(head,side*xx,-.02,.44,.036,.265,.035,navy)
    }
    block(head,0,.01,.44,.11,.033,.035,navy)
-  }else{
+  }else if(style===3){
    block(head,0,.49,0,1.11,.15,1.03,brass)
    block(head,0,.62,0,.84,.18,.81,brass)
    block(head,0,.57,0,.87,.065,.85,coral)
   }
   for(let d of [-1,1])block(body,d*.235,1,.245,.06,.58,.045,cream)
  }
- if(mayor){
+ if(mayor&&!crowned){
  block(head,0,.53,0,1.08,.31,.97,navy)
  block(head,0,.43,0,1.1,.088,1,brass)
  block(head,0,.356,.5,1,.075,.42,navy)
  block(head,0,.54,.51,.19,.17,.07,brass)
- block(body,0,.98,-.248,.12,.93,.04,brass).rotation.z=-.73
  }
+ if(mayor)block(body,0,.98,-.248,.12,.93,.04,brass).rotation.z=-.73
  if(flight){
   shadow.visible=false
   for(const d of [-1,1]){
@@ -446,12 +475,28 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
    block(body,d*.69,1.89,0,.14,.14,.17,brass)
   }
  }
- rig={root,body,head,limbs};actors.set(key,rig)
+ rig={root,body,head,limbs,shine:crowned?giftCrown(head):null};actors.set(key,rig)
  }
  const {root,body,head,limbs}=rig
+ if(!m&&!flight){
+  body.rotation.z=0
+  body.scale.setScalar(1)
+  body.position.set(0,0,0)
+  if(!mayor)limbs[1].rotation.z=limbs[3].rotation.z=0
+ }
+ if(rig.shine){
+  const phase=(clock*.84+n*.37)%2
+  rig.shine.position.set(phase<1?-.51:.51,.38,.48)
+  rig.shine.rotation.z=phase*1.57
+  rig.shine.scale.setScalar(.01+1.18*Math.sin(phase*Math.PI)**6)
+ }
  root.scale.setScalar(mayor?1:1-.18*T.MathUtils.smoothstep(-z,0,6));root.visible=true;root.position.set(x,0,z);root.rotation.y=angle
  body.position.y=Math.abs(step)*.085+.018*Math.sin(clock*3+n)
  head.rotation.y=.105*Math.sin(clock*2+n)
+ if(!mayor){
+  head.userData.mouth.scale.y=label?.talking?.095+.055*Math.sin(clock*24):.038
+  head.rotation.x=label?.talking?.06*Math.sin(clock*7):0
+ }
  limbs.forEach((v,i)=>v.rotation.x=step*((i===0||i===3) ? .65 : -.65))
  if(flight){
   // Place the craft in camera space so it stays inside the portrait crop.
@@ -464,7 +509,7 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
   ship.scale.setScalar(63*unit)
   ship.updateMatrixWorld()
   appendBlocks(crowd,ship)
-  root.position.copy(origin).add(new T.Vector3(0,-15*unit,0).applyQuaternion(camera.quaternion))
+  root.position.copy(origin).add(new T.Vector3(0,(crowned?-32:-15)*unit,0).applyQuaternion(camera.quaternion))
   root.quaternion.copy(camera.quaternion)
   root.rotateZ(flight.sway)
   root.scale.setScalar(46*unit)
@@ -477,7 +522,7 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
  if(mayor){
   const mood=label.mood,angry=mood==='marah',sad=mood==='sedih',shock=mood==='kaget',laugh=mood==='tertawa'
   const beat=Math.sin(clock*18)
-  const turn=mood?Math.min(1,(label.age-2.3)*3,(7-label.age)*3):0
+  const turn=mood&&!label.film?Math.min(1,(label.age-2.3)*3,(7-label.age)*3):0
   head.rotation.y-=turn*(mood==='jahil'?1.85:1.42)
   head.rotation.x=sad?.32:shock?-.19:angry?.15+label.hit*.25:laugh?.18*beat:0
   head.rotation.z=mood==='jahil'?-.22:mood==='senang'?.09*Math.sin(clock*6):0
@@ -488,6 +533,8 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
   head.userData.mouth.scale.y=mood?.09+.055*beat+(shock?.08:0):.038
   limbs[1].rotation.x=angry?-1.92+label.hit*1.42:-.9-lift*.65
   limbs[3].rotation.x=shock?-2.5:laugh?-1.2+.28*beat:mood==='senang'?-1.5:0
+  limbs[3].rotation.z=label.gesture==='wave'?2.38+.38*Math.sin(clock*13):0
+  if(label.gesture==='wave')limbs[3].rotation.x=-.2
   body.position.y+=laugh?.055*(beat+1):shock?.12:0
  }
  if(m){
@@ -509,7 +556,7 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null){
  else appendBlocks(crowd,body)
  if(label){
  const scale=root.scale.x
- const q=new T.Vector3(x,scale*(mayor?2.74:2.63),z).project(camera)
+ const q=new T.Vector3(x,scale*(crowned?3.04:mayor?2.74:2.63),z).project(camera)
  const edge=new T.Vector3(x+scale*.55,scale*2.63,z).project(camera)
  const halfWidth=480*camera.aspect/camera.zoom
  heads.push({...label,mayor,x:270+halfWidth*q.x,y:480-480*q.y/camera.zoom,r:halfWidth*(edge.x-q.x)})
@@ -532,10 +579,17 @@ function animate(s,t,a,fx,now){
  heads.length=0
  crowd.count=0
  g.clearRect(0,0,540,960)
- const mood=a>2.3&&a<7?s.queue[0]?.emotion:null
- const hit=mood==='marah'?Math.max(0,1-Math.abs(a-3.2)*5):0
- camera.position.x=.074*hit*Math.sin(a*96)
- camera.position.y=6.85+.046*hit*Math.sin(a*123)
+ const elapsed=(now-(s.gesture?.time??0))/1000
+ const gesture=elapsed>=0&&elapsed<3?s.gesture?.kind:null
+ const mood=gesture?({wave:'senang',laugh:'tertawa',desk:'marah'})[gesture]:a>2.3&&a<7?s.queue[0]?.emotion:null
+ const hit=gesture==='desk'?Math.max(0,1-Math.abs(elapsed-.9)*5):mood==='marah'?Math.max(0,1-Math.abs(a-3.2)*5):0
+ if(s.shot){
+  camera.position.set(...s.shot.eye)
+  camera.lookAt(...s.shot.target)
+ }else{
+  camera.position.x=.074*hit*Math.sin(a*96)
+  camera.position.y=6.85+.046*hit*Math.sin(a*123)
+ }
  camera.updateMatrixWorld()
  street.count=0
  for(const {car,dir,phase} of traffic){
@@ -560,20 +614,20 @@ function animate(s,t,a,fx,now){
  for(const {root} of actors.values())root.visible=false
  const progress=T.MathUtils.clamp(a/1.15,0,1)
  const shift=1-progress*progress*(3-2*progress)
- for(let i=0;i<s.queue.length;i++){
+ for(let i=0;i<s.queue.length&&s.shot?.type!=='mayor';i++){
  const p=s.queue[i],j=i+shift,exit=i===0&&!p.effect&&!p.ride?Math.max(0,a-(p.chat?7.2:8.55)):0
  const m=i===0?rejectionMotion(p,a):null
  const [x,z,heading]=place(j,exit)
  const gait=exit||shift?Math.sin(t*14):0
- actor(p.name+':'+p.id,p.id,x,z,exit?-1.72:heading,gait,exit||m?null:{name:p.name,index:i,priority:p.priority},false,m)
+ actor(p.name+':'+p.id,p.id,x,z,exit?-1.72:heading,gait,exit||m?null:{name:p.name,index:i,priority:p.priority,talking:s.shot?.type==='guest'},false,m,null,!!p.crowned)
  }
  lift=!s.queue[0]?.chat&&a>6.85&&a<7.68?Math.min(1,(a-6.85)*2,(7.68-a)*7):0
  stamp.position.y=1.19+lift*.88
  stamp.rotation.z=lift*.25
- actor('mayor',3,-1.36,2.25,2.54,0,{name:'Wali Kota • '+s.mayor,mood,hit,age:a},true)
+ if(s.shot?.type!=='guest')actor('mayor',3,-1.36,2.25,2.54,0,{name:'Wali Kota • '+s.mayor,mood,hit,gesture,film:!!s.shot,age:gesture?2.3+elapsed:a},true,null,null,!!s.mayorCrowned)
  const flight=followFlight(s.follow,now)
- if(flight)actor('follow:'+flight.id,flight.id,0,0,0,0,null,false,null,flight)
- if(fx?.label==='Parade untuk')for(let i=0;i<6;i++)
+ if(flight)actor('follow:'+flight.id,flight.id,0,0,0,0,null,false,null,flight,!!s.follow.crowned)
+ if(fx?.label==='Parade untuk'||fx?.kind==='parade')for(let i=0;i<6;i++)
  actor('parade'+i,i,(now-fx.time)*.003-3-i*1.2,3.77,1.29,Math.sin(t*15))
  for(const [key,{root}] of actors)if(!root.visible){world.remove(root);actors.delete(key)}
  crowd.instanceMatrix.needsUpdate=true

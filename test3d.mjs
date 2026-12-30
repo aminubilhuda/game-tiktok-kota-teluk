@@ -31,6 +31,7 @@ function stress(){
  for(let count=1;count<=10;count++){
   const queue=Array.from({length:count},(_,i)=>({name:'W'.repeat(23)+i,id:i,priority:i===1}))
   for(let step=0;step<=24;step++)checkNames({queue,mayor:'M'.repeat(24)},step/20)
+  checkNames({queue:queue.map(p=>({...p,crowned:true})),mayor:'M'.repeat(24),mayorCrowned:true},4)
  }
  checkNames(s,4)
  assert.equal(tags[0].color,teal)
@@ -88,6 +89,13 @@ for(const a of [0,1.5,4,7.5,8,9.5,10]){
  }
 }
 const full={...s,queue:[...s.queue,{...s.queue[0],name:'Lina'}]}
+const royal={...full,mayorCrowned:true,queue:full.queue.map(p=>({...p,crowned:true}))}
+animate(full,90,4,null,90000)
+animate(royal,90,4,{kind:'parade',time:88000},90000)
+assert.equal([...actors.values()].filter(r=>r.shine).length,11)
+assert(crowd.count<=crowd.instanceMatrix.count)
+animate(full,90,4,null,90000)
+assert(![...actors.values()].some(r=>r.shine))
 for(const effect of ['ghost','kick','zap','ufo','rocket']){
  const state={...full,queue:[{...full.queue[0],effect},...full.queue.slice(1)]}
  for(const age of [8.18,8.52,8.67,9,9.35,9.8,10]){

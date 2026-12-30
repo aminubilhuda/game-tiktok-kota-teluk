@@ -1,0 +1,90 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio cerita • Kota Teluk</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#e8efec;background:#101d22;font:15px/1.5 "Segoe UI",sans-serif}
+header,main{max-width:1040px;margin:auto;padding:20px 26px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #364447}
+header b{letter-spacing:2px;color:#ffd179}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(260px,385px);gap:7%;align-items:start}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px}
+section,form,article{display:grid;gap:14px;min-width:0}
+form{background:#192b31;padding:20px;border-radius:16px}
+small,p{color:#b1c8c9;font-size:14px}
+label{font-weight:600;display:grid;gap:6px;min-width:0}
+input[type=checkbox]{accent-color:#66d7be}
+button,select,a{font:inherit;border-radius:9px;border:1px solid #4b6067;padding:10px 13px;background:#21383f;color:inherit;cursor:pointer;min-width:0;text-decoration:none}
+button:hover,a:hover{border-color:#94d6ca}button:disabled{opacity:.45;cursor:auto}
+.primary{color:#102928;background:#72debe;font-weight:700;border:0}
+#export,#download{background:#ffcd77;color:#312312;font-weight:700;text-align:center}
+#status{color:#ffda91;overflow-wrap:anywhere}
+#screen{position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:16px;background:#070d10;box-shadow:0 12px 42px #0005}
+#output{display:block;width:100%;height:100%}
+#placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#9dbec0;font-size:16px}
+#scrub{width:100%;accent-color:#72debe}
+#script{max-height:234px;overflow:auto;padding:0;margin:0;list-style:none}
+li{padding:9px 0;color:#deebe8;border-top:1px solid #364447;overflow-wrap:anywhere}
+li b{color:#72debe;font-size:13px;display:block}
+progress{width:100%;accent-color:#72debe}
+.autoBox,details{background:#192b31;border:1px solid #38515a;border-radius:14px;padding:16px;display:grid;gap:10px}
+summary{cursor:pointer;font-weight:700}
+#review{display:grid;gap:10px;margin-top:12px}
+#review video{max-width:100%;max-height:410px;justify-self:center;border-radius:9px;background:#081317}
+#review textarea{resize:vertical;min-width:0;width:100%;background:#101d22;color:inherit;border:1px solid #4b6067;border-radius:8px;padding:12px;font:inherit}
+#review .row,.autoBox .row{flex-wrap:wrap}
+#review label:has(input),.autoBox label{display:block}
+#reviewStatus,#autoStatus{color:#ffda91;overflow-wrap:anywhere}
+details select{width:100%}
+@media(max-width:690px){main{display:flex;flex-direction:column;gap:22px}section,article{width:100%}main,header{padding:16px}article{max-width:390px;margin:auto}}
+</style>
+<div hidden><canvas width="1080" height="1920"></canvas></div>
+<header><b>KOTA TELUK</b><a href="/">Kembali ke panel</a></header>
+<main><section>
+<h1>Studio cerita</h1>
+<p>Jadikan perjalanan satu warga sebagai film pendek. Giliran LIVE yang selesai tersimpan di PC ini. Demo dan tes panel tidak masuk arsip.</p>
+<div class="autoBox">
+<div class="row"><h2>Klip otomatis saat LIVE</h2><button id="auto" disabled>Aktifkan</button></div>
+<small>Biarkan tab terbuka. Maksimal satu film per 5 menit. Hanya dari sesi LIVE berjalan. Hasil disimpan di PC.</small>
+<label><input type="checkbox" id="autoAI"> Pilih lanjutan dengan Gemini</label>
+<small>Jika dicentang, hingga dua komentar dan jawaban per klip dikirim ke Gemini. Bisa memakai kuota.</small>
+<div id="autoStatus" role="status">Mati</div>
+</div>
+<details id="library"><summary id="filmTotal">Film tersimpan</summary>
+<div id="review" hidden>
+<label>Film untuk ditinjau<select id="films"></select></label>
+<video controls playsinline preload="metadata" id="video"></video>
+<small id="filmInfo"></small>
+<label>Caption dan hashtag<textarea id="caption" rows="4" maxlength="500"></textarea></label>
+<div class="row"><button id="saveCaption">Simpan teks</button><button id="copyCaption">Salin teks</button><a id="getVideo" download>Unduh MP4</a></div>
+<small id="tokenInfo"></small>
+<label id="approval"><input type="checkbox" id="consent"> Saya sudah meninjau film dan setuju mengirim video ini ke akun TikTok pemilik token.</label>
+<button id="sendDraft" disabled>Kirim ke draf TikTok</button>
+<button id="checkDraft" hidden>Cek status TikTok</button>
+<small id="reviewStatus" role="status"></small>
+</div></details>
+<h2>Susun manual</h2>
+<form id="settings">
+<label>Rekaman cerita<select id="session"></select></label>
+<label>Tokoh utama<select id="actor"></select></label>
+<label>Komentar utama<select id="anchor"></select></label>
+<small>Komentar pilihan membuka dialog. Cerita mengikuti giliran berikutnya dari penonton yang sama.</small>
+<label>Batas durasi<select id="limit"><option value="2">Sekitar 30 detik</option><option value="5">Sekitar 1 menit</option><option value="15">Sekitar 3 menit</option><option value="1">Satu giliran</option></select></label>
+<small>Durasi mengikuti panjang dialog dan jumlah giliran yang tersedia.</small>
+<div><label style="display:block"><input type="checkbox" id="ai"> Pilih adegan dengan Gemini</label>
+<small>Jika dicentang, hingga 60 komentar dan dialog tokoh terpilih dikirim ke Gemini. Bisa memakai kuota.</small></div>
+<button class="primary" id="prepare">Susun cerita</button>
+</form>
+<div id="status" role="status"></div>
+<progress hidden id="progress"></progress>
+<button id="cancel" hidden>Batalkan ekspor</button>
+<a id="download" download hidden>Unduh MP4</a>
+<h2 id="title"></h2><ol id="script"></ol>
+</section><article>
+<div id="screen"><canvas id="output" width="1080" height="1920"></canvas><div id="placeholder">Susun cerita untuk melihat film</div></div>
+<input type="range" id="scrub" min="0" max="1" value="0" step=".01" aria-label="Waktu film" disabled>
+<div class="row"><button id="play" disabled>Putar</button><small id="time">0:00</small><button id="export" disabled>Ekspor MP4</button></div>
+<small>1080 × 1920 • 24 fps • Suara Microsoft Andika</small>
+</article></main>
+<script src="/story.js"></script><script src="/draw.js"></script></html>

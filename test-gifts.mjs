@@ -48,3 +48,34 @@ assert.match(giftGreeting('Rara','rose',readDecision(JSON.stringify(data),req).l
 assert.equal(readDecision(JSON.stringify({...data,outcome:'accept'}),req),null)
 assert.equal(readDecision(JSON.stringify({...data,line:'Kirim gift lagi!'}),req),null)
 console.log('Direct gifts, queue, profiles, AI validation and stats OK')
+
+reset(false)
+const firstGifter={userId:'701',nickname:'Sama',comment:'dokter'}
+const otherViewer={...firstGifter,userId:'702'}
+handle('chat',firstGifter)
+handle('chat',otherViewer)
+handle('gift',{...firstGifter,giftName:'Rose',giftType:1,repeatEnd:false})
+assert(!s.queue[0].crowned)
+handle('gift',{...firstGifter,giftName:'Rose',giftType:1,repeatEnd:true})
+assert(s.queue[0].crowned&&!s.queue[1].crowned)
+handle('follow',firstGifter)
+advance()
+assert(s.follow.crowned)
+const realNow=Date.now
+try{
+ Date.now=()=>realNow()+16000
+ handle('chat',{...firstGifter,nickname:'Nama baru',comment:'pilot'})
+}finally{Date.now=realNow}
+assert.equal(s.queue.at(-1).name,'Nama baru')
+assert.equal(s.queue.at(-1).crowned,true)
+reset(false)
+handle('gift',gift,true)
+handle('chat',{...gift,comment:'guru'})
+assert(s.queue[0].crowned&&!s.queue[1].crowned)
+handle('gift',{...firstGifter,giftName:'Finger Heart'})
+assert(s.mayorCrowned)
+reset(true)
+reset(false)
+handle('chat',firstGifter)
+assert(!s.queue[0].crowned&&!s.mayorCrowned)
+console.log('Gift crowns, identity, follow, simulation and reset OK')
