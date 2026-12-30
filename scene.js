@@ -400,7 +400,7 @@ function giftCrown(head){
  block(shine,0,0,0,.21,.034,.034,0xffffee)
  return shine
 }
-function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned=false){
+function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned=false,pose=null){
  let rig=actors.get(key)
  if(rig&&!!rig.shine!==crowned){
   world.remove(rig.root)
@@ -409,15 +409,24 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
  if(!rig){
  const root=group(world),body=group(root),limbs=[]
  const skin=[0xbe7142,0xffb57d,0x884727,0xe99964][Math.floor(n/5)%4],hair=[0x43231d,0x26192b,0x9b4825][n%3]
- const shirt=mayor?0x03636c:[coral,0x8051d4,0x218ad2,0xe87920,0x00a57d,0xd14c80][n%6]
+ const shirt=mayor?0x03636c:pose?.shirt??[coral,0x8051d4,0x218ad2,0xe87920,0x00a57d,0xd14c80][n%6]
  const shadow=new T.Mesh(disc,shadowMat)
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.017;root.add(shadow)
  for(let d of [-1,1]){
  const leg=group(body,d*.175,.67,0),arm=group(body,d*.46,1.29,0)
  limbs.push(leg,arm)
- block(leg,0,-.28,0,.296,.56,.36,navy)
- block(leg,0,-.54,.05,.31,.21,.46,0x412523)
- block(leg,0,-.63,.05,.32,.06,.47,cream)
+ if(pose?.slot!=null){
+  block(leg,0,-.145,0,.296,.31,.36,navy)
+  const knee=group(leg,0,-.29,0),foot=group(knee,0,-.28,0)
+  block(knee,0,-.13,0,.286,.3,.33,navy)
+  block(foot,0,0,.05,.31,.16,.46,0x412523)
+  block(foot,0,-.07,.05,.32,.06,.47,cream)
+  leg.userData={knee,foot}
+ }else{
+  block(leg,0,-.28,0,.296,.56,.36,navy)
+  block(leg,0,-.54,.05,.31,.21,.46,0x412523)
+  block(leg,0,-.63,.05,.32,.06,.47,cream)
+ }
  block(arm,0,-.19,0,.225,.4,.34,shirt)
  block(arm,0,-.49,0,.22,.25,.33,skin)
  }
@@ -439,7 +448,18 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
  head.userData.mouth=block(head,0,-.239,.406,.16,.038,.03,hair)
  block(head,.094,-.216,.406,.04,.05,.03,hair)
  if(!mayor){
-  const style=crowned?-1:Math.floor(n/17)%4
+  const style=crowned?-1:pose?.style??Math.floor(n/17)%4
+  if(pose?.role==='thief'){
+   block(head,0,-.257,.425,.96,.27,.1,navy)
+   for(let i=0;i<3;i++)block(body,0,.82+i*.17,0,.71,.078,.49,cream)
+  }
+  if(pose?.role==='officer'||pose?.role==='guard'){
+   block(body,.19,1.18,.28,.15,.19,.05,brass)
+   block(body,0,.74,0,.74,.14,.53,navy)
+   for(const d of [-1,1])block(body,d*.23,1,.285,.104,.63,.05,0xb4e83c)
+   block(body,0,.91,.292,.7,.12,.05,0xfcfa83)
+   block(head,0,.53,.53,.19,.17,.05,brass)
+  }
   if(style===0){
    block(head,0,.52,0,1.03,.18,.95,shirt)
    block(head,0,.38,.46,1.03,.1,.45,shirt)
@@ -498,6 +518,54 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
   head.rotation.x=label?.talking?.06*Math.sin(clock*7):0
  }
  limbs.forEach((v,i)=>v.rotation.x=step*((i===0||i===3) ? .65 : -.65))
+ if(pose){
+  root.scale.setScalar(pose.scale||1)
+  body.rotation.x=pose.lean||0
+  body.rotation.z=pose.roll||0
+  body.position.y+=pose.y||0
+  head.rotation.y+=pose.turn||0
+  if(pose.speaking)head.userData.mouth.scale.y=.11+.065*Math.sin(clock*25)
+  head.rotation.x+=pose.nod||0
+  limbs[1].rotation.x=pose.left??limbs[1].rotation.x
+  limbs[3].rotation.x=pose.right??limbs[3].rotation.x
+  limbs[1].rotation.z=pose.wave||0
+  limbs[3].rotation.z=pose.spread||0
+  limbs[0].rotation.x+=pose.kickL||0
+  limbs[2].rotation.x+=pose.kickR||0
+  if(pose.slot!=null){
+   // Hinge the torso at the hips. Solve a two-link squat to keep feet at ground level.
+   const bend=body.rotation.x
+   body.position.z=-.67*Math.sin(bend)
+   body.position.y+=.67*(1-Math.cos(bend))
+   const flex=Math.acos(T.MathUtils.clamp(1+pose.y/.57,.1,1))
+   for(const leg of [limbs[0],limbs[2]]){
+    leg.rotation.x-=bend+flex
+    leg.userData.knee.rotation.x=2*flex
+    leg.userData.foot.rotation.x=-flex
+    if(pose.sit){
+     leg.rotation.x-=pose.sit*1.44
+     leg.userData.knee.rotation.x+=pose.sit*1.44
+    }
+    if(pose.pedal!=null){
+     const a=pose.pedal+(leg===limbs[0]?0:Math.PI)
+     const forward=.06+.118*Math.cos(a),down=.33+.118*Math.sin(a)
+     const fold=Math.acos(Math.min(1,Math.hypot(forward,down)/(.57*pose.scale)))
+     leg.rotation.x=-bend-Math.atan2(forward,down)-fold
+     leg.userData.knee.rotation.x=2*fold
+     leg.userData.foot.rotation.x=-bend-leg.rotation.x-2*fold
+    }
+   }
+   const happy=['senang','tertawa'].includes(pose.mood),shock=pose.mood==='kaget'
+   const brow=pose.mood==='marah'?.49:pose.mood==='sedih'?-.46:happy?-.15:0
+   for(const d of [-1,1]){
+    head.userData[d].rotation.z=brow*d
+    head.userData[d].position.y=shock?.21:.105
+   }
+   head.userData.mouth.scale.set(happy?.26:shock?.13:.16,shock?.15:happy?.085:.038,.03)
+   body.position.y+=happy?.023*Math.sin(clock*7):0
+   head.rotation.z=pose.mood==='jahil'?.18:happy?.055*Math.cos(clock*3):0
+  }
+ }
  if(flight){
   // Place the craft in camera space so it stays inside the portrait crop.
   const unit=4*Math.tan(camera.fov*Math.PI/360)/480
@@ -612,6 +680,22 @@ function animate(s,t,a,fx,now){
  street.instanceColor.needsUpdate=true
  boat.position.x=1.05+Math.sin(t*.32)*2.22;boat.rotation.z=.045*Math.sin(t*2)
  for(const {root} of actors.values())root.visible=false
+ const visitor=s.explore
+ if(visitor&&!visitor.hidden)actor('visitor:'+visitor.id,visitor.id,visitor.x,visitor.z,visitor.angle,visitor.step,visitor.talking?{talking:true}:null,false,null,null,!!visitor.crowned)
+ for(const person of s.cast||[]){
+  actor('scene:'+person.role+':'+person.id,person.id,person.x,person.z,person.angle,person.step,null,false,null,null,!!person.crowned,person)
+ }
+ if(typeof solidBatches!=='undefined')for(const mesh of solidBatches.values())mesh.count=0
+ if(s.movingItems)renderMotionItems(s)
+ if(s.props){
+  const piece=new T.Object3D(),color=new T.Color()
+  for(const [x,y,z,w,h,d,tint,rz=0,rx=0,ry=0] of s.props){
+   piece.position.set(x,y,z);piece.scale.set(w,h,d);piece.rotation.set(rx,ry,rz)
+   piece.updateMatrix()
+   crowd.setMatrixAt(crowd.count,piece.matrix)
+   crowd.setColorAt(crowd.count++,color.setHex(tint))
+  }
+ }
  const progress=T.MathUtils.clamp(a/1.15,0,1)
  const shift=1-progress*progress*(3-2*progress)
  for(let i=0;i<s.queue.length&&s.shot?.type!=='mayor';i++){

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import * as T from 'three'
+import {compileFilm} from './screenplay.mjs'
+import {direct} from './director.mjs'
+
+const read=f=>readFileSync(f,'utf8')
+const recorded=JSON.parse(read('demo-bakso.json'))
+const sample=compileFilm(recorded)
+assert.equal(sample.beats.length,5)
+assert.equal(sample.kind,'free')
+const scene=read('scene.js')
+const render=new Function('T',scene.slice(scene.indexOf('const world='))+'\n'+read('becak.js')+'\n'+read('motion.js')+`
+ const heads=[],g={clearRect(){}},followFlight=()=>null,renderer={render(){}}
+ return (shot,models,u)=>{
+  const state={}
+  stageMotion(state,shot,u,models)
+  animate(state,20+u*shot.duration,1.9,null,20000)
+  const a=crowd.instanceMatrix.array.slice(0,16*crowd.count)
+  if(crowd.count>crowd.instanceMatrix.count||!a.every(Number.isFinite))throw Error('Invalid 3D frame')
+  return {state,a}
+ }
+`)(T)
+const row={id:25,name:'Ayu',comment:'Saya ingin menanam pohon dan menghias taman.'}
+function check(plan){
+ for(const beat of plan.beats){
+  const shot={p:row,duration:beat.min,...beat}
+  for(const f of [0,.12,.45,.8,1]){
+   const {a,state}=render(shot,plan.models,f)
+   assert(state.shot.eye.every(Number.isFinite))
+   assert(state.cast.length>0)
+   assert(a.length>200)
+   render(shot,plan.models,.36)
+   assert.deepEqual(render(shot,plan.models,f).a,a)
+  }
+ }
+}
+check(sample)
+const kite=compileFilm(JSON.parse(read('demo-kite.json')))
+check(kite)
+assert(kite.beats.at(-1).motion.items[0].keys.every(k=>k[2]>3&&k[8]===0))
+const newFilm=structuredClone(recorded)
+newFilm.title='Kebun di Awan'
+newFilm.models=[{name:'burung',blocks:[{color:'#e27237',box:[0,0,0,.6,.3,.25,0]},{color:'#ffaa00',box:[.23,.1,0,.35,.1,.6,35]}]}]
+newFilm.scenes[0].items=[{model:'burung',keys:[[0,0,0,0,0,0,0,1,1],[30,0,1,0],[100,1,3,0,120]]}]
+newFilm.scenes[0].place='Kebun Angin'
+const film=compileFilm(newFilm)
+check(film)
+assert.equal(film.site.id,'kebun')
+assert(compileFilm(newFilm,'sekolah').beats.every(b=>b.site.id==='sekolah'))
+const rows=[row],params={provider:'openai',rows,choice:'free',env:{OPENAI_API_KEY:'mock'},brief:'Tampilkan kebun.'}
+let sent
+const ai=await direct({...params,request:async(url,options)=>{
+ sent=JSON.parse(options.body)
+ return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(newFilm)}]}]})
+}})
+assert.equal(ai.film.kind,'free')
+assert(sent.input.includes(row.comment)&&sent.input.includes(params.brief))
+assert(sent.text.format.schema.properties.scenes)
+assert(!sent.text.format.schema.properties.kind)
+assert.equal(sent.store,false)
+assert.equal(ai.rows[0],row)
+const gemini=result=>direct({...params,provider:'gemini',mayor:{direct:async()=>result}})
+assert.deepEqual((await gemini(newFilm)).film,film)
+for(const mutate of [
+ d=>d.scenes[0].people[0].keys[0][2]=Infinity,
+ d=>d.scenes[0].items[0].keys[0][8]=5,
+ d=>d.scenes[0].items[0].model='__proto__',
+ d=>d.scenes[0].place='404',
+ d=>d.scenes[1].caption='<script>',
+ d=>d.scenes[0].camera[0][0]=100,
+ d=>d.scenes=Array(50).fill(d.scenes[0]),
+ d=>d.models[0].blocks[0].box[2]='oops'
+]){
+ const bad=structuredClone(newFilm);mutate(bad)
+ assert.throws(()=>compileFilm(bad))
+ assert.match((await gemini(bad)).source,/Naskah lokal/)
+}
+console.log('Free choreography, 3D scrubbing, hand transfers, custom models, provider output and validation OK')

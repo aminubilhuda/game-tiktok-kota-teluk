@@ -66,8 +66,20 @@ try{
  assert(replay[0].line&&replay[0].crowned)
  if(process.env.TEST_FILM==='1'){
   const plan=await post('prepare',{session,actor:1,anchor:0,limit:1})
+  assert.equal(plan.site.id,'bandara')
+  assert.equal(plan.shots.find(s=>s.type==='guest').site.id,'bandara')
   assert.equal(plan.shots.find(s=>s.type==='guest').text,replay[0].comment)
   assert.equal(plan.shots.find(s=>s.type==='mayor').text,replay[0].line)
+  const guard=await post('prepare',{session:'demo-guard',limit:1,provider:'local'})
+  assert(guard.demo)
+  assert.equal(guard.plot,'guard')
+  assert.deepEqual(guard.shots.map(s=>s.beat||s.type),['snatch','pursuit','intercept','arrest','return','arrive','guest','mayor','action','duty'])
+  assert.equal(guard.shots.find(s=>s.type==='guest').text,log.read('demo-guard')[0].comment)
+  const bakso=await post('prepare',{session:'demo-bakso',plot:'auto',provider:'local'})
+  assert.equal(bakso.plot,'free')
+  assert.equal(bakso.shots.filter(s=>s.motion).length,5)
+  assert.equal(bakso.shots.find(s=>s.type==='guest').text,log.read('demo-bakso')[0].comment)
+  assert(bakso.demo)
  }
  console.log('Story archive, exclusion, cast, Gemini mock and LIVE simulation OK')
 }finally{proc.kill()}

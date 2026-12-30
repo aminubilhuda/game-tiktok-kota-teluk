@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kota Teluk • Jelajah kota</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#8fddfa;color:#fffbed;font:600 15px "Segoe UI",sans-serif;user-select:none;overflow:hidden;--ink:#13293c;--gold:#ffcf58}
+main,#world{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+button,a{font:inherit;font-weight:750;text-decoration:none;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:4px solid #fff}
+button:hover,a:hover{filter:brightness(1.1)}
+#hud{position:fixed;inset:max(20px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));pointer-events:none}
+#hud>*{pointer-events:auto;position:absolute}
+.plate,#clean{display:flex;align-items:center;gap:12px;background:#13293cf2;padding:12px 17px;border-radius:16px;box-shadow:0 4px 0 #071a2b66}
+small{display:block;letter-spacing:2px;color:#ffda79;font-weight:800;font-size:11px;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font-size:21px;line-height:1.35}
+svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#where svg{width:29px;height:29px;color:var(--gold)}
+#map{right:0;top:0;display:block;padding:7px;background:var(--ink)}
+#mini{display:block;border-radius:11px;width:186px;height:126px}
+#map span{display:block;padding:6px 0 2px;font-size:14px}
+#controls{bottom:0;left:0;gap:8px;font-size:13px;padding:9px 13px}
+kbd{font:800 12px "Segoe UI";padding:3px 6px;background:#ffffff23;border-radius:5px;letter-spacing:.5px}
+#actions{bottom:0;right:0;padding:6px;gap:3px}
+#actions button,#clean{padding:11px;border-radius:11px}
+#actions button:hover,#actions button[aria-pressed=true]{background:#345066;color:var(--gold)}
+#story{background:var(--gold);color:var(--ink);padding:12px 16px;border-radius:10px;display:flex;gap:9px;align-items:center}
+#story svg{width:20px;height:20px}
+#clean{position:fixed;right:20px;bottom:20px;opacity:0}
+#clean:hover,#clean:focus-visible{opacity:1}
+#joystick{display:none;bottom:22px;left:15px;touch-action:none;border-radius:50%;background:#122d4177;border:2px solid #fff8;width:116px;height:116px}
+#stick{position:absolute;left:32px;top:32px;width:48px;height:48px;background:#fffbe1;border-radius:50%;box-shadow:0 3px 0 #071a2b66}
+dialog{width:min(910px,94%);padding:22px;background:#f9f4df;color:var(--ink);border:none;border-radius:22px;max-height:92dvh}
+dialog::backdrop{background:#071a2b99}
+dialog header,dialog section{display:flex;align-items:center;justify-content:space-between;gap:16px}
+dialog section{margin-top:16px}
+dialog p{font-size:14px;color:#416377;margin-top:4px}
+dialog button:focus-visible{outline-color:#0e827d}
+#close{padding:9px;background:#ece1c3;border-radius:50%}
+#chart{width:55%;display:block;border-radius:16px;cursor:crosshair}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
+#list button{text-align:left;background:#e8e4cf;border-radius:9px;padding:8px;font-size:13px;display:flex;align-items:center;gap:6px}
+#list b{display:inline-block;background:#20384a;color:white;border-radius:50%;min-width:23px;line-height:23px;text-align:center}
+#list button:hover,#list button.current{background:var(--gold)}
+#list button.current b{background:#ad3924}
+#error{position:fixed;top:45%;left:50%;transform:translateX(-50%);background:var(--ink);padding:16px;border-radius:12px}
+[hidden]{display:none!important}
+@media(max-width:880px),(pointer:coarse){
+ #hud{inset:13px}#controls{display:none}#joystick{display:block}
+ #mini{width:120px;height:81px}#map span{font-size:12px}
+ #where{padding:9px 12px;gap:6px}#where svg{width:20px}h1{font-size:16px}small{font-size:9px;letter-spacing:1px}
+ #actions{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+ #story{grid-column:1/-1;font-size:13px}
+ dialog section{flex-direction:column}#chart{width:min(100%,430px)}#list{width:100%}dialog{padding:14px}
+}
+@media(max-width:480px){#where svg{display:none}#mini{width:93px;height:63px}#joystick{left:0}#where{max-width:58vw}}
+</style>
+<main><canvas hidden></canvas></main>
+<div id="hud" hidden>
+ <div class="plate" id="where">
+  <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+  <div><small id="area"></small><h1 id="name"></h1></div>
+ </div>
+ <button class="plate" id="map" aria-label="Buka peta kota"><canvas id="mini" width="372" height="252"></canvas><span>Peta kota · M</span></button>
+ <div class="plate" id="controls"><kbd>W A S D</kbd> Jalan <kbd>Shift</kbd> Lari <kbd>Seret</kbd> Putar kamera</div>
+ <div id="joystick" aria-label="Geser untuk berjalan"><div id="stick"></div></div>
+ <div class="plate" id="actions">
+  <button id="reset" title="Hadap utara (R)" aria-label="Hadap utara"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
+  <button id="hide" aria-pressed="false" title="Tampilkan atau sembunyikan tokoh (V)" aria-label="Sembunyikan tokoh"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg></button>
+  <button id="cinema" title="Layar bersih (H). Ketuk untuk kembali." aria-label="Layar bersih"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  <a id="story" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></svg>Cerita di sini ↗</a>
+ </div>
+</div>
+<button hidden id="clean" aria-label="Kembali ke jelajah">Kembali</button>
+<dialog id="atlas">
+ <header><div><h2>Peta Kota Teluk</h2><p>Pilih lokasi untuk langsung pindah ke sana.</p></div>
+ <button id="close" aria-label="Tutup peta"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+ <section><canvas id="chart" width="960" height="648"></canvas><div id="list"></div></section>
+</dialog>
+<p id="error" role="status">Menyiapkan Kota Teluk…</p>
+<script>
+const $=id=>document.getElementById(id)
+window.gameFailed=()=>{
+ $('error').hidden=false
+ $('error').textContent='Tampilan 3D tidak tersedia. Aktifkan WebGL 2 dan muat ulang halaman.'
+}
+window.startWalk=({places,allowed,render})=>{
+ const player={x:0,z:0,angle:Math.PI,step:0,id:14,hidden:false}
+ const keys=new Set(),view=$('world'),atlas=$('atlas')
+ let yaw,pitch,distance,here,drag,stick,side=0,forward=0,stride=0,last=0
+ const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
+ function reset(){
+  yaw=0
+  const wheel=here?.id==='wahana'
+  pitch=wheel?0:.18
+  distance=wheel?15.5:innerWidth<600?11:9
+ }
+ function travel(p){
+  player.x=p.x;player.z=p.z;player.angle=Math.PI;player.step=0
+  atlas.close();locate();reset()
+ }
+ const mx=x=>x+109,mz=z=>z+18
+ function map(canvas,large){
+  const g=canvas.getContext('2d')
+  g.setTransform(canvas.width/218,0,0,canvas.height/147,0,0)
+  g.fillStyle='#54bad0';g.fillRect(0,0,218,147)
+  g.fillStyle='#fee29b';g.fillRect(5,3,208,142)
+  g.fillStyle='#89be78';g.fillRect(7,5,204,138)
+  g.fillStyle='#fff5d8'
+  for(let x=-96;x<=96;x+=48)g.fillRect(mx(x)-2.6,mz(8),5.2,115)
+  for(let z=12;z<=120;z+=36)g.fillRect(7,mz(z)-2.5,204,5)
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 6px Segoe UI'
+  places.forEach((p,i)=>{
+   const x=mx(p.x),y=mz(p.z)-6
+   g.fillStyle=p===here?'#ffd053':'#e2d5a6'
+   g.fillRect(x-11,y-7,22,14)
+   g.beginPath();g.arc(x,y,large?6:3.4,0,Math.PI*2);g.fillStyle=p===here?'#ad3924':'#20384a';g.fill()
+   if(large){g.fillStyle='#fff';g.fillText(i+1,x,y)}
+  })
+  g.translate(mx(player.x),mz(player.z));g.rotate(-yaw)
+  g.beginPath();g.moveTo(0,-6);g.lineTo(-5,5);g.lineTo(0,3);g.lineTo(5,5);g.closePath()
+  g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.fillStyle='#ed4029';g.fill()
+ }
+ function locate(){
+  let near=Infinity,site
+  for(const p of places){
+   const d=Math.hypot(player.x-p.x,player.z-p.z+5)
+   if(d<near){near=d;site=p}
+  }
+  if(site!==here){
+   here=site
+   $('area').textContent='Kota Teluk / '+site.area
+   $('name').textContent=site.name
+   $('story').href='/story#'+site.id
+  }
+  map($('mini'),false)
+ }
+ places.forEach((p,i)=>{
+  const btn=document.createElement('button'),pin=document.createElement('b')
+  pin.textContent=i+1;btn.append(pin,p.name)
+  btn.onclick=()=>travel(p)
+  $('list').append(btn)
+ })
+ $('chart').onclick=e=>{
+  const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*218/r.width,y=(e.clientY-r.top)*147/r.height
+  const site=places.find(p=>Math.abs(mx(p.x)-x)<13&&Math.abs(mz(p.z)-6-y)<10)
+  if(site)travel(site)
+ }
+ function stop(){
+  keys.clear();drag=stick=null;side=forward=0
+  $('stick').style.transform=''
+ }
+ $('map').onclick=()=>{
+  if(atlas.open)return atlas.close()
+  stop();map($('chart'),true)
+  Array.from($('list').children).forEach((el,i)=>el.classList.toggle('current',places[i]===here))
+  atlas.showModal()
+ }
+ $('close').onclick=()=>atlas.close()
+ $('reset').onclick=reset
+ $('hide').onclick=()=>{
+  player.hidden=!player.hidden
+  $('hide').setAttribute('aria-pressed',String(player.hidden))
+  $('hide').setAttribute('aria-label',player.hidden?'Tampilkan tokoh':'Sembunyikan tokoh')
+ }
+ $('cinema').onclick=$('clean').onclick=()=>{
+  $('hud').hidden=!$('hud').hidden
+  $('clean').hidden=!$('hud').hidden
+ }
+ window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.code==='KeyM'&&!e.repeat)return $('map').click()
+  if(atlas.open)return
+  if(!e.repeat){
+   if(e.code==='KeyR')reset()
+   if(e.code==='KeyV')$('hide').click()
+   if(e.code==='KeyH'||(e.code==='Escape'&&$('hud').hidden))$('cinema').click()
+  }
+  keys.add(e.code)
+ })
+ window.addEventListener('keyup',e=>keys.delete(e.code))
+ window.addEventListener('blur',stop)
+ view.onpointerdown=e=>{
+  if(drag)return
+  view.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch}
+ }
+ view.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  yaw=drag.yaw-(e.clientX-drag.x)*.006
+  pitch=clamp(drag.pitch+(e.clientY-drag.y)*.004,-.1,1.04)
+ }
+ view.onpointerup=e=>{
+  if(drag?.id===e.pointerId&&$('hud').hidden&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5)$('clean').click()
+ }
+ view.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}
+ view.onwheel=e=>{distance=clamp(distance+e.deltaY*.008,3.8,16)}
+ const pad=$('joystick')
+ pad.onpointerdown=e=>{stick=e.pointerId;pad.setPointerCapture(stick);pad.onpointermove(e)}
+ pad.onpointermove=e=>{
+  if(e.pointerId!==stick)return
+  const r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
+  const scale=Math.max(36,Math.hypot(dx,dy))
+  side=dx/scale;forward=-dy/scale
+  $('stick').style.transform='translate('+side*36+'px,'+-forward*36+'px)'
+ }
+ pad.onlostpointercapture=()=>{side=forward=0;stick=null;$('stick').style.transform=''}
+ const held=(a,b)=>Number(keys.has(a)||keys.has(b))
+ function frame(ms){
+  const dt=Math.min(.05,(ms-last)*.001);last=ms
+  if(!atlas.open){
+   const f=forward+held('KeyW','ArrowUp')-held('KeyS','ArrowDown')
+   const r=side+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
+   const dx=Math.cos(yaw)*r-Math.sin(yaw)*f,dz=-Math.sin(yaw)*r-Math.cos(yaw)*f
+   const speed=held('ShiftLeft','ShiftRight')||Math.hypot(side,forward)>.94?10:5
+   const k=speed*dt/Math.max(1,Math.hypot(dx,dz)),x=player.x,z=player.z
+   if(dx||dz){
+    player.angle=Math.atan2(dx,dz)
+    if(allowed(x+dx*k,z))player.x+=dx*k
+    if(allowed(player.x,z+dz*k))player.z+=dz*k
+   }
+   const step=Math.hypot(player.x-x,player.z-z)
+   stride+=step*2.1;player.step=step?Math.sin(stride):0
+   locate()
+   const reach=distance*Math.cos(pitch)
+   render(player,ms*.001,[Math.sin(yaw)*reach,distance*Math.sin(pitch),Math.cos(yaw)*reach])
+  }
+  requestAnimationFrame(frame)
+ }
+ travel(places.find(p=>p.id===location.hash.slice(1))||places.find(p=>p.id==='wahana'))
+ frame(performance.now())
+ $('error').hidden=true;$('hud').hidden=false
+}
+</script>
+<script src="/draw.js"></script>
+</html>

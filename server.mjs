@@ -486,7 +486,7 @@ function connect(){
  }
 }
 let port=Number(process.env.PORT||3214)
-const files={'/':'panel.html','/game':'game.html','/draw.js':'draw.js','/speech.js':'speech.js'}
+const files={'/':'panel.html','/game':'game.html','/world':'world.html','/draw.js':'draw.js','/speech.js':'speech.js'}
 const sounds=new Map([...effects,'desk','stamp'].map(k=>['/sfx/'+k+'.mp3',readFileSync(new URL('sfx/'+k+'.mp3',import.meta.url))]))
 const server=http.createServer((req,res)=>{
  const url=req.url.replace(/^(\/(?:draw|speech)\.js)\?v=[a-f0-9]+$/,'$1')

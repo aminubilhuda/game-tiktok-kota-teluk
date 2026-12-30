@@ -5,6 +5,26 @@ Jika server sudah aktif, Mulai.bat akan membuka dashboard sesi yang sama.
 Biarkan jendela server pertama tetap terbuka. Untuk berhenti tekan Ctrl+C di jendela itu.
 Panel host http://localtest.me:3214/
 Game http://localtest.me:3214/game
+Jelajah kota http://localtest.me:3214/world
+
+JELAJAH KOTA DAN LATAR CERITA
+Pilih Jelajah kota di panel. Mode 3D ini memerlukan WebGL 2 dan berjalan
+terpisah dari kamera LIVE. Mulai di Taman Bianglala atau buka peta dengan M.
+Klik nomor atau nama lokasi untuk langsung pindah. Semua lokasi juga bisa
+dicapai dengan jalan kaki. Bangunan dilihat dari luar.
+
+Gunakan WASD atau tombol panah untuk berjalan, tahan Shift untuk berlari.
+Seret layar untuk memutar kamera dan putar roda mouse untuk mengatur jarak.
+Di layar sentuh, gunakan stik kiri dan seret sisi kanan untuk memutar kamera.
+R menghadap utara. V menyembunyikan atau menampilkan tokoh. H menyembunyikan
+panel kontrol agar layar bisa direkam. Tekan H lagi atau ketuk untuk kembali.
+
+Klik Cerita di sini untuk membuka Studio cerita dengan lokasi terdekat.
+Pilih rekaman, tokoh dan komentar, lalu tekan Susun cerita. Latar manual
+berlaku untuk satu film. Mode otomatis mencocokkan kata dalam pekerjaan
+dan komentar tiap giliran. Jika tidak ada lokasi yang cocok sepanjang episode,
+film memakai kantor wali kota. Jawaban dan keputusan wali kota tetap di kantor.
+Studio memakai sudut kamera film sendiri, bukan rekaman perjalanan pemain.
 
 DASHBOARD
 Tes event — coba Like, Komentar, Gift, Share dan Follow di Demo maupun LIVE.
@@ -208,11 +228,24 @@ hingga dihapus manual. Gunakan STORY_RECORD=0 di .env dan restart untuk mematika
 1. Pilih sesi dan tokoh. Pilih Komentar utama untuk menentukan dialog pertama.
    Hanya giliran dari akun yang sama sejak komentar tersebut yang dapat dipilih.
    Teks dialog memakai komentar tersaring dan jawaban wali kota yang tersimpan.
-   Pilihan 30 detik, 1 menit, 3 menit mengambil hingga 2, 5, 15 giliran.
-   Durasi mengikuti dialog. Gunakan Contoh simulasi untuk mencoba tanpa sesi LIVE.
-2. Klik Susun cerita. Pilihan lokal tidak memerlukan key. Jika Gemini dicentang,
-   maksimal 60 calon giliran tokoh terpilih termasuk komentar dan dialog dikirim
-   untuk pemilihan adegan. Jika gagal, aplikasi memakai pilihan lokal.
+   Pilih 1, 2, 5 atau 15 giliran. Durasi mengikuti dialog dan adegan.
+   Coba Contoh satpam • Dimas untuk melihat pengejaran dan pendaftaran di kantor.
+2. Untuk gerakan baru, pilih OpenAI atau Google Gemini pada AI Director dan
+   pilih Otomatis pada Alur pembuka. Tambahkan arahan kreatif bila perlu.
+   Mode Lokal menggunakan alur yang tersedia atau contoh Gemini tersimpan.
+   Untuk koreografi tetap, pilih satu alur secara manual. Klasik melewati
+   dramatisasi. Adegan tambahan adalah fiksi.
+   Pilih latar otomatis atau tentukan tempat sendiri. Klik Susun cerita.
+   Klik baris naskah di bawah pratinjau untuk langsung melihat adegannya.
+   Penulis lokal tidak memerlukan key. AI Director otomatis menerima komentar
+   dan profesi dari giliran terpilih (maksimal 15) serta arahan tambahan.
+   Untuk alur tetap, AI dapat memilih giliran dan menulis narasi. Maksimal
+   60 calon giliran termasuk komentar dan jawaban dikirim untuk alur tetap. Jika gagal,
+   Studio memakai naskah lokal. Periksa status penulis setelah menyusun cerita.
+   Untuk OpenAI, isi OPENAI_API_KEY di .env lokal dan mulai ulang server.
+   OPENAI_MODEL bersifat opsional. Model bawaan gpt-4.1-mini. Penggunaan API
+   bisa berbayar. Jangan simpan key di .env.example atau bagikan melalui chat.
+   Pengaturan penulis terpisah dari suara dan jawaban wali kota saat LIVE.
 3. Tonton pratinjau, periksa nama, komentar, subtitle, dan penggunaan data penonton
    sebelum membagikan film. Suara dibuat ulang dengan Microsoft Andika di Windows.
    Jika suara tidak tersedia, adegan tetap memiliki subtitle.
@@ -230,7 +263,9 @@ render. Klik Hentikan untuk kembali ke mode manual.
 • Sistem mencari komentar tersaring dan satu giliran berikutnya dari akun yang sama.
   Jika belum ada kelanjutan setelah 90 detik, satu giliran bisa menjadi klip.
   Dialog mengikuti arsip. Prioritas diberikan pada penolakan lalu penerimaan, efek,
-  dan gift. Opsi Gemini mengirim maksimal dua calon giliran per klip ke layanan AI.
+  dan gift. Opsi OpenAI atau Gemini memakai AI Director untuk membuat koreografi
+  otomatis. Aplikasi mengirim komentar dan profesi dari maksimal dua giliran per klip
+  ke layanan yang dipilih di Penulis klip otomatis.
 • Jeda 5 menit dihitung sejak klip otomatis terakhir selesai pada sesi yang sama.
   MP4 dan metadata JSON disimpan di %LOCALAPPDATA%\KotaTeluk\Cerita. Biarkan kedua
   file berpasangan agar riwayat dan pencegahan pengulangan tetap berfungsi.
@@ -250,3 +285,21 @@ TikTok untuk melihat perkembangan. Saat notifikasi masuk di TikTok, buka di HP,
 tempel caption yang sudah disalin lalu tentukan pengaturan posting. Pengiriman draf
 hanya mengirim MP4. Tidak ada posting publik otomatis atau perubahan di LIVE Studio.
 Jika transfer terputus, cek kotak masuk TikTok sebelum mengirim ulang.
+
+MENCOBA AI DIRECTOR
+• http://127.0.0.1:3214/story#demo-bakso dan http://127.0.0.1:3214/story#demo-kite
+  memuat dua contoh koreografi yang sudah dibuat oleh Gemini. Pilih Susun cerita
+  untuk merendernya lagi secara lokal, tanpa permintaan API tambahan.
+• http://127.0.0.1:3214/story#demo-custom membuka Coba komentar sendiri. Isi satu
+  komentar simulasi, pilih Gemini atau OpenAI dan biarkan Alur pembuka Otomatis.
+  Coba arahan seperti "Kamera mengikuti anak berlari. Perlihatkan saat ia
+  menyerahkan bunga ke ibunya." Pilih Susun cerita. Setiap permintaan baru
+  dapat menggunakan kuota API. Contoh simulasi tidak dapat dikirim sebagai draf.
+• Model mengatur lokasi, kamera, pemeran, gerak tubuh, benda dan narasi. Sistem
+  memeriksa data angka dan ukuran adegan sebelum memainkannya. Maksimal 8 adegan
+  buatan AI per film, 5 pemeran dan 12 benda per adegan. Objek baru dibangun
+  dari balok. Wali kota, dialog rekaman dan keputusan tetap berasal dari aplikasi.
+• Periksa pratinjau untuk gerakan yang kurang pas, benda yang tumpang tindih atau
+  narasi yang meleset. Klik baris naskah untuk melompat ke adegannya. Ubah arahan
+  dan susun kembali bila perlu. Lihat status penulis untuk mengenali jika aplikasi
+  beralih ke naskah lokal.

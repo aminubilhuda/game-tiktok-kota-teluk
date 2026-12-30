@@ -1,0 +1,180 @@
+{
+ "title": "Mangkuk Hangat di Kota Teluk",
+ "models": [
+  {
+   "name": "mangkuk",
+   "blocks": [
+    {
+     "color": "#FFFFFF",
+     "box": [0,0.1,0,0.2,0.1,0.2,0]
+    }
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "place": "pasar",
+   "caption": "Penjual bakso mendorong gerobak menyusuri pasar yang ramai.",
+   "seconds": 5,
+   "mood": "santai",
+   "sound": "langkah",
+   "camera": [
+    [0,-1,1,0,8,0,10],
+    [100,1,1,0,8,0,10]
+   ],
+   "people": [
+    {
+     "who": 0,
+     "mood": "santai",
+     "keys": [
+      [0,-1,0,90,0,0,0,0,0,0,0,0,0,0],
+      [33,0,0,90,0,0,0,0,45,45,0,0,0,0],
+      [66,1,0,90,0,0,0,0,90,90,0,0,0,0],
+      [100,2,0,90,0,0,0,0,0,0,0,0,0,0]
+     ]
+    }
+   ],
+   "items": [
+    {
+     "model": "gerobak",
+     "keys": [
+      [0,-1.5,0,0,0,0,0,1,0],
+      [100,1.5,0,0,0,0,0,1,0]
+     ]
+    }
+   ]
+  },
+  {
+   "place": "pasar",
+   "caption": "Seorang anak kecil mendekat dengan tatapan penuh harap.",
+   "seconds": 4,
+   "mood": "senang",
+   "sound": "langkah",
+   "camera": [
+    [0,0,1.2,0,6,0,5],
+    [100,0,1.2,0,6,10,5]
+   ],
+   "people": [
+    {
+     "who": 0,
+     "mood": "senang",
+     "keys": [
+      [0,-0.8,0,45,0,0,0,0,0,0,0,0,0,0],
+      [50,-0.8,0,45,-0.2,20,0,0,90,90,0,0,0,0],
+      [100,-0.8,0,45,0,0,0,0,0,0,0,0,0,0]
+     ]
+    },
+    {
+     "who": 2,
+     "mood": "senang",
+     "keys": [
+      [0,0.8,0,-45,0,0,0,0,0,0,0,0,0,0],
+      [100,0.8,0,-45,0,0,0,0,0,0,0,0,0,0]
+     ]
+    }
+   ],
+   "items": []
+  },
+  {
+   "place": "pasar",
+   "caption": "Penjual meracik bakso dengan penuh ketulusan.",
+   "seconds": 5,
+   "mood": "santai",
+   "sound": "sunyi",
+   "camera": [
+    [0,0,1.2,0,5,0,10],
+    [100,0,1.2,0,5,0,10]
+   ],
+   "people": [
+    {
+     "who": 0,
+     "mood": "santai",
+     "keys": [
+      [0,-0.8,0,45,0,0,0,0,0,0,0,0,0,0],
+      [50,-0.8,0,45,-0.4,40,0,0,90,90,0,0,0,0],
+      [100,-0.8,0,45,0,0,0,0,0,0,0,0,0,0]
+     ]
+    }
+   ],
+   "items": [
+    {
+     "model": "mangkuk",
+     "keys": [
+      [0,-0.8,1.2,0,0,0,0,1,1],
+      [100,-0.8,1.2,0,0,0,0,1,1]
+     ]
+    }
+   ]
+  },
+  {
+   "place": "pasar",
+   "caption": "Mangkuk hangat berpindah tangan sebagai kejutan bagi si anak.",
+   "seconds": 4,
+   "mood": "senang",
+   "sound": "serah",
+   "camera": [
+    [0,0,1.2,0,6,0,5],
+    [100,0,1.2,0,6,0,5]
+   ],
+   "people": [
+    {
+     "who": 0,
+     "mood": "senang",
+     "keys": [
+      [0,-0.8,0,45,0,0,0,0,90,0,0,0,0,0],
+      [100,-0.8,0,45,0,0,0,0,0,0,0,0,0,0]
+     ]
+    },
+    {
+     "who": 2,
+     "mood": "senang",
+     "keys": [
+      [0,0.8,0,-45,0,0,0,0,0,0,0,0,0,0],
+      [100,0.8,0,-45,0,0,0,0,90,0,0,0,0,0]
+     ]
+    }
+   ],
+   "items": [
+    {
+     "model": "mangkuk",
+     "keys": [
+      [0,-0.8,1.2,0,0,0,0,1,1],
+      [100,0.8,1.2,0,0,0,0,1,3]
+     ]
+    }
+   ]
+  },
+  {
+   "place": "pasar",
+   "caption": "Anak itu melompat gembira menerima kebaikan yang tak terduga.",
+   "seconds": 5,
+   "mood": "tertawa",
+   "sound": "peluit",
+   "camera": [
+    [0,0,1.2,0,7,0,5],
+    [100,0,1.2,0,7,0,15]
+   ],
+   "people": [
+    {
+     "who": 2,
+     "mood": "tertawa",
+     "keys": [
+      [0,0.8,0,-45,0,0,0,0,90,90,0,0,0,0],
+      [33,0.8,0.5,-45,1.2,0,0,0,90,90,0,0,0,0],
+      [66,0.8,0,-45,0,0,0,0,90,90,0,0,0,0],
+      [100,0.8,0.5,-45,1.2,0,0,0,90,90,0,0,0,0]
+     ]
+    }
+   ],
+   "items": [
+    {
+     "model": "mangkuk",
+     "keys": [
+      [0,0.8,1.2,0,0,0,0,1,3],
+      [100,0.8,1.2,0,0,0,0,1,3]
+     ]
+    }
+   ]
+  }
+ ]
+}

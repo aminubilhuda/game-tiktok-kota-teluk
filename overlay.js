@@ -334,9 +334,15 @@ function drawNames(follow){
  }
 }
 let s,delta=0
-if(typeof window.startFilm==='function'){
+if(typeof window.startWalk==='function'){
+ startExplorer()
+}else if(typeof window.startFilm==='function'){
+ let island
  window.startFilm((state,t,age,fx)=>{
   if(typeof renderer==='undefined')throw Error('Aktifkan WebGL 2 untuk Studio cerita.')
+  if(state.motion)stageMotion(state,state.motion.shot,state.motion.u,state.motion.models)
+  if(state.explore&&!island)island=makeIsland(true)
+  island?.update(state.explore||(state.inCity?{x:0,z:0}:null),t)
   if(renderer.domElement.width!==1080||renderer.domElement.height!==1920)renderer.setSize(1080,1920,false)
   camera.aspect=9/16
   camera.zoom=1
@@ -439,7 +445,6 @@ function draw(){
  drawNames(follow)
  if(fx)tag(fx.label+' • '+fx.name,270,687,441,48,red,white,23)
  tag('Kamu mau jadi apa?',342,748,310,47,gold,ink,26)
- tag('Ketik ide atau pertanyaanmu',342,793,298,31,ink,white,16)
  drawSocial(s,now)
  if(typeof window!=='undefined'&&window.gameReady)window.gameReady()
  requestAnimationFrame(draw)
