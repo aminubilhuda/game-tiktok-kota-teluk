@@ -1,4 +1,4 @@
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {homedir} from 'node:os'
 import {mkdirSync,appendFileSync,readFileSync,readdirSync,createReadStream,existsSync,statSync} from 'node:fs'
@@ -13,6 +13,7 @@ import {places,locations} from './atlas.mjs'
 import {direct,stagePlan} from './director.mjs'
 import {compileFilm} from './screenplay.mjs'
 import {foley} from './story-sound.mjs'
+import {popular} from './popular.mjs'
 
 const run=promisify(execFile)
 const example=[
@@ -146,6 +147,56 @@ async function compose(rows,root,title,demo,sites,story){
  return {title,shots,models:story?.models,muted,duration:samples/rate,audio:wave(Buffer.concat(chunks))}
 }
 
+export function collection(rows){
+ return popular(rows).map(group=>{
+  const stories=new Map()
+  for(const index of group.indices){
+   const row=rows[index]
+   const {title}=stagePlan([row],'auto','auto')
+   // Prefer a clear request and a completed registration for the first preview.
+   const score=(row.effect||row.ride?0:3)+(row.chat?0:1)+Number(/^aku mau jadi /i.test(row.comment))
+   if(!stories.has(title)||stories.get(title).score<score)stories.set(title,{index,title,score})
+  }
+  const picks=[...stories.values()].sort((a,b)=>b.score-a.score||a.index-b.index)
+  return {...group,picks}
+ })
+}
+
+// Only the local preparation command writes previews. Changing the source
+// dialogue, choreography or site invalidates that specific preview.
+async function preview(row,story,sites,root,save=false){
+ const hash=createHash('sha256').update(JSON.stringify([1,row,story,sites])).digest('hex')
+ const dir=join(root,'Pratinjau'),file=join(dir,hash+'.json')
+ if(existsSync(file)){
+  try{
+   const plan=JSON.parse(readFileSync(file,'utf8'))
+   const audio=Buffer.from(plan.audio,'base64')
+   if(audio.length===44+Math.round(plan.duration*rate)*2)return {...plan,audio}
+  }catch{} // Regenerate incomplete files after an interrupted preparation.
+ }
+ const plan=await compose([row],root,story.title,false,sites,story)
+ if(save&&!plan.muted){
+  mkdirSync(dir,{recursive:true})
+  await writeFile(file,JSON.stringify({...plan,audio:plan.audio.toString('base64')}))
+ }
+ return plan
+}
+
+export async function preparePopular(root=basePath){
+ const log=archive(root)
+ const session=log.sessions()[0]
+ if(!session)throw Error('Belum ada arsip LIVE.')
+ const rows=log.read(session)
+ for(const {picks} of collection(rows)){
+  for(const {index,title} of picks){
+   const row=rows[index]
+   const plan=await preview(row,stagePlan([row],'auto','auto'),locations([row],'auto'),root,true)
+   console.log(title,Math.round(plan.duration)+' detik',plan.muted?'Suara belum lengkap':'Siap')
+  }
+ }
+}
+if(import.meta.main&&process.argv.includes('--popular'))await preparePopular()
+
 export function studio(mayor,root=basePath){
  const log=archive(root)
  const films=library(root)
@@ -233,6 +284,7 @@ export function studio(mayor,root=basePath){
     catch(e){return json({error:e.message},400)}
    }
    if(url==='/story/list')return json({sessions:log.sessions(),gemini:!!mayor.status().ready,openai:!!process.env.OPENAI_API_KEY?.trim(),places:places.map(({id,name})=>({id,name})),error:process.env.STORY_RECORD==='0'?'Perekaman dinonaktifkan di .env.':log.error})
+   if(url==='/story/popular')return json(collection(log.read(d.session)))
    if(url==='/story/cast'){
     const rows=log.read(d.session)
     const actors=new Map()
@@ -282,7 +334,8 @@ export function studio(mayor,root=basePath){
      const demo=['demo','demo-guard','demo-custom','demo-bakso','demo-kite','demo-becak'].includes(d.session)
      const title=story?.title||(d.session==='demo'?'Rara ingin terbang':rows[0].name+' di Kota Teluk')
      const sites=locations(rows,place)
-     const plan=await compose(rows,root,title,demo,sites,story)
+     const plan=!demo&&!remote&&story&&rows.length===1&&requested==='auto'&&place==='auto'
+      ?await preview(rows[0],story,sites,root):await compose(rows,root,title,demo,sites,story)
      const indices=rows.map(p=>all.indexOf(p))
      const caption=(story?'Dramatisasi • '+title+'\n':'')+captionFor(rows)
      movie={...plan,plot:story?.kind,site:sites[0],source:replay?'AI Director • Hasil Gemini tersimpan • Tanpa panggilan API':source,id:randomUUID(),demo,session:d.session,auto,indices,caption}

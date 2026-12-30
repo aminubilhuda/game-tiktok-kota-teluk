@@ -1,6 +1,7 @@
 import {locations} from './atlas.mjs'
 import {filmSchema,filmPrompt,compileFilm,missingDetails,detailPrompt,objectSchema} from './screenplay.mjs'
 import {isBecak,becakStory} from './rickshaw.mjs'
+import {episode} from './episodes.mjs'
 
 // Each entry has a playable sequence in story-action.js. No generated code is executed.
 export const scripts={
@@ -74,6 +75,10 @@ export function stagePlan(rows,choice,place,script){
  const row=rows.find(p=>!p.gift&&p.comment)
  const comment=row?.comment||''
  if((choice==='auto'||choice==='free')&&isBecak(comment))return compileFilm(becakStory(comment,place),place,comment)
+ if(!script&&(choice==='auto'||choice==='free')){
+  const local=episode(row,place)
+  if(local)return local
+ }
  const kind=scenario(row,choice)
  if(!kind)return null
  const entry=scripts[kind]

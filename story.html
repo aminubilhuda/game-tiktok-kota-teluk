@@ -22,6 +22,11 @@ button:hover,a:hover{border-color:#94d6ca}button:disabled{opacity:.45;cursor:aut
 #direction h2 svg{width:23px;height:23px;stroke:#72debe;fill:none;stroke-width:1.8}
 #direction small{font-size:13px}
 #aiInfo{color:#86e2cc}
+#popular{display:grid;gap:10px;padding:15px;background:#102329;border:1px solid #36625e;border-radius:12px;min-width:0}
+#popular h2{color:#ffda91}
+#popular small{overflow-wrap:anywhere}
+#popular button{color:#86e2cc;border-color:#489287;font-weight:600}
+@media(min-width:691px){article{position:sticky;top:16px}#screen{width:min(100%,max(180px,calc(56.25vh - 85px)));justify-self:center}}
 #settings textarea{resize:vertical;width:100%;font:inherit;border:1px solid #456369;background:#101d22;color:inherit;border-radius:8px;padding:10px}
 #settings textarea::placeholder{color:#9cb4b6}
 #script li[tabindex]{padding:10px;border-radius:8px}
@@ -78,6 +83,15 @@ details select{width:100%}
 <h2>Susun manual</h2>
 <form id="settings">
 <label>Rekaman cerita<select id="session"></select></label>
+<div id="popular" hidden>
+<h2>Terpopuler di LIVE ini</h2>
+<small id="summary"></small>
+<label>Tema<select id="theme"></select></label>
+<label>Komentar dan adegan<select id="pick"></select></label>
+<small id="quote"></small>
+<button id="watch" type="button">Lihat adegan</button>
+<small>Satu giliran asli dengan pembuka dramatisasi. Diproses di PC tanpa API.</small>
+</div>
 <label id="sampleBox" hidden>Komentar simulasi<textarea id="sample" rows="3" maxlength="240" placeholder="Bu, saya ingin membuat layang-layang untuk adik di pantai."></textarea><small>Contoh ini tidak masuk arsip LIVE. Hindari data pribadi.</small></label>
 <label>Tokoh utama<select id="actor"></select></label>
 <div id="direction">

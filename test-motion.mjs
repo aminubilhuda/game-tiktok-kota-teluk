@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {compileFilm} from './screenplay.mjs'
-import {direct} from './director.mjs'
+import {direct,stagePlan} from './director.mjs'
 
 const read=f=>readFileSync(f,'utf8')
 const recorded=JSON.parse(read('demo-bakso.json'))
@@ -36,6 +36,14 @@ function check(plan){
  }
 }
 check(sample)
+for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','guru','jadi presiden','jadi ceo',
+ 'jadi kaya','buka lapak','tukang sayur','montir','sepeda bmx','kontraktor','tentara','sekretaris',
+ 'chef','penjual nasi','jual bakso','penjual soto','tukang mi ayam','penjual kue','ikut'].entries()){
+ const plan=stagePlan([{actor,comment}],'auto')
+ assert.equal(plan.kind,'free',comment)
+ assert.equal(plan.beats.length,4)
+ check(plan)
+}
 const kite=compileFilm(JSON.parse(read('demo-kite.json')))
 check(kite)
 assert(kite.beats.at(-1).motion.items[0].keys.every(k=>k[2]>3&&k[8]===0))

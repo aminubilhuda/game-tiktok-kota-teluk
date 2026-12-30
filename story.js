@@ -110,7 +110,40 @@ function invalidate(){
  pause();movie=null;busy(false);$('download').hidden=true;$('placeholder').hidden=false
  $('script').replaceChildren();$('title').textContent='';statusText('')
 }
-let castMembers=[],availability={}
+let castMembers=[],availability={},themes=[]
+function updatePick(){
+ const group=themes[$('theme').selectedIndex]
+ const byIndex=new Map(castMembers.flatMap(a=>a.comments.map(c=>[c.index,c])))
+ const titles=new Map(group.picks.map(p=>[p.index,p.title]))
+ const ordered=[...titles.keys(),...group.indices.filter(i=>!titles.has(i))]
+ $('pick').replaceChildren(...ordered.map(i=>{
+  const c=byIndex.get(i)
+  return new Option((titles.get(i)||'#'+(i+1))+' · '+c.name,i)
+ }))
+ $('quote').textContent='“'+byIndex.get(ordered[0]).text+'”'
+ $('pick').onchange=()=>{$('quote').textContent='“'+byIndex.get(Number($('pick').value)).text+'”'}
+}
+$('theme').onchange=updatePick
+function showEpisode(){
+ if(running||automatic||!themes.length)return
+ const index=Number($('pick').value)
+ const actor=castMembers.find(a=>a.comments.some(c=>c.index===index))
+ $('actor').value=actor.actor
+ comments()
+ $('anchor').value=index
+ $('limit').value='1';$('ai').value='local';$('plot').value='auto';$('place').value='auto'
+ directorInfo()
+ $('settings').requestSubmit()
+ $('screen').scrollIntoView({block:'nearest'})
+}
+$('watch').onclick=showEpisode
+function linkedEpisode(){
+ const index=themes.findIndex(g=>location.hash==='#populer-'+g.key)
+ if(index<0||running||automatic)return
+ $('theme').selectedIndex=index
+ updatePick()
+ showEpisode()
+}
 function directorInfo(){
  const local=$('ai').value==='local',free=$('plot').value==='auto'
  const custom=$('session').value==='demo-custom'
@@ -135,11 +168,23 @@ async function cast(){
  invalidate()
  directorInfo()
  const session=$('session').value
+ $('popular').hidden=true
+ themes=[]
+ // Read the cast after the ranking so a newly finished LIVE turn always
+ // has a corresponding actor when the two requests straddle an append.
+ const groups=session.startsWith('demo')?[]:await post('popular',{session})
  const actors=await post('cast',{session})
  if(session!==$('session').value)return
  castMembers=actors
  $('actor').replaceChildren(new Option('Otomatis • alur terpilih','0'),...actors.map(a=>new Option(a.name+' • '+a.count+' giliran (#'+a.actor+')',a.actor)))
  comments()
+ themes=groups
+ if(groups.length){
+  $('summary').textContent=groups.length+' tema dengan minimal 3 komentar per tema. Urutan berdasarkan jumlah komentar.'
+  $('theme').replaceChildren(...groups.map(g=>new Option(g.label+' · '+g.indices.length+' komentar · '+g.actors+' penonton',g.key)))
+  updatePick()
+  $('popular').hidden=false
+ }
 }
 window.startFilm=async render=>{
  drawScene=render
@@ -165,11 +210,12 @@ window.startFilm=async render=>{
    if(selectDemo()){
     $('settings').scrollIntoView({block:'start'})
     cast().catch(e=>statusText(e.message))
-   }
+   }else linkedEpisode()
   })
   await cast()
   await refreshFilms()
   statusText(error||(!sessions.length?'Belum ada arsip LIVE. Coba simulasi Dimas atau Rara.':''))
+  linkedEpisode()
  }catch(e){statusText(e.message)}
 }
 $('session').onchange=()=>cast().catch(e=>statusText(e.message))

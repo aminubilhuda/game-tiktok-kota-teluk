@@ -225,6 +225,16 @@ percakapan di luar giliran tidak direkam. Demo dan simulasi TES tidak masuk arsi
 Setiap pergantian mode atau restart memulai sesi terpisah. Arsip lama tetap di PC
 hingga dihapus manual. Gunakan STORY_RECORD=0 di .env dan restart untuk mematikan arsip.
 
+Terpopuler di LIVE ini
+Pilih rekaman LIVE. Studio mengelompokkan permintaan yang dikenali dari teks komentar.
+Setiap komentar dengan jawaban dihitung sekali. Tema dengan minimal tiga komentar
+diurutkan dari yang terbanyak. Jumlah penonton dihitung terpisah dalam sesi tersebut.
+Pilih tema dan komentar, lalu klik Lihat adegan, Putar atau Ekspor MP4. Pilihan teratas
+mewakili variasi adegan. Setiap pilihan memakai satu giliran asli dan pembuka fiksi lokal.
+Untuk menyiapkan suara pilihan utama sesi terbaru sekaligus, jalankan node story.mjs --popular.
+Pratinjau ini memuat salinan dialog dan audio di subfolder Cerita\Pratinjau pada PC.
+Saat menghapus arsip, hapus juga isi Pratinjau jika ingin menghapus salinannya.
+
 1. Pilih sesi dan tokoh. Pilih Komentar utama untuk menentukan dialog pertama.
    Hanya giliran dari akun yang sama sejak komentar tersebut yang dapat dipilih.
    Teks dialog memakai komentar tersaring dan jawaban wali kota yang tersimpan.
