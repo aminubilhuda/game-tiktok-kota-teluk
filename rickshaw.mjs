@@ -40,7 +40,7 @@ export function placeBecak(beats,comment){
  return true
 }
 
-export function becakStory(comment,place){
+export function becakStory(comment,place,rejected=false){
  const driver=isDriver(comment)
  const sites=place&&place!=='auto'?[place,place,place,place]:['pasar','marina','pantai','kota']
  const lines=driver?[
@@ -55,9 +55,14 @@ export function becakStory(comment,place){
   'Ia turun dari becak dan berterima kasih kepada sang pengayuh.'
  ]
  if(place&&place!=='auto'||!driver)sites[1]=sites[0]
- return {title:driver?'Kayuhan Pertama':'Keliling Teluk Naik Becak',models:[],scenes:lines.map((caption,i)=>({
-  place:sites[i],caption,seconds:4,mood:'senang',sound:'sunyi',camera:[[0,0,1.5,0,10,15,10]],
-  people:[{who:0,mood:'senang',keys:[[0,0,0,15],[100,0,0,25]]}],
+ if(rejected){
+  sites.fill(sites[0])
+  lines[2]='Baru beberapa kayuhan, becak berhenti. Rantainya lepas!'
+  lines[3]='Penumpang turun di tempat semula. Perjalanan terpaksa dibatalkan.'
+ }
+ return {title:rejected?'Rantai Lepas di Pasar':driver?'Kayuhan Pertama':'Keliling Teluk Naik Becak',models:[],scenes:lines.map((caption,i)=>({
+  place:sites[i],caption,seconds:4,mood:rejected&&i>=2?'sedih':'senang',sound:rejected&&i===2?'jatuh':'sunyi',camera:[[0,0,1.5,0,10,15,10]],
+  people:[{who:0,mood:rejected&&i>=2?'sedih':'senang',keys:[[0,0,0,15],[100,0,0,25]]}],
   items:[{model:'becak',keys:[[0,0,0,0],[100,0,0,0]]}]
  }))}
 }

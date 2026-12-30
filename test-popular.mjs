@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {collection} from './story.mjs'
+import {collection,ending} from './story.mjs'
+import {verdict} from './verdict.mjs'
 import {themeOf,popular} from './popular.mjs'
 import {stagePlan} from './director.mjs'
 
@@ -19,6 +20,16 @@ assert.deepEqual(popular(rows),[
 const groups=collection(rows)
 assert.equal(groups[0].picks.length,3)
 assert.equal(groups[1].picks[0].title,'Pelajaran yang Bisa Terbang')
+const teacher=example('aku mau jadi guru')
+teacher.job='guru'
+const rejected={...teacher,effect:'zap'}
+const chat={...teacher,chat:true,ride:'rocket'}
+assert.equal(verdict(chat),null)
+assert.equal(verdict({...teacher,gift:'rose'}),null)
+assert.deepEqual(collection([teacher,rejected,chat])[0].picks.map(p=>p.decision),['diterima','ditolak',null])
+assert.match(ending(teacher),/diterima sebagai guru/)
+assert.match(ending(rejected),/ditolak.*kesetrum/)
+assert.doesNotMatch(ending(chat),/ditolak|diterima/)
 assert.deepEqual(rows,original)
 assert.equal(themeOf({job:'warga unik',comment:'Aku mau jadi hewan'}),undefined)
 assert.equal(themeOf(example('ada berapa warganya sekarang?')),undefined)

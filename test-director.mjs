@@ -22,7 +22,10 @@ for(const [kind,comment] of Object.entries({guard:'pak aku mau jadi satpan',fire
  const story=stagePlan([{comment}],'auto','auto')
  assert.equal(story.kind,kind)
  assert(story.beats.length>=4)
- for(const beat of [...story.beats,{beat:'arrive',min:3},{beat:'duty',min:4}]){
+ const fail=stagePlan([{comment,effect:'rocket'}],'auto','auto')
+ assert.equal(fail.kind,kind)
+ assert.notEqual(fail.beats.at(-1).beat,story.beats.at(-1).beat)
+ for(const beat of [...story.beats,...fail.beats,{beat:'arrive',min:3},{beat:'duty',min:4}]){
   for(const u of [0,.32,.7,.98]){
    const state={},shot={...beat,site:beat.beat==='arrive'?places[0]:story.site,p:rows[0],duration:beat.min}
    play(state,shot,u,kind)

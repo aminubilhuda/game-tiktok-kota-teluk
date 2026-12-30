@@ -28,4 +28,9 @@ export function foley(pcm,beat,rate){
  if(['spark','escape','spray','clear'].includes(beat))burst(0,length/rate,beat==='clear'?2600:6400,'fire')
  if(['signal','drop','spray'].includes(beat))burst(.05,length/rate*.84,9300,'wind')
  if(['deliver','return','drop','gather'].includes(beat))burst(.68,.21,5200)
+ if(beat==='burst'){
+  burst(.28,.48,12600)
+  burst(.29,.66,16100,'wind')
+  for(let i=0;i<7;i++)burst(.45+i*.061,.085,5100-i*350)
+ }
 }

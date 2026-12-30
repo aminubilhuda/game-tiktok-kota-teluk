@@ -14,6 +14,8 @@ import {direct,stagePlan} from './director.mjs'
 import {compileFilm} from './screenplay.mjs'
 import {foley} from './story-sound.mjs'
 import {popular} from './popular.mjs'
+import {cleanComment,spokenName} from './conversation.mjs'
+import {verdict} from './verdict.mjs'
 
 const run=promisify(execFile)
 const example=[
@@ -23,8 +25,10 @@ const example=[
 const outcomes={ghost:'dijemput hantu',kick:'terpental ke langit',zap:'kesetrum',rocket:'meluncur bersama roket',ufo:'terangkat oleh UFO'}
 export function ending(p){
  if(p.gift)return p.name+' mendapat sambutan dan mahkota emas.'
+ if(verdict(p)==='ditolak')return 'Lamaran '+p.name+' ditolak. Ia '+outcomes[p.effect]+'.'
  if(p.ride||p.effect)return p.name+' '+outcomes[p.ride||p.effect]+'.'
  if(p.chat)return 'Begitulah obrolan '+p.name+' di Kota Teluk.'
+ if(p.job&&!/^warga\b/i.test(p.job))return 'Akhirnya, '+p.name+' diterima sebagai '+p.job+' di Kota Teluk.'
  return 'Akhirnya, '+p.name+' diterima menjadi warga Kota Teluk.'
 }
 export function choose(rows,actor,limit,anchor){
@@ -94,14 +98,25 @@ function wave(raw){
  h.write('data',36);h.writeUInt32LE(raw.length,40)
  return Buffer.concat([h,raw])
 }
-async function compose(rows,root,title,demo,sites,story){
+// Only substitute the name in narration templates, never in an archived comment.
+export function dialogue(p,content){
+ if(typeof content==='function')return {text:content(p.name),spoken:content(spokenName(p.name,'penonton ini'))}
+ if(p.gift&&content===p.line){
+  // Older gift replies used a truncated, partially cleaned name before the comma.
+  const prefix=(cleanComment(p.name.replace(/[._0-9]+/g,' ').trim()).slice(0,16).trim()||'Kak')+', '
+  if(content.startsWith(prefix))return {text:content,spoken:spokenName(p.name)+', '+content.slice(prefix.length)}
+ }
+ return {text:content,spoken:content}
+}
+async function compose(rows,root,title,demo,sites,story,choice='auto',place='auto'){
  const shots=[],chunks=[]
  let samples=0,muted=false
  const tmp=join(root,randomUUID()+'.wav')
- async function shot(type,p,text,emotion,min,fx,extra={}){
+ async function shot(type,p,content,emotion,min,fx,extra={},voiceText){
+  const {text,spoken}=dialogue(p,content)
   let audio=Buffer.alloc(0)
   if(text){
-   const voice=await andika(text,emotion,AbortSignal.timeout(14000))
+   const voice=await andika(voiceText??spoken,emotion,AbortSignal.timeout(14000))
    if(voice.audio){
     await writeFile(tmp,voice.audio)
     try{audio=await pcm(tmp)}finally{await unlink(tmp).catch(()=>{})}
@@ -117,31 +132,42 @@ async function compose(rows,root,title,demo,sites,story){
   samples+=n
  }
  const first=rows[0],last=rows.at(-1),site=sites[0]
- const intro=site.id==='kantor'?first.name+' datang ke kantor wali kota.':'Kisah '+first.name+' dimulai di '+site.name+'.'
- if(story){
-  const hero=rows.find(p=>p.comment&&!p.gift)
-  for(const {beat,min,text,emotion,speaker,site,motion,sound} of story.beats)
-   await shot('drama',hero,text,emotion,min,null,{beat,site:site||story.site,speaker,motion,sound})
-  const transition=hero.chat?'Tak lama kemudian, '+hero.name+' bertemu wali kota.':'Sore itu, '+hero.name+' datang untuk mendaftar.'
-  await shot('drama',hero,transition,'santai',2.6,null,{beat:'arrive',site:places[0]})
- }else await shot('open',first,demo?'Di Kota Teluk, '+first.name+' punya satu impian.':intro,'santai',3)
+ const intro=name=>site.id==='kantor'?name+' datang ke kantor wali kota.':'Kisah '+name+' dimulai di '+site.name+'.'
+ const hero=rows.find(p=>p.comment&&!p.gift)
+ if(!story)await shot('open',first,name=>demo?'Di Kota Teluk, '+name+' punya satu impian.':intro(name),'santai',3)
+ let lastPlan
  for(const [i,p] of rows.entries()){
-  const prompt=p.gift?p.name+' mengirim '+(p.giftName||p.job)+'.':p.comment
+  const decision=verdict(p)
+  // Later attempts have their own decision, props and setting. Keep long
+  // compilations short by showing just the turning point and its consequence.
+  const take=p===hero?story:decision&&choice!=='classic'?stagePlan([p],'auto',place):null
+  lastPlan=take
+  if(take){
+   const beats=p===hero||rows.length<=3?take.beats:take.beats.slice(-2)
+   for(const {beat,min,text,spoken,emotion,speaker,site,motion,sound} of beats)
+    await shot('drama',p,text,emotion,min,null,{beat,site:site||take.site,speaker,motion,sound,plot:take.kind,
+     models:p===hero?undefined:take.models},spoken)
+   const transition=name=>p.chat?'Tak lama kemudian, '+name+' bertemu wali kota.':
+    decision==='ditolak'?'Meski gagal, '+name+' tetap mencoba mendaftar.':
+    'Setelah berhasil, '+name+' datang untuk mendaftar.'
+   await shot('drama',p,transition,'santai',2.6,null,{beat:'arrive',site:places[0]})
+  }
+  const prompt=p.gift?name=>name+' mengirim '+(p.giftName||p.job)+'.':p.comment
   if(prompt){
    await shot('guest',p,prompt,'senang',2)
    shots.at(-1).site=sites[i]
   }
   await shot('mayor',p,p.line,p.emotion,2.3)
   const effect=p.ride||p.effect
-  await shot('action',p,'','santai',effect==='zap'?3.1:effect?2.6:1.65,effect||(!p.chat?'stamp':null))
+  await shot('action',p,'','santai',effect==='zap'?3.1:effect?2.6:1.65,effect||(decision==='diterima'?'stamp':null),{decision})
  }
- const hired=story?.kind==='guard'&&!last.chat&&!last.gift&&!last.effect&&!last.ride&&
+ const hired=lastPlan?.kind==='guard'&&verdict(last)==='diterima'&&
   /\b(satpa[mn]|sat pam|security|sekuriti|petugas keamanan)\b/i.test(last.job+' '+last.comment)
  if(hired){
-  const closing=demo?'Keesokan paginya, '+last.name+' memulai tugas pertamanya sebagai satpam.':ending(last)
-  await shot('drama',last,closing,'senang',4,null,{beat:'duty',site:story.site})
+  const closing=name=>demo?'Keesokan paginya, '+name+' memulai tugas pertamanya sebagai satpam.':ending({...last,name})
+  await shot('drama',last,closing,'senang',4,null,{beat:'duty',site:lastPlan.site})
  }else{
-  await shot('end',last,ending(last),'santai',3)
+  await shot('end',last,name=>ending({...last,name}),'santai',3)
   shots.at(-1).site=sites.at(-1)
  }
  return {title,shots,models:story?.models,muted,duration:samples/rate,audio:wave(Buffer.concat(chunks))}
@@ -153,9 +179,10 @@ export function collection(rows){
   for(const index of group.indices){
    const row=rows[index]
    const {title}=stagePlan([row],'auto','auto')
-   // Prefer a clear request and a completed registration for the first preview.
-   const score=(row.effect||row.ride?0:3)+(row.chat?0:1)+Number(/^aku mau jadi /i.test(row.comment))
-   if(!stories.has(title)||stories.get(title).score<score)stories.set(title,{index,title,score})
+   const decision=verdict(row)
+   const score=(decision==='diterima'?6:decision?3:0)+Number(/^aku mau jadi /i.test(row.comment))+Number(row.comment.toLowerCase().endsWith('jadi '+group.label.toLowerCase()))
+   const key=decision+':'+title
+   if(!stories.has(key)||stories.get(key).score<score)stories.set(key,{index,title,score,decision})
   }
   const picks=[...stories.values()].sort((a,b)=>b.score-a.score||a.index-b.index)
   return {...group,picks}
@@ -165,7 +192,7 @@ export function collection(rows){
 // Only the local preparation command writes previews. Changing the source
 // dialogue, choreography or site invalidates that specific preview.
 async function preview(row,story,sites,root,save=false){
- const hash=createHash('sha256').update(JSON.stringify([1,row,story,sites])).digest('hex')
+ const hash=createHash('sha256').update(JSON.stringify([3,row,story,sites])).digest('hex')
  const dir=join(root,'Pratinjau'),file=join(dir,hash+'.json')
  if(existsSync(file)){
   try{
@@ -187,13 +214,16 @@ export async function preparePopular(root=basePath){
  const session=log.sessions()[0]
  if(!session)throw Error('Belum ada arsip LIVE.')
  const rows=log.read(session)
- for(const {picks} of collection(rows)){
-  for(const {index,title} of picks){
+ const picks=collection(rows).flatMap(group=>group.picks)
+ async function worker(){
+  while(picks.length){
+   const {index,title}=picks.shift()
    const row=rows[index]
    const plan=await preview(row,stagePlan([row],'auto','auto'),locations([row],'auto'),root,true)
    console.log(title,Math.round(plan.duration)+' detik',plan.muted?'Suara belum lengkap':'Siap')
   }
  }
+ await Promise.all([worker(),worker()])
 }
 if(import.meta.main&&process.argv.includes('--popular'))await preparePopular()
 
@@ -290,7 +320,7 @@ export function studio(mayor,root=basePath){
     const actors=new Map()
     for(const [index,p] of rows.entries()){
      const a=actors.get(p.actor)||{actor:p.actor,count:0,comments:[]}
-     if(p.comment&&!p.gift)a.comments.push({index,text:p.comment,name:p.name})
+     if(p.comment&&!p.gift)a.comments.push({index,text:p.comment,name:p.name,decision:verdict(p)})
      a.name=p.name;a.count++;actors.set(p.actor,a)
     }
     return json([...actors.values()].sort((a,b)=>b.count-a.count))
@@ -335,7 +365,7 @@ export function studio(mayor,root=basePath){
      const title=story?.title||(d.session==='demo'?'Rara ingin terbang':rows[0].name+' di Kota Teluk')
      const sites=locations(rows,place)
      const plan=!demo&&!remote&&story&&rows.length===1&&requested==='auto'&&place==='auto'
-      ?await preview(rows[0],story,sites,root):await compose(rows,root,title,demo,sites,story)
+      ?await preview(rows[0],story,sites,root):await compose(rows,root,title,demo,sites,story,choice,place)
      const indices=rows.map(p=>all.indexOf(p))
      const caption=(story?'Dramatisasi • '+title+'\n':'')+captionFor(rows)
      movie={...plan,plot:story?.kind,site:sites[0],source:replay?'AI Director • Hasil Gemini tersimpan • Tanpa panggilan API':source,id:randomUUID(),demo,session:d.session,auto,indices,caption}

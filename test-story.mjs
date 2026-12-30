@@ -80,6 +80,12 @@ try{
   assert.equal(bakso.shots.filter(s=>s.motion).length,5)
   assert.equal(bakso.shots.find(s=>s.type==='guest').text,log.read('demo-bakso')[0].comment)
   assert(bakso.demo)
+  const retry=await post('prepare',{session:'demo',plot:'auto',provider:'local',limit:2})
+  assert.deepEqual(retry.shots.filter(s=>s.type==='action').map(s=>s.decision),['ditolak','diterima'])
+  const split=retry.shots.findIndex(s=>s.type==='action')
+  assert(retry.shots.slice(0,split).some(s=>s.beat==='noParcel'))
+  assert(retry.shots.slice(split).some(s=>s.beat==='deliver'))
+  assert.match(retry.shots.at(-1).text,/diterima sebagai pilot/)
  }
  console.log('Story archive, exclusion, cast, Gemini mock and LIVE simulation OK')
 }finally{proc.kill()}

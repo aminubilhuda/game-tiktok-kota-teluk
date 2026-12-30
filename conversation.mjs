@@ -112,8 +112,20 @@ export function fallback(job,msg,chat,defaultEffect,automatic,template,rejection
  return {job,chat:false,line,effect,title}
 }
 import {moods} from './andika.mjs'
+// Keep display names intact. Strip decoration before NFKC can turn e.g. ™ into "TM".
+export function spokenName(name,fallback='Kak'){
+ const raw=String(name??'').replace(/^TES • /,'').trim()
+ const words=raw
+  .replace(/[\p{Variation_Selector}\p{Cf}\u20e3]/gu,'')
+  .replace(/[🅰-🆉](?=\p{L})/gu,c=>String.fromCharCode(65+c.codePointAt(0)-0x1f170))
+  .replace(/౨ৎ|୨୧|[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}]/gu,' ')
+  .normalize('NFKC').replace(/\b(?:v\d+|\d+[km])\b/gi,' ')
+  .match(/\p{L}[\p{L}\p{Mn}\p{Mc}]*/gu)
+ const text=cleanComment(words?.join(' ')||'')
+ return !text||/^user\d+$/i.test(raw)?fallback:text
+}
 export function giftGreeting(name,kind,reply){
- const who=cleanComment(name.replace(/[._0-9]+/g,' ').trim()).slice(0,16).trim()||'Kak'
+ const who=spokenName(name)
  const jokes={
   rose:['Mawarnya buat aku? Aduh, jadi salah tingkah!', 'Makasih mawarnya! Vasnya pakai gelas kopi dulu, ya.'],
   heart:['Wali kota baru datang! Aku pindah meja dulu, ya?', 'Kursi wali kota buat kamu. Aku jadi ajudan, ya?'],

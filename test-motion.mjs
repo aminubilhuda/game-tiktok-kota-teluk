@@ -43,7 +43,19 @@ for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','
  assert.equal(plan.kind,'free',comment)
  assert.equal(plan.beats.length,4)
  check(plan)
+ const rejected=stagePlan([{actor,comment,effect:'zap'}],'auto')
+ assert.notEqual(rejected.title,plan.title,comment)
+ assert.notDeepEqual(rejected.beats.at(-1).motion,plan.beats.at(-1).motion)
+ check(rejected)
+ if(comment==='guru'){
+  assert.match(rejected.beats[2].text,/meledak/)
+  assert.equal(rejected.beats[2].sound,'burst')
+  const flare=rejected.beats[2].motion.items.find(i=>i.model==='letupan')
+  assert(flare.keys.some(k=>k[7]>1))
+  assert.equal(flare.keys.at(-1)[7],0)
+ }
 }
+check(stagePlan([{comment:'mau jadi tukang becak',effect:'rocket'}],'auto'))
 const kite=compileFilm(JSON.parse(read('demo-kite.json')))
 check(kite)
 assert(kite.beats.at(-1).motion.items[0].keys.every(k=>k[2]>3&&k[8]===0))
@@ -70,6 +82,18 @@ assert.equal(sent.store,false)
 assert.equal(ai.rows[0],row)
 const gemini=result=>direct({...params,provider:'gemini',mayor:{direct:async()=>result}})
 assert.deepEqual((await gemini(newFilm)).film,film)
+const denied={...params,rows:[{...row,effect:'kick',chat:false}],provider:'gemini'}
+const directDenied=result=>direct({...denied,mayor:{direct:async prompt=>{
+ assert(prompt.includes('result="gagal"'))
+ return result
+}}})
+assert.equal((await directDenied({...newFilm,result:'berhasil'})).film,undefined)
+const failed=structuredClone(newFilm)
+failed.result='gagal'
+failed.scenes.at(-1).caption='Ia berhasil menyelesaikan tugasnya.'
+assert.equal((await directDenied(failed)).film,undefined)
+failed.scenes.at(-1).caption='Semua pot jatuh dan ia gagal menyelesaikan taman.'
+assert((await directDenied(failed)).film)
 for(const mutate of [
  d=>d.scenes[0].people[0].keys[0][2]=Infinity,
  d=>d.scenes[0].items[0].keys[0][8]=5,

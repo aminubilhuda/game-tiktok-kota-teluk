@@ -4,7 +4,7 @@ import http from 'node:http'
 import {studio} from './story.mjs'
 import {createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
-import {cleanComment,infer,fallback,giftGreeting,timeGreeting,chatRide} from './conversation.mjs'
+import {cleanComment,infer,fallback,giftGreeting,timeGreeting,chatRide,spokenName} from './conversation.mjs'
 import {createTTS,geminiVoices,providers,sample as sampleLine} from './tts.mjs'
 import {readFileSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -143,7 +143,7 @@ async function voiceFollow(f){
 function flushFollow(now,between=false){
  if(s.follow||!pendingFollows.length||s.queue.length&&!between)return
  const {name,count,id,owner}=pendingFollows.shift()
- const spoken=cleanComment(name.replace(/^TES • /,'').replace(/[^\p{L}\p{M} ]/gu,' ')).trim()||'Kak'
+ const spoken=spokenName(name)
  const line='Terima kasih sudah follow, '+spoken+(count>1?' dan teman-teman!':'!')
  s.follow={name,count,id,line,time:now,end:now+5000}
  owners.set(s.follow,owner)

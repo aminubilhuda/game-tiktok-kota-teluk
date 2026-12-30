@@ -1,5 +1,6 @@
 import {compileFilm} from './screenplay.mjs'
 import {themeOf} from './popular.mjs'
+import {verdict} from './verdict.mjs'
 
 // Local choreography uses the same validated tracks and props as AI Director.
 // Pose parameters after yaw describe arms, crouch/jump, torso and gaze.
@@ -225,6 +226,128 @@ const opening={
 }
 export function episode(row,place){
  const key=themeOf(row)
- const raw=['nasi','bakso','kuah','jajan','koki'].includes(key)?meal(key,row.comment):opening[key]?.(row)
- return raw?compileFilm(raw,place,row.comment):null
+ const fail=verdict(row)==='ditolak'
+ const raw=fail&&key==='guru'?science():['nasi','bakso','kuah','jajan','koki'].includes(key)?meal(key,row.comment):opening[key]?.(row)
+ if(!raw)return null
+ if(fail&&key!=='guru')setback(raw,key)
+ const story=compileFilm(raw,place,row.comment)
+ if(fail&&key==='guru')story.beats[2].sound='burst'
+ return story
+}
+
+// Alternate takes replace the turning point as well as the final pose.
+const worried=(...keys)=>person(0,'kaget',...keys)
+const slump=(x=-.85)=>person(0,'sedih',pose(0,x,44,76,83),pose(32,x,35,28,34,0,7,15),
+ pose(68,x-.12,16,5,9,0,15,26),pose(100,x-.21,6,0,0,0,10,19))
+const sadChild=(x=1.15)=>person(2,'sedih',pose(0,x,-52,69,55),pose(55,x,-56,14,9,0,14,18),pose(100,x,-37,4,8,0,9,21))
+
+function science(){
+ const flask={name:'labu busa',blocks:[
+  block('#5ee6e1',[0,.25,0,.57,.46,.57],'sphere'),block('#1680ba',[0,.09,0,.45,.15,.45],'cylinder'),
+  block('#3bcee0',[0,.5,0,.21,.39,.21],'cylinder'),block('#b1fff9',[0,.7,0,.28,.09,.28],'cylinder'),
+  block('#ffffff',[-.12,.32,.22,.095,.14,.09],'sphere'),block('#fde753',[0,.22,.27,.18,.13,.03])]}
+ const foam={name:'gelembung',blocks:[
+  block('#ff83bc',[0,0,0,.62,.6,.64],'sphere'),block('#fff1f8',[-.12,.13,.22,.19,.16,.19],'sphere'),
+  block('#ffbadd',[.21,-.09,.06,.35,.34,.35],'sphere')]}
+ const flash={name:'letupan',blocks:Array.from({length:8},(_,i)=>
+  block(i%2?'#ffb526':'#fff097',[0,0,0,.19+i*.004,1.5+i*.07,.2,i*22.5]))}
+ const f=film('Eksperimen Busa yang Kebablasan','sekolah',[flask,foam,flash])
+ const table=still('meja',0,0,-1.15),bottle=still(flask.name,0,1.02,-1.03)
+ const watch=person(2,'senang',pose(0,1.48,-115,26,26),pose(60,1.26,-114,78,54,0,13,-16),pose(100,1.24,-108,48,62,0,8,-22))
+ f.add('Calon guru membawa percobaan gelembung ke kelas sains.','langkah',[
+  hero(pose(0,-2.1,76,32,76),pose(45,-1.15,112,65,84),pose(73,-1.05,129,27,79,0,17),pose(100,-1.22,81,17,63)),watch],
+  [table,item(flask.name,grip(0,1),grip(42,1),[70,0,1.02,-1.03],[100,0,1.02,-1.03])])
+ f.add('Harusnya hanya satu gelembung. Kok makin besar?','angin',[
+  worried(pose(0,-1.22,90,17,63),pose(36,-1.1,114,42,77,0,18),pose(74,-1.32,77,99,95,0,-10,-15),pose(100,-1.42,74,110,125,0,-15,-24)),watch],
+  [table,bottle,item('gelembung',[0,0,1.72,-1,0,0,0,.06],[55,0,1.99,-1,0,0,0,1],[100,0,2.33,-1,0,0,0,2.25])],'kaget')
+ const spray=Array.from({length:8},(_,i)=>{
+  const side=i%2?1:-1,x=side*(.46+.43*Math.floor(i/2)),z=-.85+(i%3)*.76
+  return item('gelembung',[0,0,2.3,-1,0,0,0,0],[29,0,2.3,-1,0,0,0,0],
+   [44,x*.54,2.35+(i%4)*.47,z*.6,i*34,0,0,.78],[60,x*.88,2.08+(i%4)*.34,z,90,0,0,.7],
+   [78+i,.96*x,.16,z,160,0,0,.56],[100,x,.15,z,196,0,0,.54])
+ })
+ f.add('Dor! Gelembung meledak dan busa merah muda menyembur ke mana-mana.','jatuh',[
+  worried(pose(0,-1.42,74,110,125),pose(27,-1.4,73,90,108),pose(42,-1.8,49,158,156,.29,-13),pose(61,-1.85,41,79,88,-.28,22),pose(100,-1.63,48,32,30)),
+  person(2,'kaget',pose(0,1.24,-108,48,62),pose(28,1.25,-98,67,62),pose(47,1.75,-38,145,152,.2),pose(67,1.8,-39,106,105,-.36,25),pose(100,1.73,-51,51,28))],
+  [table,bottle,item('gelembung',[0,0,2.33,-1,0,0,0,2.25],[27,0,2.37,-1,0,0,0,2.48],[32,0,2.37,-1,0,0,0,0]),
+   item('letupan',[0,0,2.25,-.75,0,0,0,0],[27,0,2.25,-.75,0,0,0,0],[33,0,2.25,-.75,12,0,0,1.65],[43,0,2.25,-.75,33,0,0,0]),...spray],'kaget')
+ f.add('Muridnya aman, tapi pelajaran pertama berakhir dengan mengepel kelas.','langkah',[
+  person(0,'sedih',pose(0,-1.63,48,32,30),pose(36,-1.19,43,35,42,-.32,32),pose(75,-.48,36,23,40,-.32,33),pose(100,-.89,35,36,28,-.28,29)),sadChild(1.73)],
+  [table,bottle,...spray.map((s,i)=>item('gelembung',[0,...s.keys.at(-1).slice(1)],[100,...s.keys.at(-1).slice(1,7),i%2?.54:0])),
+   item('pel',[0,-1.01,.08,.75],[36,-.64,.08,.81],[75,.11,.08,.82],[100,-.37,.08,.77])],'sedih')
+ f.models.push({name:'pel',blocks:[block('#1680ba',[0,0,0,.78,.09,.27]),block('#f2dfbc',[0,-.05,0,.86,.06,.36]),
+  block('#b87840',[-.21,.61,0,.064,1.32,.065,19],'cylinder')]})
+ return f
+}
+
+function missPaper(f,key){
+ const target={warga:'Formulir pendaftaran',presiden:'Surat usulan warga',sekretaris:'Berkas rapat',lapak:'Nomor lapak'}[key]||'Peta permainan'
+ f.title=target+' Terbawa Angin'
+ f.scenes.splice(1)
+ f.add('Tinggal sejengkal lagi, tapi angin berbalik arah.','angin',[
+  worried(pose(0,-.97,-30,122,90),pose(33,-1.37,-42,145,132,.31),pose(55,-1.45,19,108,96,-.21,14),pose(100,.18,77,85,94))],
+  [item('kertas',[0,-1.63,2.48,.35,86],[32,-1.48,3.14,.38,146],[70,.56,2.87,.52,267],[100,1.55,2.49,.41,320])],'kaget')
+ f.add('Ia berlari mengejar. Kertas itu malah terbang melewati atap.','lari',[
+  worried(pose(0,.18,77,85,94),pose(44,1.24,66,138,134,.34),pose(66,1.42,47,115,111,-.16),pose(100,1.48,54,72,79,0,0,-28))],
+  [item('kertas',[0,1.55,2.49,.41,-40],[46,2,3.16,.22,80],[88,2.52,4.16,-.52,260],[100,2.82,4.45,-.8,302,0,0,0])],'kaget')
+ f.add(target+' hilang. Ia kembali dengan tangan kosong.','langkah',
+  [slump(),person(1,'sedih',pose(0,1,-57,78,69),pose(100,1,-32,12,15,0,10,21))],[],'sedih')
+}
+
+function spill(f,what,why,ending,model='paket'){
+ const food=model!=='paket'
+ f.scenes.splice(2)
+ const hands=food?[1,-1]:[1]
+ const drops=hands.map(d=>item(model,grip(0,d),grip(31,d),[48,.23+d*.49,1.53,.5,34*d],
+  [72,.33+d*.61,.28,.68,144*d],[84,.36+d*.65,.42,.74,167*d],[100,.38+d*.7,food?.15:.27,.8,180*d]))
+ f.title=what+' yang Terjatuh'
+ f.add(why,'jatuh',[worried(pose(0,food?-.65:-.48,food?15:67,82,82),pose(31,-.3,26,75,75),pose(45,-.14,23,145,138,.12),pose(67,-.2,28,94,92,-.29,27),pose(100,-.41,23,41,52,0,19,23)),
+  person(2,'kaget',pose(0,1.54,-52),pose(50,1.75,-58,147,138),pose(100,1.64,-54,58,45))],drops,'kaget')
+ f.add(ending,'langkah',[slump(),sadChild(1.64)],drops.map(i=>item(model,[0,...i.keys.at(-1).slice(1)])),'sedih')
+}
+
+function setback(f,key){
+ const models=f.scenes[0].items.map(i=>i.model)
+ if(models.includes('kertas'))return missPaper(f,key)
+ if(models.includes('paket')){
+  const end={warga:'Paket tetangga penyok sebelum sempat diantar.',ceo:'Kiriman pertama rusak. Pesanan harus dibuat ulang.',
+   tentara:'Bekal belum sampai saat kapal bantuan berangkat.',lapak:'Bungkusan rusak sebelum sempat dipajang di lapak.'}
+  return spill(f,'Paket','Saat ia buru-buru berbalik, paket terlepas dan jatuh lagi.',end[key])
+ }
+ if(models.includes('pot')){
+  f.title='Pot yang Tak Mau Berdiri'
+  f.scenes.splice(2)
+  f.add('Baru hendak menanam bunganya, sikunya menyenggol pot lagi!','jatuh',[
+   worried(pose(0,-.71,28,24,20,-.38,30),pose(38,-.46,49,74,61,-.29,24),pose(68,-.72,25,126,130),pose(100,-.82,47,49,40)),sadChild(1.52)],
+   [item('pot',[0,.13,0,.45],[38,.13,0,.45],[65,.62,.32,.45,-93],[100,.88,.31,.45,-90]),still('bunga',-.88,.13,.84)],'kaget')
+  f.add('Bunga masih tergeletak. Si kecil kecewa melihat potnya rebah lagi.','sunyi',
+   [slump(),sadChild(1.52)],[still('bunga',-.88,.13,.84),item('pot',[0,.88,.31,.45,-90])],'sedih')
+ }else if(models.includes('sepeda')){
+  f.title='Sepeda yang Masih Goyah'
+  f.scenes.pop()
+  f.add('Setang masih miring. Sepeda oleng dan uji coba terpaksa dibatalkan.','jatuh',[
+   worried(pose(0,.64,140,65,64,-.25,22),pose(30,.91,123,98,99),pose(66,1.21,-110,113,138),pose(100,1.29,-76,22,16,0,12,18)),sadChild(-1.46)],
+   [item('sepeda',[0,0,0,-1],[30,0,.13,-1,12],[53,0,.08,-1,-6,-28],[82,0,.14,-1,0,-86],[100,0,.12,-1,0,-90])],'sedih')
+ }else if(models.includes('genangan')){
+  f.title='Titian Terlalu Pendek'
+  f.scenes.splice(2)
+  const puddle=still('genangan',0,.025,0)
+  f.add('Papan yang dipasang terlalu pendek. Ujungnya langsung tergelincir.','jatuh',[
+   worried(pose(0,-1.3,78,80,80),pose(31,-1.1,75,24,26,-.32,34),pose(74,-1.52,46,120,93),pose(100,-1.43,52,54,39)),sadChild(1.32)],
+   [puddle,item('papan',[0,-.4,1.08,0],[31,-.21,.2,0],[65,-.4,.16,.06,-10,0,48],[100,-.36,.08,.16,0,0,90])],'kaget')
+  f.add('Si kecil tetap di seberang. Mereka harus mencari jalan memutar.','langkah',
+   [slump(-1.35),sadChild(1.32)],[puddle,item('papan',[0,-.36,.08,.16,0,0,90])],'sedih')
+ }else if(models.includes('koin')){
+  f.title='Koin yang Lolos Lagi'
+  f.scenes.pop()
+  f.add('Koin terlepas lagi dan menggelinding pergi sebelum sempat dikembalikan.','jatuh',[
+   worried(pose(0,.1,54,110,82),pose(30,.35,57,49,75),pose(62,.31,52,36,32,-.29,29),pose(100,.03,-48,10,14,0,21,23)),
+   person(1,'sedih',pose(0,1.62,-52,65,26),pose(100,1.66,-51,40,25,0,8,19))],
+   [-1,0,1].map(d=>item('koin',grip(0,1),grip(26,1),[54,.73+d*.3,.14,.61,68],[100,.48+d*2.25,.14,1,344])),'sedih')
+ }else{
+  const dish=f.scenes[1].items[1].model
+  const food={nasi:'Nasi',jajan:'Jajanan',kuah:'Kuah',koki:'Hidangan',bakso:'Bakso'}[key]
+  spill(f,food,'Ia tersandung saat mengantar pesanan. Kedua porsi jatuh!',
+   'Kedua pelanggan gagal mencicipi '+food.toLowerCase()+' buatannya.',dish)
+ }
 }

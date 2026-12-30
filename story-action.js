@@ -54,7 +54,91 @@ function stageAction(state,shot,u,plot){
   box(x+.24*Math.cos(rot),y+.24*Math.sin(rot),z+.27,.08,.13,.03,ink,rot)
  }
  const high={left:-2.65,right:-2.65}
+ const disappointed={nod:.37,lean:.12,roll:.04}
  switch(beat){
+  case 'wrongTurn':{
+   const x=2+5*u,stop=phase(.3,.67)
+   person('thief',x,.52,1.28,{...run(),right:-1.07})
+   bag(x+.3,.96+.09*Math.sin(t*15),1)
+   person('hero',.6+phase(0,.62)*1.5,-.63-1.2*stop,1.28+stop*1.58,{step:run().step*(1-stop),turn:-1.2*stop,right:-1.1*stop})
+   if(stop>.6)panic(2.1,3,-1.82)
+   cam(1.8+u,2.6,8.1,1.58+u,1.43)
+   break
+  }
+  case 'emptyHanded':
+  case 'noParcel':
+  case 'missOwner':{
+   const stop=phase(.15,.72),lost=beat==='missOwner'
+   person('hero',-2+1.38*stop,0,1.26-.84*stop,{step:run().step*(1-stop),nod:.42*stop,right:lost?-1.24:0,turn:lost?Math.sin(7*t):0})
+   if(lost)bag(-1.5+1.38*stop,1,.6)
+   else person(beat==='noParcel'?'medic':'owner',1,0,-1.1,{left:-1.3*(1-stop),nod:.29*stop})
+   cam(.9-u,2.21,8.3-1.4*u,-.2,1.32)
+   break
+  }
+  case 'forgot':
+  case 'backup':
+  case 'standBy':{
+   const arrive=beat==='forgot'?0:beat==='backup'?phase(.04,.67):1
+   const down=beat==='standBy'?1-phase(.13,.78):1
+   person('owner',.28,-.28,-.1,{roll:-1.53*down,y:.19*down,wave:(1-down)*2.28})
+   person('hero',-2.3+(beat==='forgot'?phase(0,.5):1)-arrive*.47,.02,1.1,{...disappointed,
+    step:beat==='forgot'?run().step*(1-phase(.2,.5)):0,turn:beat==='forgot'?Math.sin(t*6):0,right:-.86*(1-arrive)})
+   if(beat==='forgot'&&u>.5)panic(-1.3,2.97,0)
+   if(beat!=='forgot'){
+    person('medic',3.5-arrive*1.92,-.88,-.92,{step:run().step*(1-arrive),lean:.42*arrive*down,right:-arrive})
+    parcel(3.1-arrive*2.01,.96-arrive*.57,.02,true)
+   }
+   cam(1.4-2*u,3.1,9,0,1.18)
+   break
+  }
+  case 'dryHose':
+  case 'standDown':{
+   const dry=beat==='dryHose'
+   person('hero',-1.1,0,1.16,{...disappointed,left:-1.2,right:-1.4,turn:.25*Math.sin(6*t)})
+   box(-.46,1.13,.45,.72,.23,.28,ink)
+   const drip=(u*4)%1
+   box(-.09,1.09-drip*drip,.46,.08,.1,.08,blue)
+   if(dry)panic(-1.1,3,0)
+   for(let j=0;j<3;j++){
+    parcel(.96+(j===0?-.45:j===1?.45:0),j===2?1.15:.4,0)
+    if(dry)box(.58+j*.46,1.37,.44,.38,1.84+.57*Math.sin(t*8+j),.35,j%2?red:gold,.14*Math.sin(t*6))
+   }
+   cam(.3-u,2.32,8.66,0,1.35)
+   break
+  }
+  case 'drift':
+  case 'tooLate':{
+   const running=beat==='tooLate',x=running?2+u*5:.52+1.48*u,y=running?3.35-u:8.7-5.35*u
+   const h=running?-1.12+3.3*phase(0,.81):-1.12
+   person('hero',h,0,running?1.16:.61,{...high,nod:-.34,step:running?run().step*(1-phase(.65,1)):0})
+   parcel(x,y,.43,true)
+   for(let j=-3;j<=3;j++)box(x+j*.39,y+2.43-j*j*.057,.43,.42,.33,.8,j%2?red:white)
+   for(const d of [-1,1])box(x+d*.69,y+1,.43,.05,2.1,.05,ink,-d*.48)
+   cam(.53+h,2.7,running?10.8:13,running?h+1.08:.46,running?2.77:6.1-u*3.28)
+   break
+  }
+  case 'rebound':
+  case 'whistle':{
+   const miss=beat==='whistle',strike=miss?1:phase(.09,.55),back=miss?1:phase(.55,1)
+   for(const d of [-1,1])box(d*1.65,1.22,-6.91,.12,2.44,.12,white)
+   box(0,2.44,-6.91,3.42,.12,.15,white)
+   person('hero',-.26,-2.67,miss?.35:pi,miss?disappointed:{step:run().step*(1-strike),right:-strike})
+   person('friend',1.18,-3,.2,{nod:.25*back})
+   ball(.1+.48*strike-1.56*back,.38+1.88*Math.sin(strike*pi/2)*(1-back*back),-3.47-3.21*strike+5*back,t*6)
+   cam(1.25,3.3,4.95,0,1.34,-4.1)
+   break
+  }
+  case 'fumble':{
+   const drop=phase(.17,.61)
+   person('hero',-.91,0,.82,{lean:.52*drop,nod:.28*drop,right:-1.17+.74*drop})
+   parcel(-.41+.79*drop,1-.61*drop,.52)
+   for(let i=0;i<6;i++){
+    const roll=phase(.27,.7+i*.05)
+    fruit(-.4+.84*drop+(i-2.5)*.54*roll,1.1+.66*Math.sin(roll*pi)-.91*roll,.59+.62*roll,i)
+   }
+   cam(.71-u,2.41,8.86,.06,1.05)
+   break
+  }
   case 'snatch':{
    const grab=phase(.19,.42),dash=phase(.42,1)
    const x=-6.3+1.85*grab+1.85*dash

@@ -61,8 +61,8 @@ function frame(t){
  const state={shot:{eye,target,type},queue:type==='end'&&effect?[]:[p],mayor:p.mayor||'Bu Sari',mayorCrowned:p.mayorCrowned}
  const site=shot.site||movie.site
  state.inCity=!!site&&site.id!=='kantor'
- if(shot.motion)state.motion={shot,u,models:movie.models}
- else if(type==='drama')stageAction(state,shot,u,movie.plot)
+ if(shot.motion)state.motion={shot,u,models:shot.models??movie.models}
+ else if(type==='drama')stageAction(state,shot,u,shot.plot??movie.plot)
  const onSite=!movie.plot&&site&&site.id!=='kantor'&&(type==='open'||type==='guest'||(type==='end'&&!effect))
  if(onSite){
   const {x,z}=site,talking=type==='guest',outro=type==='end'
@@ -82,6 +82,8 @@ function frame(t){
   const tag=shot.beat==='arrive'?'KANTOR WALI KOTA':site.name.toUpperCase()
   lettering(tag+(movie.demo?'  /  CONTOH':'  /  DRAMATISASI'),540,185,34,'#ffda72',870)
   if(first)lines(movie.title,71,882).slice(0,2).forEach((l,i)=>lettering(l,540,294+i*80,71,'#fff8e6',880))
+ }else if(type==='action'&&shot.decision){
+  lettering('LAMARAN '+shot.decision.toUpperCase(),540,296,59,shot.decision==='diterima'?'#83f9c3':'#ff976f',875)
  }else if(type==='open'){
   lettering((onSite?movie.site.name.toUpperCase():'KOTA TELUK')+(movie.demo?'   /   CONTOH':''),540,282,38,'#ffda72',840)
   lines(movie.title,86,900).slice(0,3).forEach((l,i)=>lettering(l,540,380+i*94,86,'#fff8e6',900))
@@ -111,19 +113,24 @@ function invalidate(){
  $('script').replaceChildren();$('title').textContent='';statusText('')
 }
 let castMembers=[],availability={},themes=[]
-function updatePick(){
+const labelDecision=value=>({diterima:'Diterima',ditolak:'Ditolak'})[value]||'Obrolan'
+function updatePick(decision){
  const group=themes[$('theme').selectedIndex]
  const byIndex=new Map(castMembers.flatMap(a=>a.comments.map(c=>[c.index,c])))
  const titles=new Map(group.picks.map(p=>[p.index,p.title]))
  const ordered=[...titles.keys(),...group.indices.filter(i=>!titles.has(i))]
  $('pick').replaceChildren(...ordered.map(i=>{
   const c=byIndex.get(i)
-  return new Option((titles.get(i)||'#'+(i+1))+' · '+c.name,i)
+  return new Option(labelDecision(c.decision)+' · '+(titles.get(i)||'#'+(i+1))+' · '+c.name,i)
  }))
- $('quote').textContent='“'+byIndex.get(ordered[0]).text+'”'
+ if(decision){
+  const best=ordered.find(i=>byIndex.get(i).decision===decision)
+  if(best!=null)$('pick').value=best
+ }
  $('pick').onchange=()=>{$('quote').textContent='“'+byIndex.get(Number($('pick').value)).text+'”'}
+ $('pick').onchange()
 }
-$('theme').onchange=updatePick
+$('theme').onchange=()=>updatePick()
 function showEpisode(){
  if(running||automatic||!themes.length)return
  const index=Number($('pick').value)
@@ -138,10 +145,12 @@ function showEpisode(){
 }
 $('watch').onclick=showEpisode
 function linkedEpisode(){
- const index=themes.findIndex(g=>location.hash==='#populer-'+g.key)
+ const link=location.hash.match(/^#populer-([a-z]+)(?:-(diterima|ditolak))?$/)
+ if(!link)return
+ const index=themes.findIndex(g=>link[1]===g.key)
  if(index<0||running||automatic)return
  $('theme').selectedIndex=index
- updatePick()
+ updatePick(link[2])
  showEpisode()
 }
 function directorInfo(){
@@ -162,7 +171,7 @@ function directorInfo(){
 function comments(){
  const id=Number($('actor').value)
  const items=castMembers.filter(a=>!id||a.actor===id).flatMap(a=>a.comments).sort((a,b)=>a.index-b.index)
- $('anchor').replaceChildren(new Option('Otomatis',''),...items.map(c=>new Option('#'+(c.index+1)+' • '+c.name+' — '+c.text,c.index)))
+ $('anchor').replaceChildren(new Option('Otomatis',''),...items.map(c=>new Option('#'+(c.index+1)+' • '+labelDecision(c.decision)+' • '+c.name+' — '+c.text,c.index)))
 }
 async function cast(){
  invalidate()
@@ -240,7 +249,7 @@ $('settings').onsubmit=async e=>{
    li.style.cursor='pointer';li.tabIndex=0;li.title='Lihat adegan'
    const jump=()=>{if(!movie||running||automatic)return;pause();audio.currentTime=s.start+.5;frame(audio.currentTime)}
    li.onclick=jump;li.onkeydown=e=>{if(e.key==='Enter')jump()}
-   li.append(b,s.text||s.p.title||'Reaksi karakter');$('script').append(li)
+   li.append(b,s.text||(s.decision?'Lamaran '+s.decision:s.p.title||'Reaksi karakter'));$('script').append(li)
    if(s.motion){
     const info=document.createElement('small')
     const count=s.motion.people.reduce((n,person)=>n+person.keys.length,0)
