@@ -1,3 +1,4 @@
+import {wardrobe} from './residents.mjs'
 import {randomUUID,createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {homedir} from 'node:os'
@@ -269,6 +270,7 @@ export function studio(mayor,root=basePath){
   const json=(data,status=200)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(data))
   try{
    if(req.method==='GET'){
+    if(url==='/story/residents')return json(wardrobe(log))
     if(url==='/story/action.js')return res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'}).end(readFileSync(new URL('./story-action.js',import.meta.url)))
     if(url==='/story' || url==='/story.js'){
      const js=url.endsWith('.js')
@@ -319,7 +321,10 @@ export function studio(mayor,root=basePath){
     try{return json(await films.action(url.slice(7),d))}
     catch(e){return json({error:e.message},400)}
    }
-   if(url==='/story/list')return json({sessions:log.sessions(),gemini:!!mayor.status().ready,openai:!!process.env.OPENAI_API_KEY?.trim(),places:places.map(({id,name})=>({id,name})),error:process.env.STORY_RECORD==='0'?'Perekaman dinonaktifkan di .env.':log.error})
+   if(url==='/story/list'){
+    const roster=wardrobe(log)
+    return json({characters:roster.demo?roster.people:[...wardrobe(log,true).people,...roster.people],sessions:log.sessions(),gemini:!!mayor.status().ready,openai:!!process.env.OPENAI_API_KEY?.trim(),places:places.map(({id,name})=>({id,name})),error:process.env.STORY_RECORD==='0'?'Perekaman dinonaktifkan di .env.':log.error})
+   }
    if(url==='/story/popular')return json(collection(log.read(d.session)))
    if(url==='/story/cast'){
     const rows=log.read(d.session)

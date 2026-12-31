@@ -56,8 +56,18 @@ dialog button:focus-visible{outline-color:#0e827d}
  dialog section{flex-direction:column}#chart{width:min(100%,430px)}#list{width:100%}dialog{padding:14px}
 }
 @media(max-width:480px){#where svg{display:none}#mini{width:93px;height:63px}#joystick{left:0}#where{max-width:58vw}}
+#tags{position:fixed;inset:0;pointer-events:none}
+#tags div{position:absolute;text-align:center;max-width:150px;background:#13293cf0;color:white;border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 0 #071a2b66;overflow-wrap:anywhere}
+#tags span,#people span{display:block;font-size:12px;color:var(--gold)}
+#people{display:flex;gap:8px;flex-wrap:wrap;max-height:170px;overflow:auto;margin-top:9px}
+#people button{background:#153649;color:white;padding:9px 12px;border-radius:10px;text-align:left;font-size:14px;flex:1 1 170px;overflow-wrap:anywhere}
+#people button:hover{background:#086e69}
+#people span{margin-top:3px}
+#residents{margin-top:15px;border-top:1px solid #d8ceb2;padding-top:12px}
+#source{color:#07665e}
 </style>
 <main><canvas hidden></canvas></main>
+<div id="tags"></div>
 <div id="hud" hidden>
  <div class="plate" id="where">
   <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
@@ -78,6 +88,7 @@ dialog button:focus-visible{outline-color:#0e827d}
  <header><div><h2>Peta Kota Teluk</h2><p>Pilih lokasi untuk langsung pindah ke sana.</p></div>
  <button id="close" aria-label="Tutup peta"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
  <section><canvas id="chart" width="960" height="648"></canvas><div id="list"></div></section>
+ <div id="residents" hidden><small id="source"></small><div id="people"></div></div>
 </dialog>
 <p id="error" role="status">Menyiapkan Kota Teluk…</p>
 <script>
@@ -91,6 +102,52 @@ window.startWalk=({places,allowed,render})=>{
  const keys=new Set(),view=$('world'),atlas=$('atlas')
  let yaw,pitch,distance,here,drag,stick,side=0,forward=0,stride=0,last=0
  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
+ const residents=[]
+ let previousRoster
+ async function loadResidents(){
+  const response=await fetch('/story/residents')
+  if(!response.ok)throw Error('Arsip tidak tersedia')
+  const roster=await response.text()
+  if(previousRoster===roster)return
+  const {people,demo}=JSON.parse(roster)
+  residents.length=0
+  $('tags').replaceChildren()
+  $('people').replaceChildren()
+  previousRoster=roster
+  $('source').textContent='Temui warga · '+(demo?'Komentar demo':'Komentar LIVE')
+  for(const person of people){
+   const site=places.find(p=>p.id===person.place)
+   if(!site)continue
+   const {position:slot,title,name}=person
+   const x=site.x+(slot%2?1:-1)*(1.65+Math.floor(slot/2)*2.55)
+   let z=site.z-1
+   while(z<site.z+5&&!allowed(x,z))z+=.25
+   if(!allowed(x,z))continue
+   const {role}=person
+   const tag=document.createElement('div'),caption=document.createElement('span')
+   caption.textContent=title
+   tag.hidden=true;tag.append(name,caption);$('tags').append(tag)
+   residents.push({...person,x,z,tag,key:'resident:'+site.id+':'+slot+':'+person.id+':'+role})
+   const button=document.createElement('button'),detail=document.createElement('span')
+   detail.textContent=title+' · '+site.name
+   button.append(name,detail)
+   button.onclick=()=>{
+    travel(site)
+    const side=slot%2?-1:1
+    if(allowed(x+side*1.5,z+2)){player.x=x+side*1.5;player.z=z+2}
+    player.angle=Math.atan2(x-player.x,z-player.z)
+    distance=5.5;pitch=.19
+   }
+   $('people').append(button)
+  }
+  $('residents').hidden=!residents.length
+  if(atlas.open)map($('chart'),true)
+ }
+ async function refreshResidents(){
+  try{await loadResidents()}catch(error){console.warn('Warga gagal dimuat',error)}
+  setTimeout(refreshResidents,30000)
+ }
+ refreshResidents()
  function reset(){
   yaw=0
   const wheel=here?.id==='wahana'
@@ -119,6 +176,10 @@ window.startWalk=({places,allowed,render})=>{
    g.beginPath();g.arc(x,y,large?6:3.4,0,Math.PI*2);g.fillStyle=p===here?'#ad3924':'#20384a';g.fill()
    if(large){g.fillStyle='#fff';g.fillText(i+1,x,y)}
   })
+  for(const p of residents){
+   g.beginPath();g.arc(mx(p.x),mz(p.z)+1,large?1.6:1.8,0,Math.PI*2)
+   g.fillStyle='#087468';g.fill();g.strokeStyle='#fff';g.lineWidth=.55;g.stroke()
+  }
   g.translate(mx(player.x),mz(player.z));g.rotate(-yaw)
   g.beginPath();g.moveTo(0,-6);g.lineTo(-5,5);g.lineTo(0,3);g.lineTo(5,5);g.closePath()
   g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.fillStyle='#ed4029';g.fill()
@@ -167,6 +228,7 @@ window.startWalk=({places,allowed,render})=>{
  }
  $('cinema').onclick=$('clean').onclick=()=>{
   $('hud').hidden=!$('hud').hidden
+  $('tags').hidden=$('hud').hidden
   $('clean').hidden=!$('hud').hidden
  }
  window.addEventListener('keydown',e=>{
@@ -225,7 +287,7 @@ window.startWalk=({places,allowed,render})=>{
    stride+=step*2.1;player.step=step?Math.sin(stride):0
    locate()
    const reach=distance*Math.cos(pitch)
-   render(player,ms*.001,[Math.sin(yaw)*reach,distance*Math.sin(pitch),Math.cos(yaw)*reach])
+   render(player,ms*.001,[Math.sin(yaw)*reach,distance*Math.sin(pitch),Math.cos(yaw)*reach],residents)
   }
   requestAnimationFrame(frame)
  }

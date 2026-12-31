@@ -405,16 +405,18 @@ function giftCrown(head){
  block(shine,0,0,0,.21,.034,.034,0xffffee)
  return shine
 }
-function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned=false,pose=null){
+function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned=false,pose=null,costume=null){
+ if(costume)n=costume.id
+ const look=costume||pose
  let rig=actors.get(key)
- if(rig&&!!rig.shine!==crowned){
+ if(rig&&(!!rig.shine!==crowned||rig.costume!==costume)){
   world.remove(rig.root)
   rig=null
  }
  if(!rig){
  const root=group(world),body=group(root),limbs=[]
  const skin=[0xbe7142,0xffb57d,0x884727,0xe99964][Math.floor(n/5)%4],hair=[0x43231d,0x26192b,0x9b4825][n%3]
- const shirt=mayor?0x03636c:pose?.shirt??[coral,0x8051d4,0x218ad2,0xe87920,0x00a57d,0xd14c80][n%6]
+ const shirt=mayor?0x03636c:look?.shirt??[coral,0x8051d4,0x218ad2,0xe87920,0x00a57d,0xd14c80][n%6]
  const shadow=new T.Mesh(disc,shadowMat)
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.017;root.add(shadow)
  for(let d of [-1,1]){
@@ -453,12 +455,35 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
  head.userData.mouth=block(head,0,-.239,.406,.16,.038,.03,hair)
  block(head,.094,-.216,.406,.04,.05,.03,hair)
  if(!mayor){
-  const style=crowned?-1:pose?.style??Math.floor(n/17)%4
-  if(pose?.role==='thief'){
+  const style=crowned?-1:look?.style??Math.floor(n/17)%4
+  if(look?.role==='pilot'){
+   block(head,0,.56,0,1.07,.25,.96,navy)
+   block(head,0,.45,.52,.99,.08,.38,navy)
+   block(head,0,.56,.49,.37,.08,.04,brass)
+   block(body,0,1.09,.29,.12,.52,.05,navy)
+   for(const d of [-1,1])block(body,d*.27,1.33,.28,.21,.07,.04,brass)
+  }
+  if(look?.role==='cook'){
+   block(head,0,.57,0,.94,.31,.89,0xffffff)
+   for(const x of [-.34,0,.34])block(head,x,.77,0,.41,.27,.95,0xffffff)
+   block(body,0,.94,.29,.6,.55,.07,cream)
+   block(body,0,1.19,.34,.54,.08,.04,coral)
+  }
+  if(look?.role==='kite'){
+   block(body,.95,2.09,.12,.025,3.27,.025,cream).rotation.z=-.27
+   block(body,1.39,3.8,.12,.85,.85,.075,coral).rotation.z=Math.PI/4
+   block(body,1.39,3.8,.17,.06,1.2,.04,cream)
+   block(body,1.39,3.8,.17,1.2,.06,.04,brass)
+  }
+  if(look?.role==='medic'){
+   block(body,.17,1.16,.29,.21,.064,.04,coral)
+   block(body,.17,1.16,.29,.064,.21,.04,coral)
+  }
+  if(look?.role==='thief'){
    block(head,0,-.257,.425,.96,.27,.1,navy)
    for(let i=0;i<3;i++)block(body,0,.82+i*.17,0,.71,.078,.49,cream)
   }
-  if(pose?.role==='officer'||pose?.role==='guard'){
+  if(look?.role==='officer'||look?.role==='guard'){
    block(body,.19,1.18,.28,.15,.19,.05,brass)
    block(body,0,.74,0,.74,.14,.53,navy)
    for(const d of [-1,1])block(body,d*.23,1,.285,.104,.63,.05,0xb4e83c)
@@ -500,7 +525,7 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
    block(body,d*.69,1.89,0,.14,.14,.17,brass)
   }
  }
- rig={root,body,head,limbs,shine:crowned?giftCrown(head):null};actors.set(key,rig)
+ rig={root,body,head,limbs,costume,shine:crowned?giftCrown(head):null};actors.set(key,rig)
  }
  const {root,body,head,limbs}=rig
  if(!m&&!flight){
@@ -687,9 +712,10 @@ function animate(s,t,a,fx,now){
  boat.position.x=1.05+Math.sin(t*.32)*2.22;boat.rotation.z=.045*Math.sin(t*2)
  for(const {root} of actors.values())root.visible=false
  const visitor=s.explore
- if(visitor&&!visitor.hidden)actor('visitor:'+visitor.id,visitor.id,visitor.x,visitor.z,visitor.angle,visitor.step,visitor.talking?{talking:true}:null,false,null,null,!!visitor.crowned)
+ if(visitor&&!visitor.hidden)actor('visitor:'+visitor.id,visitor.id,visitor.x,visitor.z,visitor.angle,visitor.step,visitor.talking?{talking:true}:null,false,null,null,!!visitor.crowned,null,s.costume)
  for(const person of s.cast||[]){
-  actor('scene:'+person.role+':'+person.id,person.id,person.x,person.z,person.angle,person.step,null,false,null,null,!!person.crowned,person)
+  const lead=person.slot===0||person.role==='hero'||person.role==='guard'
+  actor(person.key||'scene:'+person.role+':'+person.id,person.id,person.x,person.z,person.angle,person.step,null,false,null,null,!!person.crowned,person,lead?s.costume:null)
  }
  if(typeof solidBatches!=='undefined')for(const mesh of solidBatches.values())mesh.count=0
  if(s.movingItems)renderMotionItems(s)
@@ -709,7 +735,7 @@ function animate(s,t,a,fx,now){
  const m=i===0?rejectionMotion(p,a):null
  const [x,z,heading]=place(j,exit)
  const gait=exit||shift?Math.sin(t*14):0
- actor(p.name+':'+p.id,p.id,x,z,exit?-1.72:heading,gait,exit||m?null:{name:p.name,index:i,priority:p.priority,talking:s.shot?.type==='guest'},false,m,null,!!p.crowned)
+ actor(p.name+':'+p.id,p.id,x,z,exit?-1.72:heading,gait,exit||m?null:{name:p.name,index:i,priority:p.priority,talking:s.shot?.type==='guest'},false,m,null,!!p.crowned,null,i===0?s.costume:null)
  }
  lift=!s.queue[0]?.chat&&a>6.85&&a<7.68?Math.min(1,(a-6.85)*2,(7.68-a)*7):0
  stamp.position.y=1.02+lift*.76

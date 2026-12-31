@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id)
 const canvas=$('output'),ctx=canvas.getContext('2d',{alpha:false}),audio=new Audio()
 const statusText=message=>$('status').textContent=message
 const clockText=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+let characters=[]
 let movie,drawScene,cancelled=false,automatic=false,running=false,autoTimer
 window.gameFailed=()=>statusText('WebGL 2 gagal dimuat. Aktifkan akselerasi grafis.')
 async function post(path,data={}){
@@ -58,7 +59,8 @@ function frame(t){
  }else{
   eye=[3.8+ease*2,3.5+ease*3,7+ease*4];target=[-.65,1,1]
  }
- const state={shot:{eye,target,type},queue:type==='end'&&effect?[]:[p],mayor:p.mayor||'Bu Sari',mayorCrowned:p.mayorCrowned}
+ const costume=automatic?null:characters[$('character').value]
+ const state={costume,shot:{eye,target,type},queue:type==='end'&&effect?[]:[p],mayor:p.mayor||'Bu Sari',mayorCrowned:p.mayorCrowned}
  const site=shot.site||movie.site
  state.inCity=!!site&&site.id!=='kantor'
  if(shot.motion)state.motion={shot,u,models:shot.models??movie.models}
@@ -198,7 +200,9 @@ async function cast(){
 window.startFilm=async render=>{
  drawScene=render
  try{
-  const {sessions,error,places,openai,gemini}=await post('list')
+  const {sessions,error,places,openai,gemini,characters:options=[]}=await post('list')
+  characters=options
+  characters.forEach(({name,title},i)=>$('character').add(new Option(name+' · '+title,i)))
   availability={openai,gemini}
   $('autoAI').replaceChildren(...Array.from($('ai').options,o=>new Option(o.text,o.value)))
   for(const {id,name} of places)$('place').add(new Option(name,id))
@@ -227,6 +231,19 @@ window.startFilm=async render=>{
   linkedEpisode()
  }catch(e){statusText(e.message)}
 }
+$('character').onchange=()=>{
+ if(!movie||running||automatic)return
+ $('download').hidden=true
+ frame(Number($('scrub').value))
+ statusText('Karakter diperbarui. Ekspor MP4 untuk menyimpan versi ini.')
+}
+function cycleCharacter(step){
+ const picker=$('character')
+ picker.selectedIndex=(picker.selectedIndex+step+picker.length)%picker.length
+ picker.onchange()
+}
+$('prevCharacter').onclick=()=>cycleCharacter(-1)
+$('nextCharacter').onclick=()=>cycleCharacter(1)
 $('session').onchange=()=>cast().catch(e=>statusText(e.message))
 $('actor').onchange=()=>{invalidate();comments()}
 for(const id of ['anchor','limit','ai','place','plot'])$(id).onchange=()=>{invalidate();directorInfo()}

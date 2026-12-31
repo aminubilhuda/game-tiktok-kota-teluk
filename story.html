@@ -17,6 +17,11 @@ label{font-weight:600;display:grid;gap:6px;min-width:0}
 input[type=checkbox]{accent-color:#66d7be}
 button,select,a{font:inherit;border-radius:9px;border:1px solid #4b6067;padding:10px 13px;background:#21383f;color:inherit;cursor:pointer;min-width:0;text-decoration:none}
 button:hover,a:hover{border-color:#94d6ca}button:disabled{opacity:.45;cursor:auto}
+#casting{display:grid;gap:7px;min-width:0}
+#casting .row{gap:6px;min-width:0}
+#character{flex:1;width:0}
+#casting button{color:#86e2cc;font-size:19px;line-height:1}
+#casting small{font-size:13px}
 #direction{display:grid;gap:11px;padding:15px;background:#102329;border:1px solid #36625e;border-radius:12px}
 #direction h2{display:flex;align-items:center;gap:9px}
 #direction h2 svg{width:23px;height:23px;stroke:#72debe;fill:none;stroke-width:1.8}
@@ -93,7 +98,16 @@ details select{width:100%}
 <small>Lamaran diterima menampilkan aksi berhasil. Lamaran ditolak menampilkan aksi gagal. Dialog mengikuti rekaman LIVE.</small>
 </div>
 <label id="sampleBox" hidden>Komentar simulasi<textarea id="sample" rows="3" maxlength="240" placeholder="Bu, saya ingin membuat layang-layang untuk adik di pantai."></textarea><small>Contoh ini tidak masuk arsip LIVE. Hindari data pribadi.</small></label>
-<label>Tokoh utama<select id="actor"></select></label>
+<label>Pengirim komentar<select id="actor"></select></label>
+<div id="casting">
+<label for="character">Karakter utama 3D</label>
+<div class="row">
+<button type="button" id="prevCharacter" aria-label="Karakter sebelumnya">←</button>
+<select id="character"><option value="">Asli sesuai rekaman</option></select>
+<button type="button" id="nextCharacter" aria-label="Karakter berikutnya">→</button>
+</div>
+<small>Ganti penampilan di pratinjau dan MP4. Nama, komentar, dan suara tetap sesuai cerita.</small>
+</div>
 <div id="direction">
 <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9 2 5l18-3 1 4zM8 4l4 3m2-4 4 3M9 13l5 2.5L9 18z"/></svg>AI Director</h2>
 <label>Penulis cerita<select id="ai"><option value="local">Lokal · Tanpa API</option><option value="openai">OpenAI · GPT</option><option value="gemini">Google Gemini</option></select></label>

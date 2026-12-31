@@ -12,8 +12,8 @@ assert.equal(sample.kind,'free')
 const scene=read('scene.js')
 const render=new Function('T',scene.slice(scene.indexOf('const world='))+'\n'+read('becak.js')+'\n'+read('motion.js')+`
  const heads=[],g={clearRect(){}},followFlight=()=>null,renderer={render(){}}
- return (shot,models,u)=>{
-  const state={}
+ return (shot,models,u,costume)=>{
+  const state={costume}
   stageMotion(state,shot,u,models)
   animate(state,20+u*shot.duration,1.9,null,20000)
   const a=crowd.instanceMatrix.array.slice(0,16*crowd.count)
@@ -36,6 +36,13 @@ function check(plan){
  }
 }
 check(sample)
+const leadBeat=sample.beats.find(b=>b.motion.people.some(p=>p.who===0))
+const sceneShot={p:row,duration:leadBeat.min,...leadBeat}
+const original=render(sceneShot,sample.models,.4)
+const changed=render(sceneShot,sample.models,.4,{id:25,role:'pilot',style:-1,shirt:0xffffff})
+assert.notDeepEqual(changed.a,original.a)
+assert.deepEqual(changed.state.cast,original.state.cast)
+assert.deepEqual(render(sceneShot,sample.models,.4).a,original.a)
 for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','guru','jadi presiden','jadi ceo',
  'jadi kaya','buka lapak','tukang sayur','montir','sepeda bmx','kontraktor','tentara','sekretaris',
  'polisi lalu lintas','polisi patroli malam','polwan ramah','jadi polisi','jadi polisi','jadi polisi',

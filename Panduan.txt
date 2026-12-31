@@ -13,6 +13,14 @@ terpisah dari kamera LIVE. Mulai di Taman Bianglala atau buka peta dengan M.
 Klik nomor atau nama lokasi untuk langsung pindah. Semua lokasi juga bisa
 dicapai dengan jalan kaki. Bangunan dilihat dari luar.
 
+Tekan M lalu pilih nama di Temui warga untuk menemui tokoh 3D.
+Peta memeriksa arsip Cerita setiap 30 detik. Jika belum ada komentar LIVE,
+enam tokoh demo tampil. Setelah ada komentar LIVE, tokoh demo digantikan
+oleh warga dari arsip. Nama tampilan dan peran mereka terlihat di peta.
+Setiap lokasi menampilkan maksimal enam tokoh, mulai dari komentar terbaru.
+Peran mengikuti permintaan di komentar, termasuk lamaran yang ditolak.
+Tekan H untuk menyembunyikan label saat merekam.
+
 Gunakan WASD atau tombol panah untuk berjalan, tahan Shift untuk berlari.
 Seret layar untuk memutar kamera dan putar roda mouse untuk mengatur jarak.
 Di layar sentuh, gunakan stik kiri dan seret sisi kanan untuk memutar kamera.
@@ -235,7 +243,12 @@ Untuk menyiapkan suara pilihan utama sesi terbaru sekaligus, jalankan node story
 Pratinjau ini memuat salinan dialog dan audio di subfolder Cerita\Pratinjau pada PC.
 Saat menghapus arsip, hapus juga isi Pratinjau jika ingin menghapus salinannya.
 
-1. Pilih sesi dan tokoh. Pilih Komentar utama untuk menentukan dialog pertama.
+1. Pilih rekaman dan pengirim komentar. Pilih Komentar utama untuk menentukan dialog pertama.
+   Di Karakter utama 3D, pilih pemeran dari warga demo atau LIVE.
+   Gunakan panah kiri dan kanan di samping pilihan untuk berganti penampilan
+   tanpa menyusun ulang cerita. Pilih Asli sesuai rekaman untuk kembali.
+   Pilihan berlaku untuk pratinjau dan ekspor manual. Klip otomatis tetap
+   memakai tampilan asli. Nama, suara dan dialog tetap mengikuti rekaman.
    Hanya giliran dari akun yang sama sejak komentar tersebut yang dapat dipilih.
    Teks dialog memakai komentar tersaring dan jawaban wali kota yang tersimpan.
    Pilih 1, 2, 5 atau 15 giliran. Durasi mengikuti dialog dan adegan.
