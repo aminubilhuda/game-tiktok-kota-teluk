@@ -59,6 +59,7 @@ dialog button:focus-visible{outline-color:#0e827d}
 #tags{position:fixed;inset:0;pointer-events:none}
 #tags div{position:absolute;text-align:center;max-width:150px;background:#13293cf0;color:white;border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 0 #071a2b66;overflow-wrap:anywhere}
 #tags span,#people span{display:block;font-size:12px;color:var(--gold)}
+#search{width:100%;font:inherit;color:var(--ink);border:1px solid #bab69f;background:white;border-radius:9px;padding:9px 12px;margin-top:8px}
 #people{display:flex;gap:8px;flex-wrap:wrap;max-height:170px;overflow:auto;margin-top:9px}
 #people button{background:#153649;color:white;padding:9px 12px;border-radius:10px;text-align:left;font-size:14px;flex:1 1 170px;overflow-wrap:anywhere}
 #people button:hover{background:#086e69}
@@ -88,7 +89,7 @@ dialog button:focus-visible{outline-color:#0e827d}
  <header><div><h2>Peta Kota Teluk</h2><p>Pilih lokasi untuk langsung pindah ke sana.</p></div>
  <button id="close" aria-label="Tutup peta"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
  <section><canvas id="chart" width="960" height="648"></canvas><div id="list"></div></section>
- <div id="residents" hidden><small id="source"></small><div id="people"></div></div>
+ <div id="residents" hidden><small id="source"></small><input id="search" type="search" placeholder="Cari nama, peran, atau lokasi…" aria-label="Cari warga"><div id="people"></div></div>
 </dialog>
 <p id="error" role="status">Menyiapkan Kota Teluk…</p>
 <script>
@@ -103,7 +104,29 @@ window.startWalk=({places,allowed,render})=>{
  let yaw,pitch,distance,here,drag,stick,side=0,forward=0,stride=0,last=0
  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
  const residents=[]
- let previousRoster
+ const normalize=s=>s.normalize('NFKC').toLowerCase()
+ let previousRoster,source
+ function filterResidents(){
+  const query=normalize($('search').value.trim())
+  let matches=0
+  for(const btn of $('people').children){
+   btn.hidden=!btn.dataset.search.includes(query)
+   if(!btn.hidden)matches++
+  }
+  $('source').textContent=source+' · '+(query?matches+' dari ':'')+residents.length+' karakter'
+ }
+ $('search').oninput=filterResidents
+ function meetingSpots(site){
+  const spots=[]
+  for(const dz of [-1,1.6,4.2,6.8]){
+   for(let col=0;col<5;col++)for(const sign of [-1,1]){
+    const x=site.x+sign*(1.65+col*2.55),z=site.z+dz
+    const px=x-sign*1.35,pz=z+1.65
+    if(allowed(x,z)&&allowed(px,pz))spots.push({x,z,px,pz})
+   }
+  }
+  return spots
+ }
  async function loadResidents(){
   const response=await fetch('/story/residents')
   if(!response.ok)throw Error('Arsip tidak tersedia')
@@ -114,32 +137,37 @@ window.startWalk=({places,allowed,render})=>{
   $('tags').replaceChildren()
   $('people').replaceChildren()
   previousRoster=roster
-  $('source').textContent='Temui warga · '+(demo?'Komentar demo':'Komentar LIVE')
+  const spots=new Map(places.map(site=>[site.id,meetingSpots(site)]))
+  source='Temui warga · '+(demo?'Komentar demo':'Komentar LIVE')
   for(const person of people){
    const site=places.find(p=>p.id===person.place)
    if(!site)continue
    const {position:slot,title,name}=person
-   const x=site.x+(slot%2?1:-1)*(1.65+Math.floor(slot/2)*2.55)
-   let z=site.z-1
-   while(z<site.z+5&&!allowed(x,z))z+=.25
-   if(!allowed(x,z))continue
+   const available=spots.get(site.id)
+   const {x,z,px,pz}=available[slot%available.length]
    const {role}=person
    const tag=document.createElement('div'),caption=document.createElement('span')
    caption.textContent=title
    tag.hidden=true;tag.append(name,caption);$('tags').append(tag)
-   residents.push({...person,x,z,tag,key:'resident:'+site.id+':'+slot+':'+person.id+':'+role})
+   const resident={...person,x,z,tag,active:slot<available.length,key:'resident:'+site.id+':'+slot+':'+person.id+':'+role}
+   residents.push(resident)
    const button=document.createElement('button'),detail=document.createElement('span')
    detail.textContent=title+' · '+site.name
+   button.dataset.search=normalize(name+' '+title+' '+site.name)
    button.append(name,detail)
    button.onclick=()=>{
     travel(site)
-    const side=slot%2?-1:1
-    if(allowed(x+side*1.5,z+2)){player.x=x+side*1.5;player.z=z+2}
+    for(const r of residents){
+     if(r.x===x&&r.z===z)r.active=r===resident
+     r.focused=r===resident
+    }
+    player.x=px;player.z=pz
     player.angle=Math.atan2(x-player.x,z-player.z)
     distance=5.5;pitch=.19
    }
    $('people').append(button)
   }
+  filterResidents()
   $('residents').hidden=!residents.length
   if(atlas.open)map($('chart'),true)
  }
@@ -177,6 +205,7 @@ window.startWalk=({places,allowed,render})=>{
    if(large){g.fillStyle='#fff';g.fillText(i+1,x,y)}
   })
   for(const p of residents){
+   if(!p.active)continue
    g.beginPath();g.arc(mx(p.x),mz(p.z)+1,large?1.6:1.8,0,Math.PI*2)
    g.fillStyle='#087468';g.fill();g.strokeStyle='#fff';g.lineWidth=.55;g.stroke()
   }
@@ -232,7 +261,7 @@ window.startWalk=({places,allowed,render})=>{
   $('clean').hidden=!$('hud').hidden
  }
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target===$('search'))return
   if(e.code==='KeyM'&&!e.repeat)return $('map').click()
   if(atlas.open)return
   if(!e.repeat){

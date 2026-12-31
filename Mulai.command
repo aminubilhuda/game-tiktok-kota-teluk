@@ -10,12 +10,12 @@ for runtime in "${commands[node]}" "$HOME/Library/FlyEnv/env/node/bin/node" /opt
   "$runtime" -e 'const [major, minor] = process.versions.node.split(".").map(Number)
     process.exit(major > 24 || (major === 24 && minor >= 18) ? 0 : 1)' || continue
 
-  url="http://127.0.0.1:$PORT/"
+  url="http://localtest.me:$PORT/"
   echo "Panel Kota Teluk di $url"
   echo "Biarkan Terminal terbuka. Tekan Ctrl+C untuk berhenti."
   # Server mencetak alamat setelah panel siap atau sesi aktif ditemukan.
   "$runtime" server.mjs | while IFS= read -r line; do
-    if [[ "$line" == "http://localtest.me:$PORT" ]]; then
+    if [[ "$line" == "${url%/}" ]]; then
       open "$url" || echo "Buka $url di browser."
     else
       print -r -- "$line"

@@ -456,6 +456,39 @@ function actor(key,n,x,z,angle,step,label,mayor=false,m=null,flight=null,crowned
  block(head,.094,-.216,.406,.04,.05,.03,hair)
  if(!mayor){
   const style=crowned?-1:look?.style??Math.floor(n/17)%4
+  if(look?.role==='royal'&&!crowned)giftCrown(head)
+  if(['official','executive','judge'].includes(look?.role)){
+   block(body,0,1.14,.28,.32,.47,.055,cream)
+   block(body,0,1.09,.32,.105,.52,.05,look.role==='judge'?navy:coral)
+   if(look.role==='official'){
+    block(head,0,.56,0,.96,.31,.86,0x161c27)
+    block(body,-.19,1.19,.33,.19,.07,.04,coral)
+    block(body,-.19,1.12,.33,.19,.07,.04,cream)
+   }
+  }
+  if(look?.role==='teacher'){
+   block(body,.27,.97,.33,.42,.54,.12,0x823339).rotation.z=-.16
+   block(body,.27,1.06,.41,.27,.08,.03,brass)
+  }
+  if(look?.role==='athlete'){
+   block(head,0,.26,0,1.03,.105,.93,cream)
+   for(const d of [-1,1])block(body,d*.12,1,.29,.082,.37,.04,cream)
+  }
+  if(look?.role==='vendor'||look?.role==='post'){
+   block(body,0,1,.31,.105,1,.05,wood).rotation.z=.76
+   block(body,.29,.76,.36,.49,.34,.17,wood)
+   block(body,.29,.82,.46,.51,.14,.04,brass)
+  }
+  if(look?.role==='singer'){
+   for(const d of [-1,1])block(head,d*.54,0,0,.18,.37,.36,brass)
+   block(head,.42,-.2,.31,.06,.06,.65,navy)
+   block(head,.29,-.2,.6,.27,.065,.065,navy)
+   block(head,.15,-.2,.6,.14,.14,.14,brass)
+  }
+  if(look?.role==='ghost'){
+   block(head,0,.45,0,1.04,.19,.97,cream)
+   for(const d of [-1,1])block(head,d*.52,-.08,0,.13,1,.94,cream)
+  }
   if(look?.role==='pilot'){
    block(head,0,.56,0,1.07,.25,.96,navy)
    block(head,0,.45,.52,.99,.08,.38,navy)

@@ -17,7 +17,9 @@ Tekan M lalu pilih nama di Temui warga untuk menemui tokoh 3D.
 Peta memeriksa arsip Cerita setiap 30 detik. Jika belum ada komentar LIVE,
 enam tokoh demo tampil. Setelah ada komentar LIVE, tokoh demo digantikan
 oleh warga dari arsip. Nama tampilan dan peran mereka terlihat di peta.
-Setiap lokasi menampilkan maksimal enam tokoh, mulai dari komentar terbaru.
+Cari nama, peran, atau lokasi di Temui warga. Tiap penonton mendapat satu
+karakter per peran berbeda dalam satu rekaman. Obrolan umum menjadi Warga.
+Jika area penuh, pilih nama untuk memunculkan karakter di tempat pertemuan.
 Peran mengikuti permintaan di komentar, termasuk lamaran yang ditolak.
 Tekan H untuk menyembunyikan label saat merekam.
 
@@ -224,7 +226,7 @@ penonton asli. Mahkota hilang saat server dimulai ulang atau mode Demo/LIVE berg
 
 STUDIO CERITA
 Setelah memperbarui aplikasi, mulai ulang server di luar jam siaran melalui Mulai.bat.
-Buka Studio cerita dari panel PC atau http://127.0.0.1:3214/story.
+Buka Studio cerita dari panel PC atau http://localtest.me:3214/story.
 Setiap giliran penonton LIVE yang selesai disimpan di %LOCALAPPDATA%\KotaTeluk\Cerita.
 File JSONL berisi nama tampilan, nomor tokoh lokal, waktu, tampilan awal tokoh, komentar
 tersaring, dialog, hasil, mahkota, dan sambutan gift. Tidak ada rekaman kamera atau mikrofon.
@@ -310,10 +312,10 @@ hanya mengirim MP4. Tidak ada posting publik otomatis atau perubahan di LIVE Stu
 Jika transfer terputus, cek kotak masuk TikTok sebelum mengirim ulang.
 
 MENCOBA AI DIRECTOR
-• http://127.0.0.1:3214/story#demo-bakso dan http://127.0.0.1:3214/story#demo-kite
+• http://localtest.me:3214/story#demo-bakso dan http://localtest.me:3214/story#demo-kite
   memuat dua contoh koreografi yang sudah dibuat oleh Gemini. Pilih Susun cerita
   untuk merendernya lagi secara lokal, tanpa permintaan API tambahan.
-• http://127.0.0.1:3214/story#demo-custom membuka Coba komentar sendiri. Isi satu
+• http://localtest.me:3214/story#demo-custom membuka Coba komentar sendiri. Isi satu
   komentar simulasi, pilih Gemini atau OpenAI dan biarkan Alur pembuka Otomatis.
   Coba arahan seperti "Kamera mengikuti anak berlari. Perlihatkan saat ia
   menyerahkan bunga ke ibunya." Pilih Susun cerita. Setiap permintaan baru

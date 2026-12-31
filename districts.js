@@ -449,16 +449,26 @@ function startExplorer(){
   const cast=[]
   for(const p of residents){
    const dx=player.x-p.x,dz=player.z-p.z,d=Math.hypot(dx,dz)
-   if(d>24){p.tag.hidden=true;continue}
+   if(!p.active||d>24){p.tag.hidden=true;continue}
    const near=d<5
-   cast.push({...p,angle:near?Math.atan2(dx,Math.max(.8,dz))*.65:0,scale:.76,step:0,
+   cast.push({...p,d,angle:near?Math.atan2(dx,Math.max(.8,dz))*.65:0,scale:.76,step:0,
     wave:near?-2.25+.25*Math.sin(5*t+p.id):0,nod:.05*Math.sin(2*t+p.id)})
   }
+  // Keep the instanced geometry within budget even around crowded sites.
+  cast.sort((a,b)=>a.d-b.d)
+  for(const p of cast.splice(24))p.tag.hidden=true
   animate({shot:{eye,target,type:'walk'},queue:[],cast,explore:player,mayor:'Bu Sari'},t,1.9,null,t*1000)
+  const labels=[]
+  cast.sort((a,b)=>Number(!!b.focused)-Number(!!a.focused))
   for(const p of cast){
    const q=new T.Vector3(p.x,2.24,p.z).project(camera)
-   p.tag.hidden=q.z>1||q.z< -1||Math.abs(q.x)>.96||Math.abs(q.y)>.95||Math.hypot(player.x-p.x,player.z-p.z)>10
-   if(!p.tag.hidden)p.tag.style.transform='translate(-50%,-100%) translate('+((1+q.x)*innerWidth/2)+'px,'+((1-q.y)*innerHeight/2)+'px)'
+   const x=(1+q.x)*innerWidth/2,y=(1-q.y)*innerHeight/2
+   p.tag.hidden=q.z>1||q.z< -1||Math.abs(q.x)>.96||Math.abs(q.y)>.95||p.d>10||
+    labels.some(l=>Math.abs(l.x-x)<158&&Math.abs(l.y-y)<62)
+   if(!p.tag.hidden){
+    labels.push({x,y})
+    p.tag.style.transform='translate(-50%,-100%) translate('+x+'px,'+y+'px)'
+   }
   }
  }})
 }
