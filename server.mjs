@@ -89,15 +89,37 @@ const jobs={
  tentara:'Jagain bekalku, dong. Monyetnya udah ngincer dari tadi!',
  presiden:'Lho, sekarang aku yang harus izin ke kamu, dong?',
  'pengusaha':'Kalau buka cabang, aku boleh titip jualan kerupuk?',
- 'tukang bakso':'Kalau lewat, ketuk mangkuk dua kali, ya. Aku pasti keluar!'
+ 'tukang bakso':'Kalau lewat, ketuk mangkuk dua kali, ya. Aku pasti keluar!',
+ satpam:'Jaga gerbang, ya. Kalau ada kucing nyelinap, kasih salam dulu!',
+ hakim:'Jangan langsung ketuk palu ke aku, ya. Aku baru mau minum kopi!',
+ supir:'Nariknya pelan-pelan, ya. Penumpangnya banyak yang bawa bakso!',
+ nahkoda:'Kalau berlayar, jangan lupa bawa pelampung sama gorengan!',
+ 'tukang pos':'Antar suratku juga, ya. Terutama yang isinya tagihan, skip dulu!',
+ 'tukang bersih':'Kota langsung kinclong! Meja balai kota boleh sekalian dilap?',
+ 'tukang londri':'Cucian numpuk, nih. Baju dinasku jangan sampai tertukar, ya!',
+ 'pak rt':'Siap, Pak RT! Kalau ada warga minta tanda tangan, jangan lama-lama!',
+ bupati:'Wah, naik pangkat cepat amat! Kantor wali kota masih punya aku, ya!',
+ artis:'Kalau udah terkenal, jangan lupa foto bareng warga balai kota!',
+ sultan:'Sultan baru masuk! Proyek trotoar boleh sekalian ditraktir?'
 }
-const aliases={chef:'koki',polwan:'polisi',damkar:'pemadam',montir:'mekanik',artist:'pelukis',developer:'programmer','sepak bola':'pemain bola'}
+const aliases={
+ chef:'koki',polwan:'polisi',damkar:'pemadam',montir:'mekanik',artist:'pelukis',developer:'programmer','sepak bola':'pemain bola',
+ nakhoda:'nahkoda',sopir:'supir',driver:'supir',kurir:'tukang pos',pengamen:'penyanyi',
+ laundry:'tukang londri',londri:'tukang londri','tukang bersih bersih':'tukang bersih','cleaning service':'tukang bersih',
+ 'pak rw':'pak rt','kepala desa':'bupati',kades:'bupati',
+ 'bos muda':'pengusaha','boss muda':'pengusaha','boss mudaa':'pengusaha',ceo:'pengusaha',
+ miliader:'sultan',miliarder:'sultan','penjual kopi':'barista','tukang kopi':'barista',
+ atlet:'pemain bola','atlet voli':'pemain bola','atlet volley':'pemain bola',
+ 'penjaga pantai':'nelayan',sekertaris:'sekretaris'
+}
 const names=['Rara','Bagas','Dimas','Ayu','Tio','Eka','Nanda','Bima','Putri','Wulan','Rio','Bayu']
 let recent=[]
 let s,index,connected=false,last='Belum ada event',seen=new Set()
 const liveFollowers=new Set(),demoFollowers=new Set()
 const chats=new Map(),messages=new Set(),owners=new WeakMap()
 const gifters=new Set()
+const giftScores=new Map(),pollVoters=new Map()
+let pollId=0
 const pendingFollows=[]
 const eventTypes=['chat','gift','follow','like','share']
 let followId=0
@@ -157,8 +179,12 @@ const rejections={
  kick:['Tendangan langit','Aduh, sepatuku lepas! Lho, kok kamu ikut terbang?'],
  zap:['Kesetrum','Eh, jangan pencet itu! Duh, rambut kita jadi kembar.'],
  ufo:['Diculik UFO','Kamu pesan ojek? Kok yang datang malah piring terbang?'],
- rocket:['Roket ekspres','Aku bilang ke bulan depan, bukan ke Bulan! Balik sini!']
+ rocket:['Roket ekspres','Aku bilang ke bulan depan, bukan ke Bulan! Balik sini!'],
+ tornado:['Disapu puting beliung','Waduh, anginnya muter! Pegangan topi, jangan sampai ikut terbang!'],
+ balloon:['Diangkat balon raksasa','Eh, balonnya kebanyakan! Dah, nanti turunnya di pasar, ya!'],
+ trapdoor:['Jeblos lantai dermaga','Aduh, aku salah pencet tombol lantai! Aman, di bawah ada kasur!']
 }
+const soundCues=['cheer','applause','laugh','drumroll','horn']
 const effects=Object.keys(rejections)
 let rejectionRate=30,sfxVolume=75,aiDecides=true
 const requests=new WeakMap()
@@ -168,17 +194,161 @@ function decide(random=Math.random){
 function reset(demo){
  cinema?.log.reset()
  gifters.clear()
+ giftScores.clear()
+ pollVoters.clear()
  recent=[]
  cancel.abort()
  clips.clear()
  cancel=new AbortController()
- s={demo,queue:[],count:0,rejected:0,mayor:'Bu Sari',start:0,fx:null,followCount:0,blockedChats:0,blockedFollows:0}
+ s={demo,queue:[],count:0,rejected:0,mayor:'Bu Sari',start:0,fx:null,followCount:0,blockedChats:0,blockedFollows:0,
+  likeTotal:0,cityLevel:1,sky:'day',weather:'clear',renderMode:'2d',fireworks:null,jobCounts:{},
+  partyUntil:0,spotlightJob:null,spotlightAuto:false,spotlightNextAt:0,poll:null,topGifters:[],
+  autoMc:true,bgm:false,cleanHud:false,soundCue:null,idlePrompt:null,lastActivity:Date.now()}
  pendingFollows.length=0
  demoFollowers.clear()
  chats.clear()
  messages.clear()
  index=0
  if(demo)for(let n=0;n<9;n++)sample()
+}
+const cityLevels=[
+ {level:1,name:'Desa Teluk',target:5},
+ {level:2,name:'Pelabuhan Ramai',target:15},
+ {level:3,name:'Kota Pesisir',target:35},
+ {level:4,name:'Kota Maju',target:70},
+ {level:5,name:'Metropolis Teluk',target:120},
+ {level:6,name:'Ibu Kota Teluk',target:200}
+]
+function cityProgress(count){
+ let current=cityLevels[0]
+ for(const item of cityLevels){
+  current=item
+  if(count<item.target)break
+ }
+ const prevTarget=current.level>1?cityLevels[current.level-2].target:0
+ return {...current,prevTarget}
+}
+function triggerFireworks(reason,now=Date.now()){
+ s.fireworks={reason,time:now,until:now+5200}
+}
+function topJobOf(counts){
+ let best='',max=0
+ for(const [job,n] of Object.entries(counts||{}))if(n>max){best=job;max=n}
+ return best
+}
+function topJobsOf(counts){
+ return Object.entries(counts||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([job,count])=>({job,count}))
+}
+function refreshGifters(){
+ s.topGifters=[...giftScores.values()].sort((a,b)=>b.coins-a.coins).slice(0,5)
+}
+function startParty(seconds=30,reason='Pesta Warga! 100% Diterima',now=Date.now()){
+ const sec=Math.max(5,Math.min(120,Math.round(Number(seconds)||30)))
+ s.partyUntil=Math.max(s.partyUntil||0,now+sec*1000)
+ triggerFireworks(reason,now)
+ return s.partyUntil
+}
+function setSpotlight(job='random',auto,now=Date.now()){
+ if(job==='off'||job===null||job===''){
+  s.spotlightJob=null
+  s.spotlightAuto=false
+  s.spotlightNextAt=0
+  return null
+ }
+ const all=Object.keys(jobs)
+ if(job==='random'){
+  const pool=all.filter(k=>k!==s.spotlightJob)
+  s.spotlightJob=pool[Math.floor(Math.random()*pool.length)]||all[0]
+ }else if(Object.hasOwn(jobs,job)){
+  s.spotlightJob=job
+ }else return undefined
+ if(typeof auto==='boolean')s.spotlightAuto=auto
+ if(s.spotlightAuto)s.spotlightNextAt=now+90000
+ return s.spotlightJob
+}
+const pollPresets={
+ sky:{
+  question:'Suasana langit selanjutnya?',
+  options:['🌅 Senja Emas','🌙 Malam Berbintang'],
+  apply:[()=>{s.sky='sunset'},()=>{s.sky='twilight'}]
+ },
+ weather:{
+  question:'Cuaca Kota Teluk?',
+  options:['☀️ Cerah','🌧️ Hujan Sejuk'],
+  apply:[()=>{s.weather='clear'},()=>{s.weather='rain'}]
+ },
+ rules:{
+  question:'Aturan Wali Kota 30 detik?',
+  options:['🎉 Pesta 100% Terima','⚡ Mode Ketat (50%)'],
+  apply:[now=>startParty(30,'Hasil Voting: Pesta Warga!',now),()=>{aiDecides=false;rejectionRate=50}]
+ },
+ render:{
+  question:'Tampilan Kota Teluk?',
+  options:['🧱 Balok 2D Ringan','🧊 3D Penuh'],
+  apply:[()=>{s.renderMode='2d'},()=>{s.renderMode='3d'}]
+ }
+}
+function startPoll({preset,question,options,duration=40}={},now=Date.now()){
+ const p=preset&&Object.hasOwn(pollPresets,preset)?pollPresets[preset]:null
+ const q=p?p.question:String(question||'').replace(/[\x00-\x1f]/g,' ').trim().slice(0,64)
+ const opts=p?p.options:(Array.isArray(options)?options.slice(0,2).map(v=>String(v||'').replace(/[\x00-\x1f]/g,' ').trim().slice(0,28)):[])
+ if(!q||opts.length!==2||!opts[0]||!opts[1])return null
+ const dur=Math.max(10,Math.min(120,Math.round(Number(duration)||40)))
+ pollVoters.clear()
+ s.poll={id:++pollId,question:q,options:opts,votes:[0,0],endsAt:now+dur*1000,until:now+dur*1000+6500,active:true,preset:p?preset:'custom',winner:null}
+ return s.poll
+}
+function votePoll(owner,choice,now=Date.now()){
+ if(!s.poll?.active||now>=s.poll.endsAt||(choice!==0&&choice!==1))return false
+ const prev=pollVoters.get(owner)
+ if(prev===choice)return false
+ if(prev===0||prev===1)s.poll.votes[prev]=Math.max(0,s.poll.votes[prev]-1)
+ pollVoters.set(owner,choice)
+ s.poll.votes[choice]++
+ return true
+}
+function finishPoll(now=Date.now()){
+ if(!s.poll||!s.poll.active)return null
+ s.poll.active=false
+ const [a,b]=s.poll.votes
+ const winner=b>a?1:0
+ s.poll.winner=winner
+ s.poll.until=now+6500
+ const preset=pollPresets[s.poll.preset]
+ preset?.apply[winner]?.(now)
+ triggerFireworks('Voting: '+s.poll.options[winner],now)
+ return s.poll
+}
+let idleTurn=0
+function pickIdleLine(){
+ const city=cityProgress(s.count||0)
+ const left=Math.max(1,city.target-(s.count||0))
+ const pool=[]
+ if(s.poll?.active)pool.push('Yuk ikut voting sekarang! Ketik 1 atau 2 di komentar, ya!')
+ if(s.spotlightJob)pool.push('Lagi buka lowongan '+s.spotlightJob+'! Daftar sekarang langsung diterima plus dua warga!')
+ if(s.weather==='rain')pool.push('Hujan-hujan gini enak banget makan bakso! Ada yang mau daftar jadi tukang bakso?')
+ if(s.sky==='twilight')pool.push('Malam makin syahdu di Kota Teluk! Kamu mau jadi profesi apa malam ini?')
+ pool.push('Halo yang baru mampir! Tulis profesi impianmu di komentar, nanti aku stempel langsung!')
+ pool.push('Kurang '+left+' warga lagi buat naik ke Level '+(city.level+1)+'! Siapa mau jadi warga berikutnya?')
+ pool.push('Meja balai kota masih sepi, nih! Mau jadi polisi, pilot, dokter, atau sultan?')
+ return pool[idleTurn++%pool.length]
+}
+async function voiceIdle(prompt){
+ if(!import.meta.main||mode==='off')return
+ const signal=AbortSignal.any([cancel.signal,AbortSignal.timeout(2800)])
+ const r=await andika(prompt.text,'senang',signal)
+ if(s.idlePrompt!==prompt||mode==='off'||!r.audio||signal.aborted)return
+ prompt.clip=++audioId
+ clips.set(prompt.clip,r)
+}
+function triggerAutoMc(now=Date.now()){
+ const text=pickIdleLine()
+ const prompt={text,time:now,until:now+7200}
+ s.idlePrompt=prompt
+ s.lastActivity=now
+ s.gesture={kind:'wave',time:now}
+ voiceIdle(prompt)
+ return prompt
 }
 function sample(){
  const i=index++
@@ -306,6 +476,11 @@ function handle(event,d,test=false,live=false){
   const now=Date.now()
   const prev=s[event]
   let amount=event==='like'?Math.max(1,Math.min(9999,Math.trunc(Number(d.likeCount)||1))):1
+  if(event==='like'){
+   const prevTier=Math.floor((s.likeTotal||0)/100)
+   s.likeTotal=(s.likeTotal||0)+amount
+   if(Math.floor(s.likeTotal/100)>prevTier)triggerFireworks('Pesta '+Math.floor(s.likeTotal/100)*100+' Like!',now)
+  }
   if(!test&&prev?.name===name&&now-prev.time<1500)amount+=prev.amount
   s[event]={name,amount,time:now}
   return name+(event==='like'?' • '+amount+' like':' • Membagikan LIVE')
@@ -326,27 +501,47 @@ function handle(event,d,test=false,live=false){
  if(event==='chat'){
  const comment=cleanComment(d.comment)
  if(!comment)return
- if(!test&&!s.demo&&rejectChat(owner,comment,d.msgId,Date.now())){
+ const now=Date.now()
+ if(s.poll?.active&&now<s.poll.endsAt){
+  const vm=comment.trim().match(/^([12ab])$/i)
+  if(vm){
+   const choice=(vm[1]==='1'||vm[1].toLowerCase()==='a')?0:1
+   const ok=votePoll(owner,choice,now)
+   return ok?name+' memilih '+s.poll.options[choice]:name+' sudah memilih opsi tersebut.'
+  }
+ }
+ if(!test&&!s.demo&&rejectChat(owner,comment,d.msgId,now)){
   s.blockedChats++
   return
  }
  const msg=comment.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()
- const key=msg.replace(/^(?:(?:aku|saya|mau|ingin|pengen|akan|jadi|menjadi|daftar|sebagai) )+/,'')
+ const key=msg.replace(/^(?:(?:aku|saya|mau|mahu|ingin|pengen|pengin|pingin|mw|mo|akan|jadi|menjadi|daftar|sebagai) )+/,'')
   .replace(/(?: (?:dong|kak|pak|bu|ya|deh))+$/,'')
-  .replace(/^(?:penjual|pedagang|jualan|abang|tukang) (?:bakso|baso)$/,'tukang bakso')
+  .replace(/^(?:penjual|pedagang|jualan|abang|tukang) (?:bakso|baso)(?: cilok)?$/,'tukang bakso')
+  .replace(/^(?:penjual|tukang) kopi$/,'barista')
  const role=Object.hasOwn(aliases,key)?aliases[key]:key
  const known=Object.hasOwn(jobs,role)
  const {job,chat}=infer(msg,role,known)
  const forced=(s.demo||test)&&(d.outcome==='accept'||effects.includes(d.outcome))
- const automatic=aiDecides&&!forced
- const effect=forced?(d.outcome==='accept'?null:d.outcome):decide()
+ const inParty=now<(s.partyUntil||0)
+ const isSpotlight=!chat&&!!s.spotlightJob&&role===s.spotlightJob
+ const bonusAccept=(inParty||isSpotlight)&&!(forced&&d.outcome!=='accept')
+ const automatic=bonusAccept?false:aiDecides&&!forced
+ const effect=bonusAccept?null:forced?(d.outcome==='accept'?null:d.outcome):decide()
  const before=s.queue.length
+ const cityNow=cityProgress(s.count||0)
  enter(name,forced&&chat?'warga unik':job,false,effect,{
   comment,job,chat:chat&&!forced,application:!chat||forced,automatic,
-  fixedJob:known?job:null,required:automatic?null:chat&&!forced?'chat':effect||'accept'
+  fixedJob:known?job:null,required:automatic?null:chat&&!forced?'chat':effect||'accept',
+  context:{level:cityNow.level,sky:s.sky,weather:s.weather,spotlightJob:s.spotlightJob}
  },owner)
+ s.lastActivity=now
+ s.idlePrompt=null
  if(s.queue.length>before){
-  s.queue.at(-1).photo=profilePhoto(d)
+  const added=s.queue.at(-1)
+  added.photo=profilePhoto(d)
+  if(isSpotlight)added.spotlight=true
+  if(inParty)added.party=true
   recent.unshift({name,comment})
   recent.length=Math.min(20,recent.length)
  }
@@ -368,6 +563,13 @@ function handle(event,d,test=false,live=false){
  if(owners.get(s.follow)===owner)s.follow.crowned=true
  const raw=cleanComment(d.giftName||d.gift?.name||'').slice(0,32)
  const gift=raw.toLowerCase()
+ const repeat=Math.max(1,Math.min(9999,Math.floor(Number(d.repeatCount)||1)))
+ const coins=Math.max(1,Math.floor(Number(d.diamondCount)||1))*repeat
+ if(!test||s.demo){
+  const prev=giftScores.get(owner)||{name,coins:0,count:0}
+  giftScores.set(owner,{name,coins:prev.coins+coins,count:prev.count+repeat})
+  refreshGifters()
+ }
  const i=s.queue.findIndex(p=>!p.gift&&owners.get(p)===owner)
  let kind='thanks',giftName=raw
  let label='Terima kasih'
@@ -382,8 +584,11 @@ function handle(event,d,test=false,live=false){
  if(test)s.previewMayor={name,until:Date.now()+6000}
  else {s.mayor=name;s.mayorCrowned=true;delete s.previewMayor}
  label='Wali kota baru'
+ }else if(coins>=100){
+ kind='parade';label='👑 Sultan tiba'
+ startParty(20,'👑 SULTAN '+name+'! Pesta 20d')
  }else if(+d.diamondCount*(+d.repeatCount||1)>=10){kind='parade';label='Parade untuk'}
- s.fx={label,name,time:Date.now(),kind}
+ s.fx={label,name,time:Date.now(),kind,combo:repeat>1?repeat:0}
  if(i<0)return welcome(name,d,kind,giftName,owner)
  return label+' • '+name
  }
@@ -399,6 +604,16 @@ function tick(){
   clips.delete(s.follow.clip)
   delete s.follow
  }
+ if(s.poll?.active&&now>=s.poll.endsAt)finishPoll(now)
+ if(s.poll&&!s.poll.active&&now>=s.poll.until)s.poll=null
+ if(s.spotlightAuto&&now>=(s.spotlightNextAt||0))setSpotlight('random',true,now)
+ if(s.idlePrompt&&now>=s.idlePrompt.until){
+  if(s.idlePrompt.clip)clips.delete(s.idlePrompt.clip)
+  s.idlePrompt=null
+ }
+ if(import.meta.main&&!s.demo&&s.autoMc&&!s.queue.length&&!s.follow&&!s.idlePrompt&&now-(s.lastActivity||0)>=18000){
+  triggerAutoMc(now)
+ }
  flushFollow(now)
  const first=s.queue[0]
  const duration=first?.chat&&!first.ride?8500:first?.effect==='zap'?11000:10000
@@ -409,9 +624,21 @@ function tick(){
  clips.delete(finished.commentClip)
  if(!finished.chat&&!finished.test){
   if(finished.effect)s.rejected++
-  else s.count++
+  else{
+   s.count+=finished.spotlight?2:1
+   if(finished.job){
+    s.jobCounts=s.jobCounts||{}
+    s.jobCounts[finished.job]=(s.jobCounts[finished.job]||0)+1
+   }
+   const nextLevel=cityProgress(s.count)
+   if(nextLevel.level>(s.cityLevel||1)){
+    s.cityLevel=nextLevel.level
+    triggerFireworks('Naik Lv.'+nextLevel.level+' • '+nextLevel.name,now)
+   }
+  }
  }
  s.start=Date.now()
+ s.lastActivity=now
  flushFollow(now,true)
  if(s.demo&&!finished.gift)sample()
  prepare()
@@ -421,7 +648,7 @@ function tick(){
 export function displayQueue(queue){
  return queue.slice(0,10).map(p=>p.ride?{...p,effect:p.ride,title:rejections[p.ride][0]}:p)
 }
-export {handle,s,reset,tick,decide}
+export {handle,s,reset,tick,decide,cityProgress,startPoll,finishPoll,startParty,setSpotlight,triggerAutoMc}
 if(import.meta.main){
 const version=createHash('sha256')
 for(const path of ['game.html','draw.js','speech.js'])version.update(readFileSync(new URL(path,import.meta.url)))
@@ -429,11 +656,24 @@ const gameVersion=version.digest('hex').slice(0,12)
 const clients=new Set(),gameAudio=new Set()
 const remote=createRemote({
  snapshot:()=>({demo:s.demo,connected,waiting:s.queue.length,count:s.count,mayor:s.mayor,
+  sky:s.sky||'day',weather:s.weather||'clear',city:cityProgress(s.count||0),
+  partyActive:Date.now()<(s.partyUntil||0),spotlightJob:s.spotlightJob,pollActive:!!s.poll?.active,cleanHud:!!s.cleanHud,
   active:s.queue[0]?.name,line:s.queue[0]?.line,game:gameAudio.size>0,recent,
   audioReady:[...gameAudio].some(c=>c.readyUntil>Date.now())}),
  act(kind,text){
   const now=Date.now()
   if(kind==='parade')s.fx={name:'Kota Teluk',label:'Parade host',kind,time:now}
+  else if(kind==='fireworks')triggerFireworks('Kembang Api Host!',now)
+  else if(kind==='party')startParty(30,'🎉 Pesta Warga dari HP!',now)
+  else if(kind==='spotlight')setSpotlight(text==='off'?'off':'random',undefined,now)
+  else if(kind==='quickPoll'){
+   if(s.poll?.active)finishPoll(now)
+   else startPoll({preset:Object.hasOwn(pollPresets,text)?text:'sky',duration:35},now)
+  }
+  else if(kind==='sound'&&soundCues.includes(text))s.soundCue={kind:text,time:now}
+  else if(kind==='cleanHud')s.cleanHud=!s.cleanHud
+  else if(kind==='sky'&&['day','sunset','twilight','auto'].includes(text))s.sky=text
+  else if(kind==='weather'&&['clear','rain'].includes(text))s.weather=text
   else if(kind==='reply')s.hostReply={text,until:now+9000}
   else s.gesture={kind,time:now}
   broadcast()
@@ -449,7 +689,10 @@ const remote=createRemote({
  clear(){delete s.gesture;delete s.hostReply;delete s.hostUntil;broadcast()}
 })
 function broadcast(){
- const message='data: '+JSON.stringify({...s,platform:process.platform,gameAudio:gameAudio.size>0,commentText:comments.get(s.queue[0]),voice:mode==='off'?'off':voice,geminiVoice:voice,mode,tts:tts.status(),andikaStatus,moods:mode==='andika'?Object.fromEntries(Object.entries(moods).map(([k,v])=>[k,v.slice(0,3)])):undefined,sfxVolume,rejectionRate,aiDecides,ai:mayor.status(),gameVersion,queue:displayQueue(s.queue),waiting:s.queue.length,connected,last,now:Date.now()})+'\n\n'
+ const city=cityProgress(s.count||0)
+ const topJob=topJobOf(s.jobCounts)
+ const topJobs=topJobsOf(s.jobCounts)
+ const message='data: '+JSON.stringify({...s,city,topJob,topJobs,platform:process.platform,gameAudio:gameAudio.size>0,commentText:comments.get(s.queue[0]),voice:mode==='off'?'off':voice,geminiVoice:voice,mode,tts:tts.status(),andikaStatus,moods:mode==='andika'?Object.fromEntries(Object.entries(moods).map(([k,v])=>[k,v.slice(0,3)])):undefined,sfxVolume,rejectionRate,aiDecides,ai:mayor.status(),gameVersion,queue:displayQueue(s.queue),waiting:s.queue.length,connected,last,now:Date.now()})+'\n\n'
  for(const c of clients)c.write(message)
 }
 const tikURL=process.env.TIKFINITY_URL||'ws://localhost:21213/'
@@ -486,8 +729,8 @@ function connect(){
  }
 }
 let port=Number(process.env.PORT||3214)
-const files={'/':'panel.html','/game':'game.html','/world':'world.html','/draw.js':'draw.js','/speech.js':'speech.js'}
-const sounds=new Map([...effects,'desk','stamp'].map(k=>['/sfx/'+k+'.mp3',readFileSync(new URL('sfx/'+k+'.mp3',import.meta.url))]))
+const files={'/':'panel.html','/index.html':'index.html','/game':'game.html','/world':'world.html','/draw.js':'draw.js','/speech.js':'speech.js'}
+const sounds=new Map([...effects,'desk','stamp','cheer'].map(k=>['/sfx/'+k+'.mp3',readFileSync(new URL('sfx/'+k+'.mp3',import.meta.url))]))
 const server=http.createServer((req,res)=>{
  const url=req.url.replace(/^(\/(?:draw|speech)\.js)\?v=[a-f0-9]+$/,'$1')
  if(!['localhost','127.0.0.1','localtest.me'].some(host=>req.headers.host===host+':'+port))return res.writeHead(403).end()
@@ -525,6 +768,62 @@ const server=http.createServer((req,res)=>{
   catch(e){return res.writeHead(400).end(JSON.stringify({error:e.message}))}
  }
  if(d.action==='testTikFinity')return res.end(await probeTikFinity())
+ if(d.action==='atmosphere'){
+  const okSky=d.sky===undefined||['day','sunset','twilight','auto'].includes(d.sky)
+  const okWeather=d.weather===undefined||['clear','rain'].includes(d.weather)
+  const okRender=d.renderMode===undefined||['2d','3d'].includes(d.renderMode)
+  const okBool=v=>v===undefined||typeof v==='boolean'
+  const hasAny=d.sky!==undefined||d.weather!==undefined||d.renderMode!==undefined||d.bgm!==undefined||d.cleanHud!==undefined||d.autoMc!==undefined
+  if(!okSky||!okWeather||!okRender||!okBool(d.bgm)||!okBool(d.cleanHud)||!okBool(d.autoMc)||!hasAny)return res.writeHead(400).end('Suasana tidak dikenali.')
+  if(d.sky!==undefined)s.sky=d.sky
+  if(d.weather!==undefined)s.weather=d.weather
+  if(d.renderMode!==undefined)s.renderMode=d.renderMode
+  if(d.bgm!==undefined)s.bgm=d.bgm
+  if(d.cleanHud!==undefined)s.cleanHud=d.cleanHud
+  if(d.autoMc!==undefined)s.autoMc=d.autoMc
+  broadcast();return res.end('Pengaturan layar diperbarui.')
+ }
+ if(d.action==='soundboard'){
+  if(!soundCues.includes(d.kind))return res.writeHead(400).end('Efek soundboard tidak dikenali.')
+  s.soundCue={kind:d.kind,time:Date.now()}
+  broadcast();return res.end('Soundboard diputar: '+d.kind)
+ }
+ if(d.action==='autoMcNow'){
+  const prompt=triggerAutoMc()
+  broadcast();return res.end('Auto-MC: '+prompt.text)
+ }
+ if(d.action==='stage'){
+  const now=Date.now()
+  if(d.kind==='parade')s.fx={name:'Kota Teluk',label:'Parade host',kind:'parade',time:now}
+  else if(d.kind==='fireworks')triggerFireworks('Kembang Api Host!',now)
+  else if(['wave','laugh','desk'].includes(d.kind))s.gesture={kind:d.kind,time:now}
+  else return res.writeHead(400).end('Aksi panggung tidak dikenali.')
+  broadcast();return res.end('Aksi panggung dikirim.')
+ }
+ if(d.action==='party'){
+  startParty(d.seconds??30,'🎉 Pesta Warga! 100% Diterima')
+  broadcast();return res.end('Pesta Warga Anti-Tolak aktif!')
+ }
+ if(d.action==='spotlight'){
+  const chosen=setSpotlight(d.job??'random',typeof d.auto==='boolean'?d.auto:undefined)
+  if(chosen===undefined)return res.writeHead(400).end('Profesi lowongan tidak dikenali.')
+  broadcast();return res.end(chosen?'Lowongan prioritas aktif: '+chosen:'Lowongan prioritas dimatikan.')
+ }
+ if(d.action==='poll'){
+  if(d.op==='end'){
+   if(!s.poll?.active)return res.writeHead(409).end('Tidak ada polling aktif.')
+   finishPoll();broadcast();return res.end('Polling diakhiri.')
+  }
+  const started=startPoll(d)
+  if(!started)return res.writeHead(400).end('Isi pertanyaan dan 2 pilihan polling.')
+  broadcast();return res.end('Polling LIVE dimulai: '+started.question)
+ }
+ if(d.action==='hostReply'){
+  const txt=String(d.text||'').replace(/[\x00-\x1f]/g,' ').trim()
+  if(!txt||txt.length>96)return res.writeHead(400).end('Pesan host harus 1–96 karakter.')
+  s.hostReply={text:txt,until:Date.now()+9000}
+  broadcast();return res.end('Pesan host ditampilkan di layar game.')
+ }
  if(d.action==='sfx'&&Number.isInteger(d.volume)&&d.volume>=0&&d.volume<=100){
   sfxVolume=d.volume;broadcast();return res.end()
  }
@@ -577,6 +876,7 @@ const server=http.createServer((req,res)=>{
  const name=viewerName(d,test)
  const pos=s.queue.findIndex(p=>!p.gift&&owners.get(p)===viewerKey(d,test))
  broadcast()
+ if(typeof message==='string'&&message)return res.end(message)
  res.end(!name?'Isi nama penonton.':pos<0?(before>=150?'Antrean penuh.':'Komentar kosong atau disaring. Hindari tautan dan data pribadi.') :
  before===s.queue.length?name+' masih antre. Coba nama lain.':
  name+' • Komentar masuk di urutan '+(pos+1)+'.')

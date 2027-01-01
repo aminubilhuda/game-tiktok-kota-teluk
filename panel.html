@@ -302,14 +302,38 @@ iframe{border:0;width:100%;height:100%;display:block}
   text-overflow:ellipsis;
 }
 
-/* Center Column: Metrics + Modal Dock + Simulator */
+/* Center Column: Metrics + Modal Dock + Stage Bar + Simulator */
 #center{
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:10px;
   height:100%;
   min-height:0;
 }
+.stage-bar{
+  padding:7px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  flex:none;
+}
+.stage-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.stage-group .group-label{margin-right:3px}
+.stage-bar button{
+  padding:4px 8px;
+  font-size:11.5px;
+  border-radius:8px;
+  background:var(--surface-soft);
+}
+.stage-bar button[aria-pressed=true]{
+  background:var(--sea);
+  color:#fff;
+  border-color:transparent;
+}
+.stage-bar button.fw-btn{background:#fff5da;color:#8c5400;border-color:#f2d180}
+.stage-bar button.fw-btn:hover:not(:disabled){background:#ffe9b0}
 
 /* Metrics Row */
 .metrics{
@@ -335,7 +359,7 @@ iframe{border:0;width:100%;height:100%;display:block}
 .metric.m-rej .metric-icon{background:var(--rose-soft);color:var(--rose)}
 .metric.m-mayor .metric-icon{background:#fff6dc;color:#b87400}
 .metric-body{min-width:0}
-.metric small{font-size:11.5px;color:var(--mute)}
+.metric small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .metric strong{
   display:block;font-size:20px;line-height:1.15;
   font-variant-numeric:tabular-nums;
@@ -383,10 +407,10 @@ iframe{border:0;width:100%;height:100%;display:block}
 #simCard{
   flex:1;
   min-height:0;
-  padding:14px 16px;
+  padding:12px 15px;
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:9px;
   overflow:hidden;
 }
 #simCard.live-warn{
@@ -627,6 +651,18 @@ output{color:var(--sea);font-weight:700;font-size:13px}
   padding:10px 12px;text-align:center;
 }
 #hpCode{font-size:20px;font-weight:800;letter-spacing:.6px;color:var(--navy)}
+.live-pill-btn{
+  background:linear-gradient(135deg,#0f8c7d 0%,#12708f 100%)!important;
+  border-color:rgba(255,220,133,.45)!important;
+  color:#fff!important;
+  font-weight:700;
+}
+.live-pill-btn.active{box-shadow:0 0 0 2px var(--amber)}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.preset-grid button{font-size:12px;padding:7px 8px;background:#fff}
+.rank-list{display:grid;gap:5px;font-size:12.5px}
+.rank-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.rank-row b{color:var(--sea);font-variant-numeric:tabular-nums}
 
 .confirm-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
 
@@ -676,6 +712,7 @@ output{color:var(--sea);font-weight:700;font-size:13px}
     </div>
   </div>
   <div class="top-actions">
+    <button id="liveBtn" class="nav-pill live-pill-btn" data-modal="live" title="Polling LIVE, Lowongan Prioritas, Pesta Warga & Papan Sultan">⚡ Live Event</button>
     <a href="/world" target="_blank" rel="noopener">Jelajah kota ↗</a>
     <a href="/story" target="_blank" rel="noopener">Studio cerita ↗</a>
     <button id="status" class="nav-pill" data-modal="connect" title="Buka pengaturan koneksi">Menghubungkan…</button>
@@ -721,7 +758,7 @@ output{color:var(--sea);font-weight:700;font-size:13px}
       </div>
       <div class="card metric">
         <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></div>
-        <div class="metric-body"><small>Diterima</small><strong id="accepted">–</strong></div>
+        <div class="metric-body"><small id="cityMeta">Diterima · Lv.1</small><strong id="accepted">–</strong></div>
       </div>
       <div class="card metric m-rej">
         <div class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
@@ -753,6 +790,29 @@ output{color:var(--sea);font-weight:700;font-size:13px}
       </button>
     </div>
 
+    <!-- Live Stage & Atmosphere Quick Bar -->
+    <div class="card stage-bar" id="stageBar" aria-label="Kontrol suasana dan panggung">
+      <div class="stage-group" role="group" aria-label="Suasana langit dan cuaca">
+        <span class="group-label">Suasana</span>
+        <button type="button" data-sky="day" aria-pressed="true">☀️ Siang</button>
+        <button type="button" data-sky="sunset" aria-pressed="false">🌅 Senja</button>
+        <button type="button" data-sky="twilight" aria-pressed="false">🌙 Malam</button>
+        <button type="button" data-sky="auto" aria-pressed="false">🔄 Auto</button>
+        <button type="button" id="rainToggle" aria-pressed="false">🌧️ Hujan</button>
+        <button type="button" id="flat2dToggle" aria-pressed="true" title="Mode Balok 2D Ringan + Frustum Culling">🧱 2D</button>
+        <button type="button" id="cleanHudToggle" aria-pressed="false" title="Mode HUD Ultra-Bersih (minimalis di layar LIVE)">✨ Bersih</button>
+      </div>
+      <div class="stage-group" role="group" aria-label="Aksi panggung langsung">
+        <span class="group-label">Panggung</span>
+        <button type="button" data-stage="wave" title="Wali Kota menyapa">👋 Sapa</button>
+        <button type="button" data-stage="laugh" title="Wali Kota tertawa">😄 Tawa</button>
+        <button type="button" data-stage="desk" title="Gebrak meja">✊ Gebrak</button>
+        <button type="button" data-stage="fireworks" class="fw-btn" title="Nyalakan kembang api">🎆 Kembang Api</button>
+        <button type="button" id="quickPartyBtn" title="Pesta Warga 30 detik (100% diterima)">🎉 Pesta</button>
+        <button type="button" data-stage="parade" title="Mulai parade warga">🥁 Parade</button>
+      </div>
+    </div>
+
     <!-- Main Simulator Card -->
     <section class="card" id="simCard" aria-label="Simulasi event">
       <div class="sim-head-wrap">
@@ -779,6 +839,9 @@ output{color:var(--sea);font-weight:700;font-size:13px}
             <option value="zap">Ditolak • Kesetrum</option>
             <option value="ufo">Ditolak • UFO</option>
             <option value="rocket">Ditolak • Roket</option>
+            <option value="tornado">Ditolak • Puting Beliung</option>
+            <option value="balloon">Ditolak • Balon Raksasa</option>
+            <option value="trapdoor">Ditolak • Lubang Dermaga</option>
           </select>
         </label>
       </div>
@@ -956,12 +1019,16 @@ output{color:var(--sea);font-weight:700;font-size:13px}
             <input aria-label="Volume efek" type="range" min="0" max="100" id="sfx">
             <div class="cols">
               <select id="sound" aria-label="Efek suara">
+                <option value="cheer">Sorak Gembira (Diterima)</option>
                 <option value="desk">Gebrak meja</option>
                 <option value="zap">Setrum</option>
                 <option value="ghost">Hantu</option>
                 <option value="kick">Tendangan</option>
                 <option value="ufo">UFO</option>
                 <option value="rocket">Roket</option>
+                <option value="tornado">Puting Beliung</option>
+                <option value="balloon">Balon Raksasa</option>
+                <option value="trapdoor">Lubang Dermaga</option>
               </select>
               <button id="playSfx">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>
@@ -1085,7 +1152,125 @@ output{color:var(--sea);font-weight:700;font-size:13px}
   </div>
 </div>
 
-<!-- MODAL 5: KONFIRMASI -->
+<!-- MODAL 5: LIVE EVENT & INTERAKSI PENONTON -->
+<div class="modal-backdrop" id="modal-live" role="dialog" aria-modal="true" aria-labelledby="title-live" hidden>
+  <div class="modal lg">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="dock-ico" style="background:#fff4d4;color:#a86200">⚡</span>
+        <div>
+          <h2 id="title-live">Live Event & Interaksi Penonton</h2>
+          <small>Polling chat 1/2, Lowongan Prioritas (+2 warga), Pesta Anti-Tolak, Pesan Host & Papan Sultan</small>
+        </div>
+      </div>
+      <button class="modal-close" data-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cols">
+        <div class="stack">
+          <div class="panel-box">
+            <div class="between">
+              <h3>🗳️ Polling Penonton LIVE (Ketik 1 / 2)</h3>
+              <button id="pollEnd" class="danger" style="padding:4px 9px;font-size:12px" hidden>Akhiri</button>
+            </div>
+            <div id="pollStatus" class="note">Belum ada polling aktif. Penonton cukup ketik 1 atau 2 di chat tanpa mengganggu antrean!</div>
+            <div class="preset-grid">
+              <button type="button" data-poll-preset="sky">🌅 Senja vs 🌙 Malam</button>
+              <button type="button" data-poll-preset="weather">☀️ Cerah vs 🌧️ Hujan</button>
+              <button type="button" data-poll-preset="rules">🎉 Pesta vs ⚡ Ketat</button>
+              <button type="button" data-poll-preset="render">🧱 Balok 2D vs 🧊 3D</button>
+            </div>
+            <details>
+              <summary>Buat Polling Kustom</summary>
+              <div class="stack">
+                <input id="pollQ" maxlength="64" placeholder="Pertanyaan polling (mis. Profesi paling seru?)">
+                <div class="cols">
+                  <input id="pollO1" maxlength="28" placeholder="Pilihan 1">
+                  <input id="pollO2" maxlength="28" placeholder="Pilihan 2">
+                </div>
+                <div class="row">
+                  <select id="pollDur" style="width:120px" aria-label="Durasi polling">
+                    <option value="30">30 detik</option>
+                    <option value="45" selected>45 detik</option>
+                    <option value="60">60 detik</option>
+                  </select>
+                  <button type="button" id="pollCustomBtn" class="primary" style="flex:1">Mulai Polling Kustom</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel-box">
+            <h3>📢 Pesan Banner Host & Auto-MC</h3>
+            <div class="row">
+              <input id="hostMsg" maxlength="96" placeholder="Contoh: Tap-tap layar tembus 100 like untuk kembang api!">
+              <button type="button" id="hostMsgSend" class="primary">Tampilkan</button>
+            </div>
+            <div class="between" style="flex-wrap:wrap;gap:6px">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="autoMcToggle" checked> Auto-MC saat sepi (18d)
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="bgmToggle"> 🎵 BGM Auto-Duck
+              </label>
+              <button type="button" id="autoMcNowBtn" style="padding:4px 9px;font-size:12px">🎙️ Sapa Sekarang</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>🔊 Soundboard LIVE Instan</h3>
+            <div class="preset-grid" style="grid-template-columns:repeat(5,1fr)">
+              <button type="button" data-sfx-cue="cheer">🎉 Gembira</button>
+              <button type="button" data-sfx-cue="applause">👏 Tepuk</button>
+              <button type="button" data-sfx-cue="laugh">😂 Tawa</button>
+              <button type="button" data-sfx-cue="drumroll">🥁 Drum</button>
+              <button type="button" data-sfx-cue="horn">📯 Klakson</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel-box">
+            <h3>★ Lowongan Prioritas & Pesta Warga</h3>
+            <div id="spotInfo" class="note">Lowongan prioritas nonaktif. Aktifkan agar profesi terpilih 100% diterima & bernilai +2 warga!</div>
+            <div class="row">
+              <select id="spotJob" aria-label="Pilih profesi lowongan"><option value="">Pilih profesi…</option></select>
+              <button type="button" id="spotRandom" class="primary">🎲 Acak</button>
+              <button type="button" id="spotOff">Mati</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer">
+              <input type="checkbox" id="spotAuto"> Auto-ganti profesi lowongan setiap 90 detik
+            </label>
+            <div class="cols">
+              <button type="button" id="partyBtn" class="primary">🎉 Pesta Warga 30d</button>
+              <button type="button" id="sultanTestBtn" class="fw-btn">👑 Tes Gift Sultan (100)</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="between">
+              <h3>👑 Papan Sultan & Profesi Terlaris</h3>
+              <small id="liveSocialSum">♥ 0 like</small>
+            </div>
+            <div class="cols">
+              <div>
+                <small style="margin-bottom:5px;font-weight:700">Top Sultan / Pendukung</small>
+                <div id="topGiftersList" class="rank-list"><small>Belum ada gift sesi ini.</small></div>
+              </div>
+              <div>
+                <small style="margin-bottom:5px;font-weight:700">Profesi Terfavorit</small>
+                <div id="topJobsList" class="rank-list"><small>Belum ada warga diterima.</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="liveEventMsg" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 6: KONFIRMASI -->
 <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
   <div class="modal sm">
     <div class="modal-head">
@@ -1234,6 +1419,57 @@ function session(s){
   $('total').textContent=$('queueCount').textContent=s.waiting
   $('accepted').textContent=s.count
   $('rejected').textContent=s.rejected
+  if(s.city)$('cityMeta').textContent='Lv.'+s.city.level+' · '+s.city.name
+  for(const b of document.querySelectorAll('[data-sky]'))b.setAttribute('aria-pressed',String((s.sky||'day')===b.dataset.sky))
+  $('rainToggle')?.setAttribute('aria-pressed',String(s.weather==='rain'))
+  $('flat2dToggle')?.setAttribute('aria-pressed',String(s.renderMode!=='3d'))
+  if($('flat2dToggle'))$('flat2dToggle').textContent=s.renderMode==='3d'?'🧊 3D':'🧱 2D'
+  $('cleanHudToggle')?.setAttribute('aria-pressed',String(!!s.cleanHud))
+  if($('autoMcToggle')&&document.activeElement!==$('autoMcToggle'))$('autoMcToggle').checked=s.autoMc!==false
+  if($('bgmToggle')&&document.activeElement!==$('bgmToggle'))$('bgmToggle').checked=!!s.bgm
+  const partyLeft=Math.max(0,Math.ceil(((s.partyUntil||0)-s.now)/1000))
+  const hasLiveEvent=!!(s.poll?.active||s.spotlightJob||partyLeft>0)
+  $('liveBtn')?.classList.toggle('active',hasLiveEvent)
+  if($('liveBtn'))$('liveBtn').textContent=s.poll?.active?'🗳️ Poll Aktif':partyLeft>0?'🎉 Pesta '+partyLeft+'d':s.spotlightJob?'★ '+s.spotlightJob:'⚡ Live Event'
+  if($('pollEnd'))$('pollEnd').hidden=!s.poll?.active
+  if($('pollStatus')){
+    if(s.poll?.active){
+      const left=Math.max(0,Math.ceil((s.poll.endsAt-s.now)/1000))
+      $('pollStatus').textContent='AKTIF ('+left+'d): '+s.poll.question+' — 1: '+s.poll.options[0]+' ('+s.poll.votes[0]+') · 2: '+s.poll.options[1]+' ('+s.poll.votes[1]+')'
+    }else if(s.poll&&s.poll.winner!=null){
+      $('pollStatus').textContent='🏆 Pemenang terakhir: '+s.poll.options[s.poll.winner]+' ('+s.poll.votes[0]+' vs '+s.poll.votes[1]+')'
+    }else{
+      $('pollStatus').textContent='Belum ada polling aktif. Penonton cukup ketik 1 atau 2 di chat tanpa mengganggu antrean!'
+    }
+  }
+  if($('spotInfo')){
+    $('spotInfo').textContent=s.spotlightJob
+      ?'★ Aktif: '+s.spotlightJob.toUpperCase()+' (100% diterima & +2 warga)'+(s.spotlightAuto?' · Auto-rotasi ON':'')
+      :'Lowongan prioritas nonaktif. Aktifkan agar profesi terpilih 100% diterima & bernilai +2 warga!'
+  }
+  if($('spotAuto')&&document.activeElement!==$('spotAuto'))$('spotAuto').checked=!!s.spotlightAuto
+  if($('spotJob')&&document.activeElement!==$('spotJob'))$('spotJob').value=s.spotlightJob||''
+  if($('liveSocialSum'))$('liveSocialSum').textContent='♥ '+(s.likeTotal||0)+' like · 🛸 '+(s.followCount||0)+' follow'
+  if($('topGiftersList')){
+    const list=s.topGifters||[]
+    if(!list.length)$('topGiftersList').innerHTML='<small>Belum ada gift sesi ini.</small>'
+    else $('topGiftersList').replaceChildren(...list.map((g,i)=>{
+      const row=document.createElement('div');row.className='rank-row'
+      const nm=document.createElement('span');nm.textContent=(i+1)+'. '+g.name
+      const val=document.createElement('b');val.textContent=g.coins+' koin'
+      row.append(nm,val);return row
+    }))
+  }
+  if($('topJobsList')){
+    const list=s.topJobs||[]
+    if(!list.length)$('topJobsList').innerHTML='<small>Belum ada warga diterima.</small>'
+    else $('topJobsList').replaceChildren(...list.map((j,i)=>{
+      const row=document.createElement('div');row.className='rank-row'
+      const nm=document.createElement('span');nm.textContent=(i+1)+'. '+j.job
+      const val=document.createElement('b');val.textContent=j.count+' warga'
+      row.append(nm,val);return row
+    }))
+  }
   $('mayorName').textContent=s.previewMayor?.name||s.mayor||'Bu Sari'
   $('remaining').textContent=s.waiting>10?'9 dari '+(s.waiting-1):''
   $('aiQuick').textContent=s.ai.keys?'Gemini · '+s.ai.keys+' key':'Templat'
@@ -1292,6 +1528,7 @@ $('guide').onchange=()=>$('monitor').classList.toggle('guide',$('guide').checked
 fetch('/jobs').then(r=>r.json()).then(j=>{
   for(const v of j){
     $('job').add(new Option(v,v))
+    $('spotJob')?.add(new Option(v,v))
     const chip=document.createElement('span')
     chip.textContent=v
     $('list').append(chip)
@@ -1550,6 +1787,64 @@ $('add').onclick=()=>{
   $('secret').value=''
   manageKeys({action:editing?'replaceKey':'addKey',id:editing?.id,group:$('group').value.trim(),key})
 }
+
+/* Stage & Atmosphere Quick Controls */
+let currentWeather='clear'
+for(const b of document.querySelectorAll('[data-sky]'))b.onclick=async()=>{
+  if(await setting({action:'atmosphere',sky:b.dataset.sky}))$('result').textContent='Suasana langit: '+b.textContent
+}
+$('rainToggle').onclick=async()=>{
+  const next=$('rainToggle').getAttribute('aria-pressed')==='true'?'clear':'rain'
+  if(await setting({action:'atmosphere',weather:next})){
+    currentWeather=next
+    $('result').textContent=next==='rain'?'Cuaca hujan diaktifkan di layar game.':'Cuaca kembali cerah.'
+  }
+}
+$('flat2dToggle').onclick=async()=>{
+  const next=$('flat2dToggle').getAttribute('aria-pressed')==='true'?'3d':'2d'
+  if(await setting({action:'atmosphere',renderMode:next})){
+    $('result').textContent=next==='2d'?'Mode Balok 2D Ringan + Frustum Culling aktif.':'Mode 3D Penuh aktif (tetap culling luar frame).'
+  }
+}
+$('cleanHudToggle').onclick=async()=>{
+  const next=$('cleanHudToggle').getAttribute('aria-pressed')!=='true'
+  if(await setting({action:'atmosphere',cleanHud:next})){
+    $('result').textContent=next?'Mode HUD Ultra-Bersih aktif (>90% layar 3D).':'Mode HUD Standar aktif.'
+  }
+}
+$('autoMcToggle').onchange=()=>fireLive({action:'atmosphere',autoMc:$('autoMcToggle').checked})
+$('bgmToggle').onchange=()=>fireLive({action:'atmosphere',bgm:$('bgmToggle').checked})
+$('autoMcNowBtn').onclick=()=>fireLive({action:'autoMcNow'})
+for(const b of document.querySelectorAll('[data-sfx-cue]'))b.onclick=()=>fireLive({action:'soundboard',kind:b.dataset.sfxCue})
+for(const b of document.querySelectorAll('[data-stage]'))b.onclick=async()=>{
+  if(await setting({action:'stage',kind:b.dataset.stage}))$('result').textContent='Aksi panggung dikirim: '+b.textContent
+}
+async function fireLive(data){
+  try{
+    const r=await send(data)
+    const msg=await r.text()
+    $('liveEventMsg').textContent=msg||($('result').textContent='Perintah terkirim.')
+    $('result').textContent=msg||$('result').textContent
+  }catch{$('liveEventMsg').textContent='Server terputus.'}
+}
+$('quickPartyBtn').onclick=()=>fireLive({action:'party',seconds:30})
+$('partyBtn').onclick=()=>fireLive({action:'party',seconds:30})
+$('sultanTestBtn').onclick=()=>fireLive({action:'testEvent',event:'gift',giftName:'Singa Sultan',diamondCount:100,repeatCount:1})
+for(const b of document.querySelectorAll('[data-poll-preset]'))b.onclick=()=>fireLive({action:'poll',preset:b.dataset.pollPreset,duration:40})
+$('pollEnd').onclick=()=>fireLive({action:'poll',op:'end'})
+$('pollCustomBtn').onclick=()=>{
+  fireLive({action:'poll',question:$('pollQ').value,options:[$('pollO1').value,$('pollO2').value],duration:Number($('pollDur').value)})
+}
+$('spotJob').onchange=()=>{if($('spotJob').value)fireLive({action:'spotlight',job:$('spotJob').value,auto:$('spotAuto').checked})}
+$('spotRandom').onclick=()=>fireLive({action:'spotlight',job:'random',auto:$('spotAuto').checked})
+$('spotOff').onclick=()=>fireLive({action:'spotlight',job:'off'})
+$('spotAuto').onchange=()=>fireLive({action:'spotlight',job:$('spotJob').value||'random',auto:$('spotAuto').checked})
+$('hostMsgSend').onclick=()=>{
+  if(!$('hostMsg').value.trim())return
+  fireLive({action:'hostReply',text:$('hostMsg').value})
+  $('hostMsg').value=''
+}
+$('hostMsg').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)$('hostMsgSend').click()}
 
 /* Simulator Controls */
 $('job').onchange=()=>{$('comment').value=$('job').value}

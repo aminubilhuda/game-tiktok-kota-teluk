@@ -13,7 +13,7 @@ import {library,captionFor} from './highlights.mjs'
 import {places,locations} from './atlas.mjs'
 import {direct,stagePlan} from './director.mjs'
 import {compileFilm} from './screenplay.mjs'
-import {foley} from './story-sound.mjs'
+import {foley,mixScore} from './story-sound.mjs'
 import {popular} from './popular.mjs'
 import {cleanComment,spokenName} from './conversation.mjs'
 import {verdict} from './verdict.mjs'
@@ -128,10 +128,20 @@ async function compose(rows,root,title,demo,sites,story,choice='auto',place='aut
    }else muted=true
   }
   if(fx&&(fx==='stamp'||Object.hasOwn(outcomes,fx)))audio=await pcm(fileURLToPath(new URL('./sfx/'+fx+'.mp3',import.meta.url)))
-  const n=Math.max(Math.ceil(min*rate),audio.length/2+4800,!audio.length?Math.ceil(text.length*rate/14):0)
+  const lead=fx?0:Math.round(.12*rate)
+  const n=Math.max(Math.ceil(min*rate),lead+audio.length/2+5280,!audio.length?Math.ceil(text.length*rate/14):0)
   shots.push({type,p,text,start:samples/rate,duration:n/rate,...extra})
   const track=Buffer.alloc(n*2)
-  audio.copy(track)
+  if(audio.length){
+   const edge=Math.min(Math.round(rate*.012),Math.floor(audio.length/4))
+   for(let i=0;i<edge;i++){
+    const k=i/edge
+    audio.writeInt16LE(Math.round(audio.readInt16LE(i*2)*k),i*2)
+    const j=audio.length-2-i*2
+    audio.writeInt16LE(Math.round(audio.readInt16LE(j)*k),j)
+   }
+   audio.copy(track,lead*2)
+  }
   if(extra.beat)foley(track,extra.sound??extra.beat,rate)
   chunks.push(track)
   samples+=n
@@ -177,7 +187,9 @@ async function compose(rows,root,title,demo,sites,story,choice='auto',place='aut
   await shot('end',last,name=>ending({...last,name}),'santai',3)
   shots.at(-1).site=sites.at(-1)
  }
- return {title,shots,models:story?.models,muted,duration:samples/rate,audio:wave(Buffer.concat(chunks))}
+ const full=Buffer.concat(chunks)
+ mixScore(full,shots,rate,verdict(last)==='ditolak')
+ return {title,shots,models:story?.models,muted,duration:samples/rate,audio:wave(full)}
 }
 
 export function collection(rows){
@@ -199,7 +211,7 @@ export function collection(rows){
 // Only the local preparation command writes previews. Changing the source
 // dialogue, choreography or site invalidates that specific preview.
 async function preview(row,story,sites,root,save=false){
- const hash=createHash('sha256').update(JSON.stringify([3,row,story,sites])).digest('hex')
+ const hash=createHash('sha256').update(JSON.stringify([4,row,story,sites])).digest('hex')
  const dir=join(root,'Pratinjau'),file=join(dir,hash+'.json')
  if(existsSync(file)){
   try{

@@ -4,17 +4,65 @@ import {places} from './atlas.mjs'
 function makeIsland(filming=false){
  const red=0xe74738,aqua=0x25b9bf,blue=0x316bb6,green=0x299460,yellow=0xffc433,white=0xfff9e8,slate=0x364459
  const leaf=0x75c542,glass=0x63c9dd,pink=0xe7518c,orange=0xf17832
- const walls=[],chunks=[],updates=[],signs=[]
+ const walls=[],baseChunks=[],districtChunks=[],updates=[],signs=[]
  const bounds={left:-101,right:101,top:-13.25,bottom:125}
  let tile,ox,oz
  function start(x,z){ox=x;oz=z;tile=group(world,x,0,z)}
- function bake(shadows=true){
+ function collectMeshes(root){
+  const list=[]
+  root.traverse(o=>{if(o.geometry===cube||o.geometry===quad2d)list.push(o)})
+  return list
+ }
+ const lodPalette={
+  pantai:[0xffdc89,aqua,0x11a252],pasar:[0xffb454,red,cream],wahana:[0xa22556,yellow,aqua],
+  pelabuhan:[blue,yellow,red],marina:[white,blue,aqua],bandara:[cream,aqua,navy],
+  kebun:[red,green,white],stadion:[green,blue,white],kota:[0x538dbe,cream,slate],
+  seni:[0x53378c,pink,yellow],klinik:[white,aqua,red],sekolah:[white,blue,cream],
+  kafe:[0xf3ad78,red,wood],polisi:[white,blue,navy],damkar:[white,red,yellow],bengkel:[white,yellow,slate]
+ }
+ // Ultra-lightweight 2D Balok silhouette proxy (~12 tris) shown when a district is far away in the frame.
+ function makeLod2D(site){
+  const [bodyC,roofC,accentC]=lodPalette[site.id]||[cream,coral,navy]
+  const h=site.id==='kota'?22:site.id==='wahana'?15:site.id==='klinik'?12:8.5
+  const w=site.id==='stadion'||site.id==='bandara'?24:18
+  const g2=group(world,site.x,0,site.z-10)
+  for(const rot of [0,Math.PI,Math.PI/2,-Math.PI/2]){
+   const side=group(g2);side.rotation.y=rot
+   const span=rot===0||rot===Math.PI?w:10
+   const zOff=rot===0||rot===Math.PI?5:w/2
+   panel2d(side,0,h/2,zOff,span,h,bodyC,0)
+   panel2d(side,0,h+1.1,zOff,span*.92,2.2,roofC,0)
+   panel2d(side,0,h*.52,zOff+.06,span*.55,h*.28,accentC,0)
+  }
+  g2.updateMatrixWorld()
+  const baked=bakeOptimized(collectMeshes(g2),false)
+  world.remove(g2)
+  baked.group.visible=false
+  return baked
+ }
+ function bakeDistrict(site,shadows=true){
   tile.updateMatrixWorld()
-  const batch=makeBatch(tile.getObjectsByProperty('isMesh',true).length)
-  appendBlocks(batch,tile)
-  batch.castShadow=shadows
-  batch.computeBoundingSphere()
-  chunks.push(batch)
+  const baked=bakeOptimized(collectMeshes(tile),shadows)
+  baked.group.visible=false
+  const lod2d=makeLod2D(site)
+  districtChunks.push({site,...baked,lod2d})
+  world.remove(tile)
+ }
+ function bakeBase(){
+  tile.updateMatrixWorld()
+  const quadrants={nw:[],ne:[],sw:[],se:[],floor:[]}
+  for(const o of collectMeshes(tile)){
+   o.matrixWorld.decompose(_vPos,_vQuat,_vScale)
+   if(_vScale.x>=180||_vScale.z>=120){quadrants.floor.push(o);continue}
+   const key=(_vPos.z<56?'n':'s')+(_vPos.x<0?'w':'e')
+   quadrants[key].push(o)
+  }
+  for(const [name,list] of Object.entries(quadrants)){
+   if(!list.length)continue
+   const baked=bakeOptimized(list,false)
+   baked.group.visible=false
+   baseChunks.push({name,...baked})
+  }
   world.remove(tile)
  }
  function solid(x,z,w,d,h=3){
@@ -82,12 +130,12 @@ function makeIsland(filming=false){
   for(let y=1.7;y<h-.65;y+=2.95){
    for(let j=-Math.floor((w-1.45)/3.6);j<=Math.floor((w-1.45)/3.6);j++){
     const door=y<2.1&&j===0,px=x+j*1.8
-    b(px,door?1.35:y,f+.06,1.38,door?2.72:1.62,.15,navy)
-    b(px,door?1.5:y+.08,f+.14,1.14,door?2.05:1.26,.06,door?0x29638a:glass)
-    if(!door)b(px,y-.84,f+.16,1.62,.14,.3,white)
-    b(px,y,-.06+z-d/2,1.22,1.4,.16,0x265078)
+    panel2d(tile,px,door?1.35:y,f+.05,1.38,door?2.72:1.62,navy,0)
+    panel2d(tile,px,door?1.5:y+.08,f+.09,1.14,door?2.05:1.26,door?0x29638a:glass,0)
+    if(!door)b(px,y-.84,f+.12,1.62,.14,.24,white)
+    panel2d(tile,px,y,z-d/2-.05,1.22,1.4,0x265078,Math.PI)
    }
-   for(const side of [-1,1])for(let i=-1;i<=1;i++)b(x+side*w/2,y,z+i*d/3,.16,1.38,1.16,0x276082)
+   for(const side of [-1,1])for(let i=-1;i<=1;i++)panel2d(tile,x+side*(w/2+.05),y,z+i*d/3,1.16,1.38,0x276082,side*Math.PI/2)
   }
  }
  function truck(x,z,c,kind){
@@ -101,7 +149,16 @@ function makeIsland(filming=false){
    }
   }
   if(kind==='fire')for(let j=0;j<2;j++)b(x,2.7,z+j*.7,5.7,.24,.22,cream)
-  if(kind==='cops')for(const s of [-1,1])b(x-.68+s*.36,2.7,z,.72,.26,.72,s===1?red:blue)
+  if(kind==='cops'){
+   const siren=group(world,ox+x-.68,2.74,oz+z)
+   const leftL=block(siren,-.38,0,0,.72,.28,.72,blue)
+   const rightL=block(siren,.38,0,0,.72,.28,.72,red)
+   updates.push({root:siren,move:t=>{
+    const flip=Math.floor(t*4)%2===0
+    leftL.scale.y=flip?.38:.22
+    rightL.scale.y=flip?.22:.38
+   }})
+  }
  }
  function wheel(x,z){
   for(const d of [-1,1])b(x+d*1.9,4,z+.25,.42,9,.56,navy).rotation.z=d*.46
@@ -120,7 +177,7 @@ function makeIsland(filming=false){
   }
   block(rotor,0,0,.32,1.84,1.84,.56,brass)
   block(rotor,0,0,.66,1.1,1.1,.32,red)
-  updates.push({root:rotor,move:t=>{rotor.rotation.z=t*.22;pods.forEach((p,i)=>p.rotation.z=-rotor.rotation.z-i*Math.PI/6)}})
+  updates.push({root:rotor,r:9.5,move:t=>{rotor.rotation.z=t*.22;pods.forEach((p,i)=>p.rotation.z=-rotor.rotation.z-i*Math.PI/6)}})
  }
  function plane(x,z){
   solid(x,z,19,4,4)
@@ -165,15 +222,20 @@ function makeIsland(filming=false){
   const x=Math.sin(j*17)*155,z=52+Math.cos(j*7)*131
   if(z< -15||z>127||Math.abs(x)>104)b(x,-.7,z,.6+j%4,.035,.24,0x9ce7df)
  }
+ // Distant horizon mountains & clouds built as ultra-light 2D flat panels (2 tris each, facing island center).
  for(let i=0;i<55;i++){
   const a=i*2.399,x=147*Math.sin(a),z=56+135*Math.cos(a)
-  for(let j=0;j<5;j++)b(x,j*3.6,z,19-j*3,4,22-j*3,j>2?0x58ac8c:0x369e79)
+  const face=Math.atan2(-x,56-z)
+  panel2d(tile,x,6.2,z,21,12.5,0x369e79,face)
+  panel2d(tile,x-Math.sin(face)*.1,13.5,z-Math.cos(face)*.1,12.5,6.2,0x58ac8c,face)
  }
  for(let i=0;i<48;i++){
   const x=Math.sin(i*37)*114,z=52+Math.cos(i*19)*94,y=14+4*Math.sin(i*3)
-  for(let k=0;k<4;k++)b(x+k*2.8,y,z,3.9,1.2+Math.sin(k)*2.3,3.5,white)
+  const face=Math.atan2(-x,56-z)
+  panel2d(tile,x,y,z,10.5,3.2,white,face)
+  panel2d(tile,x,y,z,10.5,3.2,white,face+Math.PI)
  }
- bake(false)
+ bakeBase()
  // Bound the original town's furniture, shops and raised planting beds.
  start(0,0)
  solid(-.72,1.18,3.15,1.5,1.55);solid(-1.36,2.3,1,.9,2.6)
@@ -272,6 +334,10 @@ function makeIsland(filming=false){
    mass(12,-12,3,10,3,cream)
    b(12,10,-12,5,2.4,5,navy);b(12,11.36,-12,5.4,.38,5.4,red)
    b(12,12.63,-12,.12,2.3,.12,slate)
+   const radar=group(world,x+12,13.85,z-12)
+   block(radar,0,0,0,2.6,.56,.18,white)
+   block(radar,0,.35,0,.35,.22,.35,red)
+   updates.push({root:radar,move:t=>{radar.rotation.y=t*1.8}})
    house(-13,-14,7,5,6,glass,0)
    sign(0,5.7,-19,name,blue,7.5)
    for(const s of [-1,1])mass(3.4*s,-19,.23,5.7,.23,slate)
@@ -283,7 +349,7 @@ function makeIsland(filming=false){
     const arm=group(sails);arm.rotation.z=i*Math.PI/2
     block(arm,0,2,0,.21,4,.2,wood);block(arm,.5,2.55,0,.86,2.8,.17,cream)
    }
-   updates.push({root:sails,move:t=>sails.rotation.z=-t*.74})
+   updates.push({root:sails,r:5.5,move:t=>sails.rotation.z=-t*.74})
    for(const s of [-1,1])for(let i=0;i<6;i++){
     const px=s*(3+i*2.5)
     b(px,-.015,-5,1.9,.14,7,0x975324)
@@ -363,8 +429,21 @@ function makeIsland(filming=false){
     if(id==='bandara'||id==='kota')for(let j=0;j<5;j++)tree(d*(5+j*2.7),-18.15,j%2)
    }
   }
-  bake()
+  bakeDistrict(site)
  }
+ // Hot air balloon floating high over Kota Teluk!
+ const balloon=group(world,0,24,48)
+ for(let i=0;i<5;i++){
+  const s=[2.2,4.4,5.6,4.8,3.0][i],c=[coral,brass,aqua,coral,white][i]
+  block(balloon,0,i*1.45,0,s,1.48,s,c)
+ }
+ block(balloon,0,-2.2,0,1.65,1.25,1.65,wood)
+ for(const dx of [-.68,.68])for(const dz of [-.68,.68])block(balloon,dx,-.95,dz,.08,1.5,.08,cream)
+ updates.push({root:balloon,r:6.5,move:t=>{
+  const a=t*.055
+  balloon.position.set(Math.cos(a)*34,23+Math.sin(t*.7)*1.4,56+Math.sin(a)*28)
+  balloon.rotation.y=a*.7
+ }})
  // Reuse the town's vehicles and pedestrians along the new boulevards.
  for(let i=0;i<32;i++){
   const driver=i<16,dir=i%2?1:-1
@@ -372,7 +451,7 @@ function makeIsland(filming=false){
   if(driver)root.scale.set(1.36,1.32,1.38)
   root.rotation.y=dir*Math.PI/2
   root.position.z=12+36*Math.floor((i%16)/4)+dir*(driver?1.65:4.15)
-  updates.push({root,move:t=>{
+  updates.push({root,r:driver?3.2:1.6,move:t=>{
    root.position.x=dir*((t*(driver?5.8:1.63)+i*53)%198-99)
    if(!driver){
     root.children[3].position.z=.13*Math.sin(t*8+i)
@@ -380,10 +459,9 @@ function makeIsland(filming=false){
    }
   }})
  }
- const dynamic=makeBatch(updates.reduce((n,v)=>n+v.root.getObjectsByProperty('isMesh',true).length,0))
+ const dynamic=makeBatch(updates.reduce((n,v)=>n+v.root.getObjectsByProperty('isMesh',true).length,0),cube,false)
  dynamic.frustumCulled=false
  for(const {root} of updates)root.visible=false
- const regions=places.slice(1)
  function blocked(x,z,h,r){
   return walls.some(o=>h<o.h&&Math.abs(o.x-x)<o.w+r&&Math.abs(o.z-z)<o.d+r)
  }
@@ -402,15 +480,42 @@ function makeIsland(filming=false){
  world.add(sun.target)
  function update(focus,t){
   const {x,z}=focus||{x:0,z:0}
-  chunks.forEach((mesh,i)=>{
-   const site=regions[i-1]
-   mesh.visible=!!focus&&(!site||Math.hypot(site.x-x,site.z-z)<121)
-  })
-  for(const mesh of signs)mesh.visible=!!focus&&Math.hypot(mesh.position.x-x,mesh.position.z-z)<31
   world.fog.near=focus?35:23
   world.fog.far=focus?94:68
   camera.far=focus?145:100
   camera.updateProjectionMatrix()
+  syncFrustum()
+  const lodCutoff=flat2DMode?38:68
+  let visAreas=0,lodAreas=0,totalAreas=districtChunks.length
+  for(const c of baseChunks){
+   c.group.visible=!!focus&&(c.name==='floor'||frustum.intersectsBox(c.bounds))
+  }
+  for(const d of districtChunks){
+   if(!focus){d.group.visible=d.lod2d.group.visible=false;continue}
+   const dist=Math.hypot(d.site.x-x,d.site.z-z)
+   const visible=dist<118&&frustum.intersectsBox(d.bounds)
+   if(!visible){
+    d.group.visible=d.lod2d.group.visible=false
+   }else if(dist>=lodCutoff){
+    d.group.visible=false
+    d.lod2d.group.visible=true
+    visAreas++;lodAreas++
+   }else{
+    d.group.visible=true
+    d.lod2d.group.visible=false
+    visAreas++
+   }
+  }
+  if(focus){
+   frameStats.visibleAreas=visAreas
+   frameStats.totalAreas=totalAreas
+   frameStats.lod2dAreas=lodAreas
+   frameStats.culledAreas=totalAreas-visAreas
+   frameStats.mode=flat2DMode?'2D':'3D'
+  }
+  for(const mesh of signs){
+   mesh.visible=!!focus&&Math.hypot(mesh.position.x-x,mesh.position.z-z)<34&&inFrame(mesh.position.x,mesh.position.y,mesh.position.z,4.8)
+  }
   sun.position.set(x-8,14,z+3)
   sun.target.position.set(x,0,z)
   Object.assign(sun.shadow.camera,focus?{left:-16,right:16,top:17,bottom:-14}:{left:-9,right:9,top:12,bottom:-8})
@@ -418,9 +523,11 @@ function makeIsland(filming=false){
   dynamic.visible=!!focus
   if(!focus)return
   dynamic.count=0
-  for(const {root,move} of updates){
+  for(const item of updates){
+   const {root,move,r=3}=item
    move(t)
-   if(Math.hypot(root.position.x-x,root.position.z-z)>98)continue
+   if(Math.hypot(root.position.x-x,root.position.z-z)>96)continue
+   if(!inFrame(root.position.x,root.position.y+1.2,root.position.z,r))continue
    root.updateMatrixWorld(true);appendBlocks(dynamic,root)
   }
   dynamic.instanceMatrix.needsUpdate=true
@@ -442,17 +549,23 @@ function startExplorer(){
  }
  resize()
  window.addEventListener('resize',resize)
- window.startWalk({places,allowed:island.allowed,render(player,t,offset,residents=[]){
-  const target=[player.x,1.42+Math.max(0,Math.hypot(...offset)-5.5)*.2,player.z]
+ window.startWalk({places,allowed:island.allowed,setAtmosphere:(sky,rain)=>setSkyMood(sky,rain),
+  setFlat2D:on=>setFlat2DMode(on),getStats:()=>({...frameStats}),
+  render(player,t,offset,residents=[]){
+  const target=[player.x,1.42+(player.riding?.25:0)+Math.max(0,Math.hypot(...offset)-5.5)*.2,player.z]
   const eye=island.chase(target,offset)
+  // Sync camera before island culling so only objects inside this exact frame are drawn.
+  camera.position.set(...eye)
+  camera.lookAt(...target)
   island.update(player,t)
   const cast=[]
   for(const p of residents){
    const dx=player.x-p.x,dz=player.z-p.z,d=Math.hypot(dx,dz)
-   if(!p.active||d>24){p.tag.hidden=true;continue}
+   if(!p.active||d>24||!inFrame(p.x,1.2,p.z,1.8)){p.tag.hidden=true;continue}
    const near=d<5
-   cast.push({...p,d,angle:near?Math.atan2(dx,Math.max(.8,dz))*.65:0,scale:.76,step:0,
-    wave:near?-2.25+.25*Math.sin(5*t+p.id):0,nod:.05*Math.sin(2*t+p.id)})
+   cast.push({...p,d,angle:p.talking?Math.atan2(dx,dz):near?Math.atan2(dx,Math.max(.8,dz))*.65:0,scale:.76,step:0,
+    speaking:!!p.talking,
+    wave:p.talking?-2.35+.35*Math.sin(8*t+p.id):near?-2.25+.25*Math.sin(5*t+p.id):0,nod:p.talking?.12*Math.sin(6*t):.05*Math.sin(2*t+p.id)})
   }
   // Keep the instanced geometry within budget even around crowded sites.
   cast.sort((a,b)=>a.d-b.d)

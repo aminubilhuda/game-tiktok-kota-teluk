@@ -16,6 +16,9 @@ button,input,select{font:inherit;font-size:16px;border-radius:10px;padding:12px;
 button{font-weight:650;cursor:pointer;touch-action:manipulation}button:active{background:#c9f3e7}button:disabled{opacity:.55}
 .primary,#talk{background:#007369;color:white;border:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid3 button{padding:9px 4px;font-size:13px}
+.grid3 button[aria-pressed=true]{background:#007369;color:white;border-color:transparent}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #talk{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:18px;width:100%;font-size:17px}
 #talk.on{background:#b53633}#notice,aside{background:#fff0cb;color:#663b08;padding:12px;border-radius:10px}
@@ -43,8 +46,31 @@ button{font-weight:650;cursor:pointer;touch-action:manipulation}button:active{ba
 <button id="talk" disabled>Tahan untuk bicara</button>
 <small id="hint"></small>
 </section>
-<section><h2>Aksi wali kota</h2>
-<div class="grid"><button data-kind="wave">👋 Sapa</button><button data-kind="laugh">😄 Tertawa</button><button data-kind="desk">✊ Gebrak meja</button><button data-kind="parade">🎉 Parade</button></div>
+<section><h2>Aksi wali kota & panggung</h2>
+<div class="grid"><button data-kind="wave">👋 Sapa</button><button data-kind="laugh">😄 Tertawa</button><button data-kind="desk">✊ Gebrak meja</button><button data-kind="parade">🎉 Parade</button><button data-kind="fireworks" style="grid-column:1/-1;background:#fff4d4;border-color:#f0cc75;color:#7a4900">🎆 Kembang Api Kota</button></div>
+</section>
+<section><h2>Live Event & Soundboard</h2>
+<div class="grid">
+ <button data-kind="party" id="hpPartyBtn" style="background:#e3f7f2;border-color:#9bd8cb;color:#0a5e54">🎉 Pesta 30d</button>
+ <button data-kind="spotlight" id="hpSpotBtn">★ Acak Lowongan</button>
+ <button data-kind="quickPoll" id="hpPollBtn">🗳️ Poll Senja/Malam</button>
+ <button data-kind="cleanHud" id="hpCleanBtn">✨ HUD Bersih</button>
+</div>
+<div class="grid3" style="grid-template-columns:repeat(5,1fr)">
+ <button data-sound="cheer">🎉 Sorak</button>
+ <button data-sound="applause">👏 Tepuk</button>
+ <button data-sound="laugh">😂 Tawa</button>
+ <button data-sound="drumroll">🥁 Drum</button>
+ <button data-sound="horn">📯 Horn</button>
+</div>
+</section>
+<section><h2>Suasana langit & cuaca</h2>
+<div class="grid3">
+ <button data-sky="day" aria-pressed="true">☀️ Siang</button>
+ <button data-sky="sunset" aria-pressed="false">🌅 Senja</button>
+ <button data-sky="twilight" aria-pressed="false">🌙 Malam</button>
+ <button id="rainBtn" aria-pressed="false">🌧️ Hujan</button>
+</div>
 </section>
 <section><div class="row"><h2>Komentar terbaru</h2><small>Ketuk untuk balas</small></div>
 <div id="messages"></div></section>
@@ -92,7 +118,13 @@ function render(s){
  el('game').textContent=s.game?'Game terbuka':'Game belum dibuka'
  el('name').textContent=s.active||'Menunggu penonton'
  el('line').textContent=s.line||''
- el('stats').textContent=s.waiting+' dalam antrean  •  '+s.count+' warga  •  Wali kota '+s.mayor
+ el('stats').textContent=s.waiting+' dalam antrean  •  '+s.count+' warga'+(s.city?' (Lv.'+s.city.level+')':'')+'  •  Wali kota '+s.mayor
+ for(const b of document.querySelectorAll('[data-sky]'))b.setAttribute('aria-pressed',String((s.sky||'day')===b.dataset.sky))
+ el('rainBtn')?.setAttribute('aria-pressed',String(s.weather==='rain'))
+ if(el('hpPartyBtn'))el('hpPartyBtn').textContent=s.partyActive?'🎉 Pesta Aktif!':'🎉 Pesta 30d'
+ if(el('hpSpotBtn'))el('hpSpotBtn').textContent=s.spotlightJob?'★ '+s.spotlightJob+' (Ganti)':'★ Acak Lowongan'
+ if(el('hpPollBtn'))el('hpPollBtn').textContent=s.pollActive?'⏹️ Akhiri Poll':'🗳️ Poll Senja/Malam'
+ if(el('hpCleanBtn'))el('hpCleanBtn').textContent=s.cleanHud?'✨ HUD Penuh':'✨ HUD Bersih'
  const delay=Number(el('delay').value)
  el('remind').hidden=!delay||s.idle<delay*1000
  ready=s.audioReady&&!!navigator.mediaDevices?.getUserMedia&&!!window.AudioWorkletNode
@@ -128,6 +160,9 @@ async function action(kind,text){
  }catch(e){note(e.message)}
 }
 for(const button of document.querySelectorAll('[data-kind]'))button.onclick=()=>action(button.dataset.kind)
+for(const button of document.querySelectorAll('[data-sound]'))button.onclick=()=>action('sound',button.dataset.sound)
+for(const button of document.querySelectorAll('[data-sky]'))button.onclick=()=>action('sky',button.dataset.sky)
+el('rainBtn').onclick=()=>action('weather',el('rainBtn').getAttribute('aria-pressed')==='true'?'clear':'rain')
 el('ack').onclick=()=>action('ack')
 el('reply').onsubmit=e=>{e.preventDefault();if(el('text').value.trim())action('reply',el('text').value.trim())}
 function stop(){

@@ -32,7 +32,8 @@ export function residents(log,demoOnly=false){
    const place=kite?'pantai':becak?'wahana':destination(row,title)
    const slot=counts.get(place)||0
    counts.set(place,slot+1)
-   people.push({name:row.name,title,place,position:slot,id:Number.isSafeInteger(row.id)&&row.id>=0?row.id:people.length})
+   people.push({name:row.name,title,place,position:slot,id:Number.isSafeInteger(row.id)&&row.id>=0?row.id:people.length,
+    comment:String(row.comment||'').slice(0,140),line:String(row.line||'').slice(0,160),accepted:!row.effect})
   }
  }
  if(!demoOnly)for(const session of log.sessions()){

@@ -1,4 +1,4 @@
-const outcomes=['chat','accept','ghost','kick','zap','ufo','rocket']
+const outcomes=['chat','accept','ghost','kick','zap','ufo','rocket','tornado','balloon','trapdoor']
 const unusual={
  wowo:['ghost','Lho, Wowo! Itu yang minta foto kok kakinya nggak napak?'],
  batu:['accept','Jadi batu? Sini, sebelah aku. Kita bengong bareng.'],
@@ -6,7 +6,13 @@ const unusual={
  'suami kamu':['kick','Lho, kita baru kenal! Kok kamu udah melayang duluan?'],
  kucing:['accept','Boleh, tapi kalau aku panggil, jangan pura-pura tidur, ya.'],
  alien:['ufo','Eh, jemputanmu datang! Bilang aku titip oleh-oleh, ya.'],
- astronot:['rocket','Naik duluan, deh. Aku masih nyari helm buat ke Bulan.']
+ astronot:['rocket','Naik duluan, deh. Aku masih nyari helm buat ke Bulan.'],
+ hantu:['ghost','Lho, kamu mau jadi hantu? Jangan nakutin warga yang lagi antre, ya!'],
+ maling:['kick','Eh, belum jadi warga udah ngaku maling? Sana muter dulu di langit!'],
+ tuhan:['ufo','Waduh, jabatannya terlalu tinggi! Coba naik UFO dulu buat rapat di atas.'],
+ perusuh:['zap','Mau bikin rusuh di balai kota? Eh, kesetrum duluan, kan!'],
+ 'istri kamu':['kick','Lho, baru masuk balai kota udah ngajak nikah? Terbang dulu, yuk!'],
+ 'istri nya':['kick','Waduh, antrean ini buat jadi warga, bukan daftar nikah!']
 }
 const turns=new Map()
 function pick(topic,...lines){
@@ -15,7 +21,7 @@ function pick(topic,...lines){
  return lines[i]
 }
 const contact=/https?:|www\.|@|\d(?:[ .+-]*\d){6}|\b(?:wa|whatsapp|nomor hp|alamat rumah|password|otp|api key)\b/i
-const rude=/\b(?:kontol|memek|ngentot|bangsat|tolol|goblok|bokep|porno|anjing lu|bunuh diri)\b/i
+const rude=/\b(?:kontol|memek|ngentot|bangsat|tolol|goblok|(?:pem)?bokep\w*|porno|anjing lu|bunuh diri)\b/i
 const control=/[\p{Cc}\p{Cf}]/gu
 export function cleanComment(value){
  if(typeof value!=='string')return ''
@@ -24,7 +30,7 @@ export function cleanComment(value){
  return msg
 }
 export function infer(msg,key,known){
- const applicant=known||/\b(?:jadi|menjadi|daftar sebagai|melamar|pengen jadi)\b/i.test(msg)||Object.hasOwn(unusual,key)
+ const applicant=known||/\b(?:jadi|menjadi|daftar sebagai|melamar|pengen jadi|pengin jadi|pingin jadi|mahu jadi|mau menjadi|mahu menjadi|mau hakim)\b/i.test(msg)||Object.hasOwn(unusual,key)
  if(!applicant)return {chat:true,job:'Obrolan'}
  // Never put a free-form sentence or an instruction directly on the card.
  const short=/^[a-z]{1,18}(?: [a-z]{1,18}){0,2}$/.test(key)&&key.length<=24
@@ -96,6 +102,18 @@ export function fallback(job,msg,chat,defaultEffect,automatic,template,rejection
   }else if(/\b(halo+|hai+|hi|hello)\b/i.test(msg)||/^(pak|bang|bu)[!. ]*$/i.test(msg)){
    line=pick('sapa','Eh, hai! Sini, duduk dulu. Gimana harimu?','Hai juga! Pas banget, aku lagi nyari teman ngobrol.','Halo! Mau ngobrol dulu atau udah kepikiran mau jadi apa?')
    emotion='senang'
+  }else if(/\b(?:boleh|udah|sudah) follow\b/i.test(msg)){
+   line='Boleh banget! Makasih udah follow, nanti aku panggil pas UFO lewat!'
+   emotion='senang'
+  }else if(/\bufo\b/i.test(msg)){
+   line='UFO itu jemputan kilat Kota Teluk! Kalau lagi apes, dia datang sendiri.'
+   emotion='jahil'
+  }else if(/\b(?:es teh|kopi|minum)\b/i.test(msg)){
+   line='Wah, pas banget! Tambahin satu buat meja balai kota, ya!'
+   emotion='senang'
+  }else if(/\b(?:pacar|cantik|ganteng|pintar)\b/i.test(msg)){
+   line='Waduh, percaya diri tinggi! Warga Kota Teluk emang keren-keren!'
+   emotion='senang'
   }else line=pick('lain','Eh, ceritain dikit lagi, dong. Aku penasaran.','Tunggu, aku belum nangkep. Maksud kamu gimana, nih?')
   if(greeting){
    const prefix='Selamat '+greeting.time+' juga! '
@@ -135,7 +153,8 @@ export function giftGreeting(name,kind,reply){
  const line=reply||pick('gift-'+kind,...jokes[kind])
  return who+', '+line
 }
-export function promptFor({comment,job,required,application,gift,ride}){
+export function promptFor({comment,job,required,application,gift,ride,context}){
+ const ctxNote=context?('Konteks kota saat ini: Level '+(context.level||1)+(context.weather==='rain'?', sedang hujan':'')+(context.sky==='twilight'?', suasana malam':context.sky==='sunset'?', suasana senja':'')+(context.spotlightJob?', sedang buka lowongan prioritas '+context.spotlightJob:'')+'. Boleh disinggung tipis jika pas.'):''
  const systemInstruction={parts:[{text:[
  'Kamu wali kota fiktif Kota Teluk dalam game komedi Indonesia untuk semua umur.',
  'Ngobrol seperti teman yang duduk bareng di warung. Pakai aku dan kamu, bahasa lisan Indonesia yang enak dibacakan. Hindari gaya pengumuman, sapaan formal, dan singkatan chat.',
@@ -148,10 +167,11 @@ export function promptFor({comment,job,required,application,gift,ride}){
  ride==='ufo'&&tired.test(comment)?'Penonton akan dijemput UFO setelah kamu bicara. Kalau dia capek, tanggapi dengan hangat dan tawarkan pulang naik UFO. Tetap pilih chat.':'',
  'Untuk lamaran, termasuk profesi, benda, binatang, nama rekaan atau peran absurd, isi job dengan peran aman 1-3 kata (maks 24 karakter). Pertahankan ejaan peran unik. Jangan menebak identitas orang asli.',
  'Jawab maksimal 68 karakter. Bercanda kalau cocok, jangan bercanda saat orang curhat. Tanpa tautan, hinaan, SARA, nomor, konten dewasa atau data pribadi. Bila tidak pantas, alihkan ke candaan netral.',
- 'Gunakan accept untuk menerima. Pilih satu efek bila menolak: ghost dijemput hantu, kick ditendang ke langit, zap tersetrum, ufo dijemput alien, rocket ke Bulan. Kaitkan lelucon dengan kejadian itu. Jangan menyebut nama kode atau putusan, karena stempel akan muncul.',
+ 'Gunakan accept untuk menerima. Pilih satu efek bila menolak: ghost dijemput hantu, kick ditendang ke langit, zap tersetrum, ufo dijemput alien, rocket ke Bulan, tornado disapu puting beliung, balloon diangkat balon raksasa, trapdoor jeblos lantai dermaga. Kaitkan lelucon dengan kejadian itu. Jangan menyebut nama kode atau putusan, karena stempel akan muncul.',
+ ctxNote,
  application?'Ini lamaran. Jangan pilih chat.':'Tentukan apakah ini lamaran atau obrolan.',
  required?'Wajib pilih outcome '+required+'.':'Pilih hasil yang cocok dengan konteks, bervariasi, dan utamakan menerima ide lucu.'
- ].join(' ')}]}
+ ].filter(Boolean).join(' ')}]}
  if(gift)systemInstruction.parts[0].text=[
   'Kamu Pak Wali di game Kota Teluk. Seorang penonton baru memberi hadiah tanpa komentar.',
   'Balas dalam bahasa Indonesia akrab aku dan kamu. Tulis satu ucapan terima kasih lucu maksimal 48 karakter, tanpa nama atau sapaan pembuka. Nama ditambahkan game.',

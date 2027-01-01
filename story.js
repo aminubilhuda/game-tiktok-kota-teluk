@@ -14,10 +14,10 @@ async function post(path,data={}){
  return result
 }
 function lines(str,size,width){
- ctx.font='900 '+size+'px "Segoe UI", sans-serif'
+ ctx.font='800 '+size+'px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
  const rows=[]
  let current=''
- for(const word of str.split(/\s+/)){
+ for(const word of String(str||'').trim().split(/\s+/).filter(Boolean)){
   const next=(current+' '+word).trim()
   if(ctx.measureText(next).width>width&&current){rows.push(current);current=word}
   else current=next
@@ -25,14 +25,165 @@ function lines(str,size,width){
  if(current)rows.push(current)
  return rows
 }
-function lettering(str,x,y,size,color,width){
- ctx.font='900 '+size+'px "Segoe UI", sans-serif'
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
- ctx.lineWidth=size*.14;ctx.strokeStyle='#10222fea';ctx.fillStyle=color
- ctx.strokeText(str,x,y,width);ctx.fillText(str,x,y,width)
+function rrect(x,y,w,h,r){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r)
+}
+function pill(text,x,y,size,bg,fg,border,dotColor){
+ ctx.font='800 '+size+'px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+ const padX=26,dotGap=dotColor?26:0
+ const tw=Math.min(760,ctx.measureText(text).width)
+ const w=tw+padX*2+dotGap,h=size+26
+ ctx.save()
+ ctx.shadowColor='rgba(4,14,22,.35)';ctx.shadowBlur=18;ctx.shadowOffsetY=6
+ rrect(x-w/2,y-h/2,w,h,h/2)
+ ctx.fillStyle=bg;ctx.fill()
+ if(border){ctx.lineWidth=2.5;ctx.strokeStyle=border;ctx.stroke()}
+ ctx.shadowColor='transparent'
+ if(dotColor){
+  ctx.beginPath();ctx.arc(x-w/2+padX+6,y,7,0,Math.PI*2)
+  ctx.fillStyle=dotColor;ctx.fill()
+ }
+ ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.fillText(text,x+dotGap/2,y+1,tw)
+ ctx.restore()
+ return h
+}
+function commentCard(p,y,alpha,slideY=0){
+ if(!p?.comment||alpha<=.01)return 0
+ const q='“'+p.comment+'”'
+ const rows=lines(q,32,620).slice(0,2)
+ const h=64+rows.length*40,w=804,x=540-w/2,top=y+slideY
+ const hue=['#e05a47','#00897b','#7c52d1','#2179cc','#d97b18','#c43d73'][Number(p.id||0)%6]
+ ctx.save()
+ ctx.globalAlpha=alpha
+ ctx.shadowColor='rgba(6,18,28,.38)';ctx.shadowBlur=28;ctx.shadowOffsetY=10
+ rrect(x,top,w,h,24)
+ ctx.fillStyle='rgba(255,252,244,.96)';ctx.fill()
+ ctx.shadowColor='transparent'
+ ctx.save();rrect(x,top,w,h,24);ctx.clip()
+ ctx.fillStyle=hue;ctx.fillRect(x,top,12,h)
+ ctx.restore()
+ ctx.lineWidth=2;ctx.strokeStyle='rgba(16,42,56,.12)';rrect(x,top,w,h,24);ctx.stroke()
+ // Avatar badge
+ const ax=x+56,ay=top+h/2
+ ctx.beginPath();ctx.arc(ax,ay,28,0,Math.PI*2);ctx.fillStyle=hue;ctx.fill()
+ const initial=Array.from(String(p.name||'P').replace(/^[^\p{L}\p{N}]+/u,'')||'P')[0].toUpperCase()
+ ctx.fillStyle='#fffaf0';ctx.font='900 28px "Segoe UI", -apple-system, sans-serif'
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(initial,ax,ay+1)
+ // Viewer label & comment
+ ctx.textAlign='left';ctx.textBaseline='middle'
+ ctx.fillStyle='#00756b';ctx.font='800 22px "Segoe UI", -apple-system, sans-serif'
+ ctx.fillText('KOMENTAR PENONTON  •  '+String(p.name||'Penonton').slice(0,22),x+102,top+30,668)
+ ctx.fillStyle='#132b36';ctx.font='800 32px "Segoe UI", -apple-system, sans-serif'
+ rows.forEach((row,i)=>ctx.fillText(row,x+102,top+70+i*40,668))
+ ctx.restore()
+ return h
+}
+function subtitleCard(text,u,speakerLabel,speakerColor,activeColor){
+ const size=46,maxW=728,lineH=58
+ const all=lines(text,size,maxW)
+ // Keep up to 3 lines in one card so short endings never dangle awkwardly.
+ const pages=[]
+ if(all.length<=3)pages.push(all)
+ else{
+  for(let i=0;i<all.length;i+=2)pages.push(all.slice(i,i+2))
+  if(pages.length>1&&pages.at(-1).length===1&&pages.at(-1)[0].split(/\s+/).length<=2){
+   pages[pages.length-2].push(pages.pop()[0])
+  }
+ }
+ const weights=pages.map(pg=>Math.max(12,pg.join(' ').length))
+ const totalW=weights.reduce((a,b)=>a+b,0)
+ const speechU=Math.min(1,Math.max(0,(u-.04)/.88))
+ let acc=0,pgIdx=pages.length-1,localU=1
+ for(let i=0;i<pages.length;i++){
+  const span=weights[i]/totalW
+  if(speechU<=acc+span||i===pages.length-1){
+   pgIdx=i;localU=Math.min(1,Math.max(0,(speechU-acc)/Math.max(.001,span)));break
+  }
+  acc+=span
+ }
+ const visible=pages[pgIdx]
+ const wordsTotal=visible.reduce((n,row)=>n+row.split(/\s+/).length,0)
+ const activeWords=Math.max(1,Math.ceil(localU*wordsTotal))
+ const padX=36,padY=26
+ const boxW=804,boxH=visible.length*lineH+padY*2
+ const boxX=540-boxW/2,boxY=1470-boxH/2
+ const pop=Math.min(1,u*7),scale=.96+.04*pop
+ ctx.save()
+ ctx.translate(540,boxY+boxH/2);ctx.scale(scale,scale);ctx.translate(-540,-(boxY+boxH/2))
+ ctx.globalAlpha=Math.min(1,u*8)
+ ctx.shadowColor='rgba(4,12,20,.45)';ctx.shadowBlur=28;ctx.shadowOffsetY=10
+ rrect(boxX,boxY,boxW,boxH,28)
+ ctx.fillStyle='rgba(10,25,36,.84)';ctx.fill()
+ ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.stroke()
+ ctx.shadowColor='transparent'
+ if(speakerLabel){
+  ctx.font='800 24px "Segoe UI", -apple-system, sans-serif'
+  const sw=Math.min(460,ctx.measureText(speakerLabel).width)+36,sh=38
+  rrect(boxX+28,boxY-sh/2,sw,sh,sh/2)
+  ctx.fillStyle=speakerColor;ctx.fill()
+  ctx.fillStyle='#0d222c';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillText(speakerLabel,boxX+28+sw/2,boxY+1,sw-20)
+ }
+ ctx.font='800 '+size+'px "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'
+ ctx.textBaseline='middle'
+ let seen=0
+ visible.forEach((row,ri)=>{
+  const words=row.split(/\s+/)
+  const y=boxY+padY+(ri+.5)*lineH
+  const totalRowW=ctx.measureText(row).width
+  const fit=totalRowW>maxW?maxW/totalRowW:1
+  ctx.save()
+  ctx.translate(540,y);ctx.scale(fit,1)
+  let cx=-totalRowW/2
+  const spaceW=ctx.measureText(' ').width
+  ctx.textAlign='left'
+  for(const w of words){
+   seen++
+   const ww=ctx.measureText(w).width
+   ctx.fillStyle=seen<=activeWords?activeColor:'#fffdf8'
+   ctx.fillText(w,cx,0)
+   cx+=ww+spaceW
+  }
+  ctx.restore()
+ })
+ ctx.restore()
+}
+function decisionStamp(decision,u,t){
+ const ok=decision==='diterima'
+ if(ok){
+  const palette=['#ffcf49','#4ee8c8','#ff6b81','#fff6dc','#38bdf8']
+  for(let i=0;i<44;i++){
+   const p=((u*1.25+i*.07)%1)
+   const cx=70+((i*173)%940)+Math.sin(t*5+i)*26
+   const cy=140+p*1580
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(t*4+i*1.3)
+   ctx.globalAlpha=Math.sin(p*Math.PI)*.92
+   ctx.fillStyle=palette[i%palette.length]
+   ctx.fillRect(-10,-6,20,12)
+   ctx.restore()
+  }
+ }
+ const enter=Math.min(1,Math.max(0,(u-.06)/.24))
+ if(enter<=0)return
+ const bounce=enter<1?1.35-.35*enter+.18*Math.sin(enter*Math.PI):1
+ const w=680,h=124,y=320
+ ctx.save()
+ ctx.translate(540,y);ctx.rotate(ok?-.04:.04);ctx.scale(bounce,bounce)
+ ctx.shadowColor='rgba(4,12,20,.45)';ctx.shadowBlur=30;ctx.shadowOffsetY=10
+ rrect(-w/2,-h/2,w,h,24)
+ ctx.fillStyle=ok?'rgba(9,94,86,.94)':'rgba(153,27,54,.94)';ctx.fill()
+ ctx.lineWidth=5;ctx.strokeStyle=ok?'#83f9c3':'#ff9aa2';ctx.stroke()
+ ctx.shadowColor='transparent'
+ ctx.fillStyle='#fffdf5';ctx.font='900 46px "Segoe UI", -apple-system, sans-serif'
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.fillText(ok?'✓  LAMARAN DITERIMA':'✕  LAMARAN DITOLAK',0,2,w-48)
+ ctx.restore()
 }
 function frame(t){
- const shot=movie.shots.find(s=>t<s.start+s.duration)||movie.shots.at(-1)
+ const idx=movie.shots.findIndex(s=>t<s.start+s.duration)
+ const shot=movie.shots[idx<0?movie.shots.length-1:idx]
+ const prevShot=idx>0?movie.shots[idx-1]:null
  if(!running&&!automatic){
   const current=$('script').children[movie.shots.indexOf(shot)]
   if(current&&!current.hasAttribute('aria-current')){
@@ -45,23 +196,24 @@ function frame(t){
  const effect=p.effect||p.ride
  let eye,target,age=1.9
  if(type==='open'){
-  eye=[3.3-2.6*ease,7-3.4*ease,12-4*ease];target=[-.6,1,.65];age=1.2*ease
+  eye=[3.3-2.6*ease,6.5-3.2*ease,11.6-3.8*ease];target=[-.55,.95,.65];age=1.2*ease
  }else if(type==='guest'){
-  eye=[-1.25+.32*ease,2.36,3.42-.24*ease];target=[-.11,1.52,0]
+  eye=[-1.22+.3*ease,2.04,3.26-.22*ease];target=[-.11,1.28,0]
  }else if(type==='mayor'){
-  eye=[.54-.26*ease,2.24,-.83+.25*ease];target=[-1.36,1.49,2.25];age=2.33+4.42*u
+  eye=[.5-.24*ease,1.96,-.76+.22*ease];target=[-1.36,1.25,2.25];age=2.33+4.42*u
  }else if(type==='action'){
   age=effect?8.16+u*(effect==='zap'?2.74:1.78):6.86+u*1.55
   const rise=['rocket','kick','ghost'].includes(effect)?Math.max(0,(u-.24)/.76):0
   const height=effect==='rocket'?11*rise*rise:effect==='kick'?15*rise-6*rise*rise:9*rise*rise
   const dx=effect==='kick'?2*rise:effect==='rocket'?-1.17*rise*rise:0
-  eye=[3.7+dx,3+height*.8,5.2+ease];target=[-.5+dx,1.4+height,.65]
+  eye=[3.6+dx,2.75+height*.8,5+ease];target=[-.5+dx,1.22+height,.65]
  }else{
-  eye=[3.8+ease*2,3.5+ease*3,7+ease*4];target=[-.65,1,1]
+  eye=[3.7+ease*2,3.2+ease*2.8,6.8+ease*3.8];target=[-.62,.95,1]
  }
  const costume=automatic?null:characters[$('character').value]
- const state={costume,shot:{eye,target,type},queue:type==='end'&&effect?[]:[p],mayor:p.mayor||'Bu Sari',mayorCrowned:p.mayorCrowned}
  const site=shot.site||movie.site
+ const moodSky=/hantu|lentera|malam/i.test(movie.title||'')?'twilight':['pantai','marina','kafe'].includes(site?.id)?'sunset':'day'
+ const state={costume,moodSky,shot:{eye,target,type},queue:type==='end'&&effect?[]:[p],mayor:p.mayor||'Bu Sari',mayorCrowned:p.mayorCrowned}
  state.inCity=!!site&&site.id!=='kantor'
  if(shot.motion)state.motion={shot,u,models:shot.models??movie.models}
  else if(type==='drama')stageAction(state,shot,u,shot.plot??movie.plot)
@@ -69,36 +221,66 @@ function frame(t){
  if(onSite){
   const {x,z}=site,talking=type==='guest',outro=type==='end'
   const zoom=outro?1-ease:ease
-  state.shot.eye=talking?[x-.38+ease*.45,2.17,z+3.8]:[x+1.1-zoom,4.4-zoom*1.8,z+9-zoom*3]
-  state.shot.target=[x,talking?1.48:2.18,z]
+  state.shot.eye=talking?[x-.38+ease*.45,1.98,z+3.65]:[x+1.1-zoom,4.2-zoom*1.7,z+8.8-zoom*2.9]
+  state.shot.target=[x,talking?1.32:2.02,z]
   state.queue=[]
   state.explore={x,z:talking?z:z-1.65+u*1.8,angle:talking?-.09:0,step:talking?0:Math.sin(t*9),id:p.id,crowned:p.crowned,talking}
  }
  const fx=p.gift==='parade'&&type==='action'?{kind:'parade',time:(20+shot.start)*1000}:null
  ctx.drawImage(drawScene(state,20+t,age,fx),0,0,1080,1920)
+ // Filmic top/bottom scrim & soft vignette
  const shade=ctx.createLinearGradient(0,0,0,1920)
- shade.addColorStop(0,'#0c20344a');shade.addColorStop(.28,'#00000000');shade.addColorStop(.58,'#00000000');shade.addColorStop(1,'#061522c9')
+ shade.addColorStop(0,'rgba(8,22,32,.52)');shade.addColorStop(.18,'rgba(8,22,32,.08)')
+ shade.addColorStop(.64,'rgba(8,22,32,0)');shade.addColorStop(1,'rgba(6,18,28,.76)')
  ctx.fillStyle=shade;ctx.fillRect(0,0,1080,1920)
- if(type==='drama'){
-  const first=shot.start===0
-  const tag=shot.beat==='arrive'?'KANTOR WALI KOTA':site.name.toUpperCase()
-  lettering(tag+(movie.demo?'  /  CONTOH':'  /  DRAMATISASI'),540,185,34,'#ffda72',870)
-  if(first)lines(movie.title,71,882).slice(0,2).forEach((l,i)=>lettering(l,540,294+i*80,71,'#fff8e6',880))
- }else if(type==='action'&&shot.decision){
-  lettering('LAMARAN '+shot.decision.toUpperCase(),540,296,59,shot.decision==='diterima'?'#83f9c3':'#ff976f',875)
- }else if(type==='open'){
-  lettering((onSite?movie.site.name.toUpperCase():'KOTA TELUK')+(movie.demo?'   /   CONTOH':''),540,282,38,'#ffda72',840)
-  lines(movie.title,86,900).slice(0,3).forEach((l,i)=>lettering(l,540,380+i*94,86,'#fff8e6',900))
+
+ // Top location pill (cleanly above 3D signboards)
+ const locName=shot.beat==='arrive'||type==='guest'||type==='mayor'||type==='action'||(type==='end'&&!onSite)?'KANTOR WALI KOTA':(site?.name||'KOTA TELUK').toUpperCase()
+ const hookP=movie.shots.find(s=>s.p?.comment&&!s.p.gift)?.p
+ const showHook=(type==='drama'||type==='open')&&t<3.5&&hookP
+ const badgeKind=showHook&&movie.title?movie.title.toUpperCase():type==='drama'?(movie.demo?'CONTOH':'DRAMATISASI'):type==='guest'||type==='mayor'?'BALAI KOTA':type==='action'?'KEPUTUSAN':'KOTA TELUK'
+ pill(locName+'  •  '+badgeKind,540,76,25,'rgba(11,29,40,.86)','#fff7dc','rgba(255,218,114,.48)',type==='action'?'#83f9c3':'#ffda72')
+
+ // First 3.5s viral comment hook card
+ if(showHook){
+  const alpha=Math.min(1,t/.32,Math.max(0,(3.5-t)/.4))
+  const slide=(1-Math.min(1,t/.32))*-28
+  commentCard(hookP,130,alpha,slide)
+ }else if(type==='drama'&&shot.start===0&&movie.title){
+  pill(movie.title,540,154,32,'rgba(12,34,46,.88)','#ffda72','rgba(114,222,190,.55)')
+ }else if(type==='guest'&&p?.comment){
+  const alpha=Math.min(1,u*6,Math.max(0,(1-u)*6))
+  commentCard(p,130,alpha,(1-Math.min(1,u*6))*-22)
  }
+
+ if(type==='action'&&shot.decision)decisionStamp(shot.decision,u,t)
+
+ if(type==='end'){
+  const pop=Math.min(1,u*5)
+  ctx.save();ctx.globalAlpha=pop
+  pill('KOTA TELUK 3D',540,210,44,'rgba(11,29,40,.9)','#ffda72','rgba(255,218,114,.65)')
+  pill('Komen profesi kamu di bawah!',540,294,28,'rgba(114,222,190,.96)','#0e2830',null)
+  ctx.restore()
+ }
+
  if(text){
-  if(shot.speaker)lettering(shot.speaker.toUpperCase(),540,1340,38,'#ffda72',840)
-  const list=lines(text,58,860)
-  const page=Math.min(Math.floor(u*Math.ceil(list.length/2)),Math.ceil(list.length/2)-1)*2
-  list.slice(page,page+2).forEach((line,i)=>lettering(line,540,1430+i*76,58,type==='mayor'?'#ffdb79':'#fffaf1',880))
+  const speakerLabel=shot.speaker?shot.speaker.toUpperCase():type==='mayor'?'WALI KOTA':type==='guest'&&!p.gift?String(p.name||'PENONTON').slice(0,20).toUpperCase():''
+  const speakerColor=type==='mayor'?'#ffcf5c':type==='guest'?'#72debe':'#ffda72'
+  const activeColor=type==='mayor'?'#ffe484':'#ffd866'
+  subtitleCard(text,u,speakerLabel,speakerColor,activeColor)
  }
- if(type==='end')lettering('KOTA TELUK',540,375,68,'#ffdb79',880)
- const fade=Math.max(0,1-t/.35,1-(movie.duration-t)/.52)
- if(fade>0){ctx.fillStyle='rgba(6,18,24,'+fade+')';ctx.fillRect(0,0,1080,1920)}
+
+ // Top progress bar
+ ctx.fillStyle='rgba(10,24,34,.38)';ctx.fillRect(0,0,1080,8)
+ const prog=ctx.createLinearGradient(0,0,1080,0)
+ prog.addColorStop(0,'#49e3c4');prog.addColorStop(1,'#ffd166')
+ ctx.fillStyle=prog;ctx.fillRect(0,0,1080*Math.min(1,Math.max(0,t/Math.max(.1,movie.duration))),8)
+
+ // Smooth act dip transition & movie fade-in/out
+ const actChange=prevShot&&prevShot.type!==type
+ const dip=actChange&&local<.14?(1-local/.14)*.42:0
+ const fade=Math.max(dip,1-t/.35,1-(movie.duration-t)/.52)
+ if(fade>0){ctx.fillStyle='rgba(6,18,24,'+Math.min(1,fade)+')';ctx.fillRect(0,0,1080,1920)}
  $('scrub').value=t
  $('time').textContent=clockText(t)+' / '+clockText(movie.duration)
 }

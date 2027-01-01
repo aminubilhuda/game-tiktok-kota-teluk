@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {compileFilm} from './screenplay.mjs'
 import {direct,stagePlan} from './director.mjs'
+import {episodeKeys} from './episodes.mjs'
 
 const read=f=>readFileSync(f,'utf8')
 const recorded=JSON.parse(read('demo-bakso.json'))
@@ -46,6 +47,10 @@ assert.deepEqual(render(sceneShot,sample.models,.4).a,original.a)
 for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','guru','jadi presiden','jadi ceo',
  'jadi kaya','buka lapak','tukang sayur','montir','sepeda bmx','kontraktor','tentara','sekretaris',
  'polisi lalu lintas','polisi patroli malam','polwan ramah','jadi polisi','jadi polisi','jadi polisi',
+ 'pelukis','mau jadi penyanyi','mau jadi artis','pengamen jalan','penjual kopi','barista',
+ 'nelayan','mau jadi nahkoda yang terbaik','petani','mahu jadi CEO sawit','programmer','pak rt','pak rw','bupati','mau hakim',
+ 'tukang bersih bersih','aku mau jadi tukang londri','aku mau jadi supir','mau jadi tukang pos','mau jadi hantu',
+ 'aku mau jadi maling','mau jadi atlet volley','mau jadi anak baik','mahu jadi sultan','boss mudaa','raja jalanan ontel',
  'chef','penjual nasi','jual bakso','penjual soto','tukang mi ayam','penjual kue','ikut'].entries()){
  const plan=stagePlan([{actor,comment}],'auto')
  assert.equal(plan.kind,'free',comment)
@@ -64,6 +69,12 @@ for(const [actor,comment] of ['jadi warga yang baik','jadi warga','jadi warga','
  }
 }
 check(stagePlan([{comment:'mau jadi tukang becak',effect:'rocket'}],'auto'))
+for(const key of episodeKeys){
+ const manual=stagePlan([{comment:'halo',actor:1}],key,'auto')
+ assert.equal(manual.kind,'free',key)
+ assert(manual.beats.length>=4,key)
+ check(manual)
+}
 const kite=compileFilm(JSON.parse(read('demo-kite.json')))
 check(kite)
 assert(kite.beats.at(-1).motion.items[0].keys.every(k=>k[2]>3&&k[8]===0))

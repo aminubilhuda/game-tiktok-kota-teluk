@@ -130,7 +130,7 @@ function citizenCard(p,num,a){
   // Lighthouse emblem
   box(10,20,18,4,gold);box(14,11,10,10,white);box(14,14,10,3,red)
   box(11,8,16,3,gold);box(16,5,6,3,gold);box(7,24,24,2,'#6ae2d2')
-  text(p.effect?'PERMOHONAN':'KARTU WARGA',109,15,19,white,142)
+  text(p.effect?'PERMOHONAN':p.spotlight?'WARGA BONUS +2':'KARTU WARGA',109,15,p.spotlight?16:19,p.spotlight?gold:white,142)
   for(let i=0;i<3;i++)box(189+i*9,8,5,15,i===1?gold:'#4aa7a1')
   box(8,42,72,76,ink,6)
   drawPhoto(p,10,44,68,72,4)
@@ -242,6 +242,31 @@ function rejectionAccents(m,p){
    stroke([[236+r*x,566+r*y],[236+(r+40)*x,566+(r+40)*y]],i%2?gold:white,6)
   }
  }
+ if(kind==='tornado'&&u>.08){
+  g.save()
+  for(let i=0;i<5;i++){
+   const y=615-i*64-u*120,rx=42+i*22
+   g.beginPath();g.ellipse(262+Math.sin(u*16+i)*22,y,rx,11+i*2,0,0,7)
+   g.lineWidth=3.5;g.strokeStyle=i%2?'#99f6ff':'#ffffffcc';g.stroke()
+  }
+  g.restore()
+ }
+ if(kind==='balloon'&&u>.1){
+  for(let i=0;i<12;i++){
+   const phase=(u*2.2+i*.31)%1
+   const x=260+Math.sin(i*17+u*5)*90,y=540-Math.min(420,m.dy*85)+phase*95
+   box(x,y,(1-phase)*9,(1-phase)*9,[gold,'#ff6699','#6bf2ff',white][i%4],4)
+  }
+ }
+ if(kind==='trapdoor'&&u>.14&&u<.82){
+  g.save()
+  for(let i=0;i<12;i++){
+   const ang=i*Math.PI/6,r=18+u*105
+   g.globalAlpha=Math.max(0,1-u*1.2)
+   box(262+Math.cos(ang)*r,610+Math.sin(ang)*r*.38-u*35,10,10,i%2?'#efe4c4':'#bfa67a',5)
+  }
+  g.restore()
+ }
  if(p.ride&&u>.17){
   const label={ufo:'Dijemput UFO!',rocket:'Meluncur ke Bulan!',ghost:'Dijemput hantu!'}
   tag(label[kind],270,163,290,39,ink,white,21)
@@ -274,6 +299,13 @@ function rejectionMotion(p,a){
   dy=3*lift;scale=1-lift*lift;spin=t*15
  }else if(kind==='rocket'){
   dy=11*t*t;dx=-1.17*t*t;roll=.12*t
+ }else if(kind==='tornado'){
+  dy=11.5*t*t;dx=Math.sin(t*22)*(.35+1.7*t);roll=.45*Math.sin(t*18);spin=t*24
+ }else if(kind==='balloon'){
+  dy=9.8*t*t;dx=.52*Math.sin(t*7);roll=.14*Math.sin(t*8)
+ }else if(kind==='trapdoor'){
+  const drop=Math.max(0,(u-.28)/.72)
+  dy=-8.5*drop*drop;scale=Math.max(.001,1-drop*.95);roll=drop*.4
  }
  return {kind,u,dx,dy,dz,roll,spin,scale:Math.max(.001,scale),arms:Math.min(2.45,u*12)}
 }
@@ -338,15 +370,18 @@ if(typeof window.startWalk==='function'){
  startExplorer()
 }else if(typeof window.startFilm==='function'){
  let island
+ if(typeof setFlat2DMode==='function')setFlat2DMode(false)
  window.startFilm((state,t,age,fx)=>{
   if(typeof renderer==='undefined')throw Error('Aktifkan WebGL 2 untuk Studio cerita.')
+  if(typeof setSkyMood==='function')setSkyMood(state.moodSky||'day')
   if(state.motion)stageMotion(state,state.motion.shot,state.motion.u,state.motion.models)
-  if(state.explore&&!island)island=makeIsland(true)
-  island?.update(state.explore||(state.inCity?{x:0,z:0}:null),t)
   if(renderer.domElement.width!==1080||renderer.domElement.height!==1920)renderer.setSize(1080,1920,false)
   camera.aspect=9/16
   camera.zoom=1
   camera.updateProjectionMatrix()
+  if(state.shot){camera.position.set(...state.shot.eye);camera.lookAt(...state.shot.target)}
+  if(state.explore&&!island)island=makeIsland(true)
+  island?.update(state.explore||(state.inCity?{x:0,z:0}:null),t)
   animate(state,t,age,fx,t*1000)
   return renderer.domElement
  })
@@ -401,17 +436,136 @@ function drawSocial(s,now){
   g.restore()
  }
 }
+function drawRain(t){
+ g.save()
+ g.strokeStyle='rgba(222,246,255,0.44)'
+ g.lineWidth=1.5
+ for(let i=0;i<56;i++){
+  const sx=(i*97.3+t*110)%580-20
+  const sy=(i*131.7+t*(540+i%5*45))%980-20
+  g.beginPath();g.moveTo(sx,sy);g.lineTo(sx-7,sy+24);g.stroke()
+ }
+ g.fillStyle='rgba(218,244,255,0.28)'
+ for(let i=0;i<14;i++){
+  const u=(t*2.4+i*.37)%1
+  const rx=32+(i*79)%476,ry=640+(i*43)%210
+  g.fillRect(rx-u*8,ry,u*16,1.6)
+ }
+ g.restore()
+}
+function drawFireworks(fw,now){
+ const palette=['#ffcf49','#49f2d0','#ff5c8a','#89d8ff','#fff7d6','#ff9c42']
+ const bursts=[
+  {x:108,y:200,delay:0},{x:432,y:215,delay:.55},{x:270,y:178,delay:1.15},
+  {x:165,y:265,delay:1.75},{x:378,y:255,delay:2.35},{x:270,y:225,delay:3.0}
+ ]
+ const elapsed=(now-fw.time)/1000
+ g.save()
+ for(let b=0;b<bursts.length;b++){
+  const u=elapsed-bursts[b].delay
+  if(u<0||u>1.55)continue
+  const k=u/1.55,fade=Math.max(0,1-k*k),radius=18+98*(1-(1-k)**3)
+  const cx=bursts[b].x,cy=bursts[b].y+18*k*k
+  g.globalAlpha=fade
+  for(let i=0;i<18;i++){
+   const ang=i*Math.PI/9+b*.3
+   const px=cx+Math.cos(ang)*radius*(.78+(i%3)*.14)
+   const py=cy+Math.sin(ang)*radius*(.78+(i%3)*.14)
+   const size=Math.max(2,6.5*(1-k*.7))
+   box(px-size/2,py-size/2,size,size,palette[(i+b)%palette.length],2)
+  }
+ }
+ g.restore()
+}
+function drawCityHeader(s){
+ const city=s.city||{level:1,name:'Desa Teluk',target:5,prevTarget:0}
+ if(s.cleanHud){
+  tag('KOTA TELUK  •  Lv.'+city.level+' '+city.name+'  •  '+s.count+' warga',270,46,374,28,'#13263cd6',white,14)
+  return
+ }
+ g.lineWidth=8;g.lineJoin='round';g.font='900 40px "Segoe UI", sans-serif'
+ g.textAlign='center';g.textBaseline='middle';g.strokeStyle=ink
+ g.strokeText('KOTA TELUK',270,48)
+ text('KOTA TELUK',270,45,40,white)
+ tag('Lv.'+city.level+' '+city.name+'  •  '+s.count+' warga  •  '+s.waiting+' antre',270,85,326,25,'#15253ce0',white,13.5)
+ const span=Math.max(1,city.target-city.prevTarget)
+ const pct=s.count>=city.target?1:Math.max(0,Math.min(1,(s.count-city.prevTarget)/span))
+ const bw=292,bh=18,bx=270-bw/2,by=104
+ box(bx-1,by-1,bw+2,bh+3,'#101a2ed9',10)
+ box(bx,by,bw,bh,'#1c324ad9',9)
+ if(pct>0)box(bx+2,by+2,Math.max(10,(bw-4)*pct),bh-4,pct>=1?gold:'#22cfa8',7)
+ const likeMod=(s.likeTotal||0)%100
+ const goalText=s.count>=city.target?'★ KOTA MAKSIMAL':'Target Lv.'+(city.level+1)+': '+s.count+'/'+city.target
+ text(goalText+'  •  ♥ '+likeMod+'/100',270,by+bh/2,11,white,bw-12)
+}
+function drawLivePoll(poll,now){
+ if(!poll||now>=poll.until)return
+ const [v0,v1]=poll.votes||[0,0],total=v0+v1
+ const pct0=total?Math.round(v0*100/total):50,pct1=100-pct0
+ const split=total?Math.max(.22,Math.min(.78,v0/total)):.5
+ const w=474,h=62,x=270-w/2,y=594
+ box(x-2,y-2,w+4,h+6,ink,12)
+ box(x,y,w,h,'#13263cf2',10)
+ box(x,y,w,3,gold,2)
+ const leftSec=Math.max(0,Math.ceil((poll.endsAt-now)/1000))
+ const title=poll.active?'🗳️ '+poll.question:'🏆 PEMENANG: '+poll.options[poll.winner||0]
+ g.textAlign='left';g.textBaseline='middle';g.font='900 13px "Segoe UI",sans-serif';g.fillStyle=poll.active?white:gold
+ g.fillText(title,x+12,y+16,w-88)
+ const badge=poll.active?leftSec+'d':'SELESAI'
+ box(x+w-68,y+6,58,19,poll.active?gold:'#18a885',9)
+ text(badge,x+w-39,y+16,11.5,ink,54)
+ const bx=x+12,by=y+31,bw=w-24,bh=23,w0=Math.round(bw*split),w1=bw-w0
+ const c0=!poll.active&&poll.winner===0?gold:'#0e9b8a'
+ const c1=!poll.active&&poll.winner===1?gold:'#d9476a'
+ box(bx,by,w0-1,bh,c0,6)
+ box(bx+w0+1,by,w1-1,bh,c1,6)
+ text('1 · '+poll.options[0]+' ('+pct0+'%)',bx+w0/2,by+bh/2,12,!poll.active&&poll.winner===0?ink:white,Math.max(60,w0-8))
+ text('2 · '+poll.options[1]+' ('+pct1+'%)',bx+w0+w1/2,by+bh/2,12,!poll.active&&poll.winner===1?ink:white,Math.max(60,w1-8))
+}
+function drawLiveTicker(s,now,t){
+ const urgent=!!(s.poll?.active||s.spotlightJob)
+ if(s.cleanHud&&!s.poll?.active)return
+ // Auto-hide periodic fade when no urgent Poll/Spotlight is active so >85% of the screen stays clear!
+ let alpha=1
+ if(!urgent){
+  const phase=t%16
+  if(phase>6.6)return
+  alpha=phase<.5?phase/.5:phase>6?(6.6-phase)/.6:1
+ }
+ const items=[]
+ if(s.poll?.active)items.push({c:'#124e66e6',f:gold,msg:'🗳️ VOTING LIVE: Ketik 1 atau 2 di kolom komentar sekarang!'})
+ if(s.spotlightJob)items.push({c:'#663c08e6',f:'#ffe173',msg:'★ LOWONGAN: Ketik "'+s.spotlightJob.toUpperCase()+'" → 100% Diterima & +2 Warga!'})
+ if(s.topGifters?.length)items.push({c:'#4b1d52e6',f:'#ffe27a',msg:'👑 Sultan Sesi: '+s.topGifters[0].name+' ('+s.topGifters[0].coins+' koin)'})
+ items.push({c:'#14293ed6',f:'#dff7ff',msg:'🌹 Mawar = Salip Antrean  •  🫰 Finger Heart = Jadi Wali Kota'})
+ items.push({c:'#14293ed6',f:'#dff7ff',msg:'♥ Tap-tap layar! Tiap 100 Like = Kembang Api Kota'})
+ if(s.topJob)items.push({c:'#14293ed6',f:'#89f0d8',msg:'🔥 Profesi Terfavorit Sesi Ini: '+s.topJob.toUpperCase()})
+ const idx=urgent?Math.floor(t/4.5)%items.length:Math.floor(t/16)%items.length
+ const item=items[idx]
+ g.save()
+ g.globalAlpha=alpha
+ tag(item.msg,270,796,486,26,item.c,item.f,12.5)
+ g.restore()
+}
 function draw(){
  if(!s){requestAnimationFrame(draw);return}
  try{
  let now=Date.now()+delta,t=now/1000,a=(now-s.start)/1000,p=s.queue[0],fx=s.fx&&now-s.fx.time<4000?s.fx:null
+ const fw=s.fireworks&&now<s.fireworks.until?s.fireworks:null
+ const partyLeft=Math.max(0,Math.ceil(((s.partyUntil||0)-now)/1000))
+ if(typeof setSkyMood==='function'){
+  const sky=typeof resolveSky==='function'?resolveSky(s.sky||'day',t):'day'
+  setSkyMood(sky,s.weather==='rain')
+ }
+ if(typeof setFlat2DMode==='function')setFlat2DMode(s.renderMode!=='3d')
  if(p?.extra&&a>5)a=Math.max(5,a-p.extra/1000)
  if(a>1.45)a=Math.max(1.45,a-(p?.delay||0)/1000)
  if(!fx&&p?.gift==='parade'&&a>=0&&a<4)fx={name:p.name,label:'Parade untuk',time:s.start}
  const follow=now<s.follow?.end?s.follow:null
  animate(now<s.previewMayor?.until?{...s,mayor:s.previewMayor.name,mayorCrowned:true}:s,t,a,fx,now)
- if(follow||fx||p&&!p.chat&&!p.effect&&a>7.65&&a<9.7){
- for(let i=0;i<74;i++)box(i*157%540,(t*210+i*67)%810,8,12,[gold,white,red,teal][i%4])
+ if(s.weather==='rain')drawRain(t)
+ if(fw)drawFireworks(fw,now)
+ if(follow||fx||fw||partyLeft>0||p&&!p.chat&&!p.effect&&a>7.65&&a<9.7){
+ for(let i=0;i<(partyLeft>0&&!fx&&!fw?34:74);i++)box(i*157%540,(t*210+i*67)%810,8,12,[gold,white,red,teal][i%4])
  }
 
  g.lineWidth=8;g.lineJoin='round';g.font='900 43px "Segoe UI", sans-serif'
@@ -420,10 +574,21 @@ function draw(){
   tag('Terima kasih sudah follow!',270,234,314,40,ink,gold,21)
   tag(follow.name+(follow.count>1?' +'+(follow.count-1)+' lainnya':''),270,271,292,35,teal,white,21)
  }else{
- g.strokeText('KOTA TELUK',270,62)
- text('KOTA TELUK',270,59,43,white)
- tag(s.count+' warga   •   '+s.waiting+' antre',270,109,214,31,ink,white,17)
- if(!p)tag('Siapa warga pertama?',152,391,269,61)
+ drawCityHeader(s)
+ if(!p){
+  const mc=now<(s.idlePrompt?.until||0)?s.idlePrompt.text:null
+  if(mc){
+   const lines=['']
+   for(const w of mc.split(' ')){
+    if((lines[lines.length-1]+w).length>21&&lines[lines.length-1])lines.push('')
+    lines[lines.length-1]+=w+' '
+   }
+   const spacing=Math.min(22,96/lines.length),h=lines.length*spacing+24
+   tag('',116,390,210,h)
+   lines.forEach((l,i)=>text(l.trim(),116,390+(i-(lines.length-1)/2)*spacing,Math.min(16.5,spacing-2),ink,194))
+   box(86,392+h/2,22,12,white);box(86,403+h/2,10,9,white)
+  }else tag('Siapa warga pertama?',152,391,269,61)
+ }
  else if(a<2.7&&p.gift)giftWelcome(p,Math.max(0,a))
  else if(a<2.7)commentBubble(p,s.commentText||p.testComment||(p.chat?'Halo, Wali Kota!':'Aku mau jadi '+p.job+'!'),now-s.start)
  else if(a<6.7||p.chat&&a<7.55){
@@ -443,8 +608,12 @@ function draw(){
  const m=rejectionMotion(p,a)
  if(m)rejectionAccents(m,p)
  drawNames(follow)
- if(fx)tag(fx.label+' • '+fx.name,270,687,441,48,red,white,23)
- tag('Kamu mau jadi apa?',342,748,310,47,gold,ink,26)
+ if(s.poll&&!follow)drawLivePoll(s.poll,now)
+ if(fx)tag(fx.label+' • '+fx.name+(fx.combo>1?' ×'+fx.combo:''),270,687,441,48,red,white,23)
+ else if(fw)tag('🎆  '+fw.reason,270,687,420,44,'#144d56',gold,21)
+ if(partyLeft>0)tag('🎉 PESTA WARGA · 100% DITERIMA ('+partyLeft+'d)',270,748,430,45,'#0c7d68',gold,20)
+ else tag('Kamu mau jadi apa?',342,748,310,47,gold,ink,26)
+ drawLiveTicker(s,now,t)
  drawSocial(s,now)
  if(typeof window!=='undefined'&&window.gameReady)window.gameReady()
  requestAnimationFrame(draw)

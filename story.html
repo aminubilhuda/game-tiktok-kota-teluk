@@ -112,7 +112,58 @@ details select{width:100%}
 <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9 2 5l18-3 1 4zM8 4l4 3m2-4 4 3M9 13l5 2.5L9 18z"/></svg>AI Director</h2>
 <label>Penulis cerita<select id="ai"><option value="local">Lokal · Tanpa API</option><option value="openai">OpenAI · GPT</option><option value="gemini">Google Gemini</option></select></label>
 <small id="aiInfo"></small>
-<label>Alur pembuka<select id="plot"><option value="auto">Otomatis · Sesuai komentar</option><option value="police">Polisi · Jaga persimpangan</option><option value="guard">Satpam · Kejar pencuri</option><option value="medic">Medis · Tolong warga</option><option value="fire">Damkar · Padamkan api</option><option value="pilot">Pilot · Kiriman udara</option><option value="sport">Bola · Gol penentu</option><option value="trade">Dagangan tercecer</option><option value="lost">Tas tertinggal</option><option value="classic">Klasik · Langsung ke wali kota</option></select></label>
+<label>Alur pembuka<select id="plot">
+<option value="auto">Otomatis · Sesuai komentar</option>
+<optgroup label="Layanan & Keamanan">
+<option value="police">Polisi · Jaga persimpangan</option>
+<option value="guard">Satpam · Kejar pencuri</option>
+<option value="medic">Medis · Tolong warga</option>
+<option value="fire">Damkar · Padamkan api</option>
+<option value="pilot">Pilot · Kiriman udara</option>
+<option value="tentara">Tentara · Bekal pos pesisir</option>
+<option value="hakim">Hakim · Palu keadilan</option>
+<option value="pamong">RT/RW & Bupati · Musyawarah warga</option>
+<option value="presiden">Presiden · Surat usulan warga</option>
+<option value="sekretaris">Sekretaris · Berkas rapat</option>
+</optgroup>
+<optgroup label="Profesi & Usaha Kota">
+<option value="guru">Guru · Pelajaran pesawat kertas</option>
+<option value="pelukis">Pelukis · Kanvas panggung warna</option>
+<option value="penyanyi">Penyanyi & Pengamen · Konser dadakan</option>
+<option value="artis">Artis · Bintang baru panggung</option>
+<option value="barista">Barista · Kopi hangat sore</option>
+<option value="koki">Koki · Meja kedai senja</option>
+<option value="bakso">Tukang bakso · Bakso untuk berdua</option>
+<option value="nasi">Nasi & warteg · Sarapan terakhir</option>
+<option value="kuah">Soto & mi ayam · Dua mangkuk hangat</option>
+<option value="jajan">Kue & jajanan · Pembeli pertama</option>
+<option value="lapak">Pedagang · Buka lapak pasar</option>
+<option value="trade">Dagangan tercecer</option>
+<option value="nelayan">Nelayan & Nahkoda · Teropong dermaga</option>
+<option value="petani">Petani · Panen Kebun Angin</option>
+<option value="programmer">Programmer · Perbaikan server</option>
+<option value="ceo">Pengusaha & CEO · Bos turun tangan</option>
+<option value="bengkel">Mekanik · Roda terakhir</option>
+<option value="bangun">Arsitek · Jembatan genangan</option>
+<option value="supir">Supir & Angkot · Angkot ramah</option>
+<option value="pos">Tukang pos & Kurir · Antar surat</option>
+<option value="kebersihan">Kebersihan · Taman bersih</option>
+<option value="londri">Tukang londri · Cucian rapi</option>
+<option value="voli">Atlet voli · Smash penentu</option>
+<option value="sport">Bola & Olahraga · Gol penentu</option>
+<option value="sepeda">Sepeda & Ontel · Sepeda baru</option>
+</optgroup>
+<optgroup label="Warga & Adegan Unik">
+<option value="warga">Warga · Formulir & tetangga</option>
+<option value="kaya">Sultan · Harga sebuah koin</option>
+<option value="ikut">Ikut bergabung · Peta pantai</option>
+<option value="hantu">Hantu ramah · Lentera taman</option>
+<option value="maling">Maling komedi · Salah ambil</option>
+<option value="keluarga">Keluarga · Bekal hangat</option>
+<option value="lost">Tas tertinggal</option>
+</optgroup>
+<option value="classic">Klasik · Langsung ke wali kota</option>
+</select></label>
 <label id="briefBox" hidden>Arahan tambahan (opsional)<textarea id="brief" maxlength="250" rows="2" placeholder="Mulai dari dekat, ikuti saat tokoh berlari, akhiri dengan kejutan."></textarea></label>
 <small id="privacy"></small>
 </div>

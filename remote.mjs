@@ -104,9 +104,12 @@ export function createRemote({snapshot,act,voice,clear}){
     if(!voice(body))return fail(409)
    }else{
     const {kind,text}=JSON.parse(body)
-    if(!['wave','laugh','desk','parade','reply','ack'].includes(kind))return fail(400)
+    if(!['wave','laugh','desk','parade','fireworks','party','spotlight','quickPoll','sound','cleanHud','sky','weather','reply','ack'].includes(kind))return fail(400)
     if(kind==='reply'&&(typeof text!=='string'||!text.trim()||text.length>96))return fail(400)
-    if(kind!=='ack')act(kind,kind==='reply'?text.replace(/[\x00-\x1f]/g,' ').trim():undefined)
+    if(kind==='sky'&&!['day','sunset','twilight','auto'].includes(text))return fail(400)
+    if(kind==='weather'&&!['clear','rain'].includes(text))return fail(400)
+    if(kind==='sound'&&!['cheer','applause','laugh','drumroll','horn'].includes(text))return fail(400)
+    if(kind!=='ack')act(kind,kind==='reply'?text.replace(/[\x00-\x1f]/g,' ').trim():text)
    }
    lastAction=Date.now()
    json({ok:true})

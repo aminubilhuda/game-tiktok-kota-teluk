@@ -61,8 +61,8 @@ function stageMotion(state,shot,u,models){
  const total=order.reduce((s,o)=>s+o.actor.x,0)
  for(let i=1;i<order.length;i++){
   const prev=order[i-1].actor,next=order[i].actor
-  const space=.64*(prev.scale+next.scale)
-  const separate=1-T.MathUtils.smoothstep(Math.abs(prev.z-next.z),.8,1.3)
+  const space=.76*(prev.scale+next.scale)
+  const separate=1-T.MathUtils.smoothstep(Math.abs(prev.z-next.z),.8,1.35)
   next.x+=separate*Math.max(0,space-horizontal(next)+horizontal(prev))/Math.cos(ang)
  }
  const excess=(order.reduce((s,o)=>s+o.actor.x,0)-total)/order.length
@@ -95,9 +95,10 @@ function stageMotion(state,shot,u,models){
   distance=Math.max(distance,(side+actor.r)/.226+depth,(top-height)/.345+depth,height/.32+depth)
  }
  distance=Math.min(19,distance)
+ const arc=Math.sin(u*Math.PI)
  const target=[focus,height,z+tz]
- const radius=distance*Math.cos(h)
- state.shot={type:'motion',target,eye:[focus+Math.sin(ang)*radius,height+distance*Math.sin(h),z+tz+Math.cos(ang)*radius]}
+ const radius=(distance-.28*arc)*Math.cos(h)
+ state.shot={type:'motion',target,eye:[focus+Math.sin(ang+.025*arc)*radius,height+distance*Math.sin(h)+.1*arc,z+tz+Math.cos(ang+.025*arc)*radius]}
 }
 
 const motionModels=(()=>{
@@ -172,7 +173,7 @@ function shapeBatch(shape){
    sphere:()=>new T.SphereGeometry(.5,16,10),
    ring:()=>new T.TorusGeometry(.432,.068,8,24).scale(1,1,1/.136)
   }[shape]()
-  const batch=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),12*24)
+  const batch=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:.76,metalness:.05}),12*24)
   batch.count=0
   batch.castShadow=batch.receiveShadow=true
   batch.frustumCulled=false

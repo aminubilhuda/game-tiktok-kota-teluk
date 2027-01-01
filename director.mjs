@@ -1,7 +1,7 @@
 import {locations} from './atlas.mjs'
 import {filmSchema,filmPrompt,compileFilm,missingDetails,detailPrompt,objectSchema,requiredResult} from './screenplay.mjs'
 import {isBecak,becakStory} from './rickshaw.mjs'
-import {episode} from './episodes.mjs'
+import {episode,episodeByKey,episodeKeys} from './episodes.mjs'
 import {spokenName} from './conversation.mjs'
 import {verdict} from './verdict.mjs'
 
@@ -43,7 +43,7 @@ export const scripts={
    ['collect',3,'Ia berlari menjemput paket obat yang baru mendarat.','santai'],
    ['deliver',3,'Obat sampai ke tangan perawat tepat waktu.','senang']
   ]},
- sport:{match:/\b(atlet|sepak bola|bola|kiper|striker|stadion)\b/i,
+ sport:{match:/\b(atlet|sepak bola|bola|kiper|striker|stadion|basket|renang)\b/i,
   place:'stadion',title:'Satu Tendangan Terakhir',beats:[
    ['pass',3,'Waktu hampir habis. Bola lepas dari kaki lawan.','kaget'],
    ['dribble',2.7,'Satu sentuhan, lalu ia melewati bek terakhir.','kaget'],
@@ -119,6 +119,7 @@ export function stagePlan(rows,choice,place,script){
  const comment=row?.comment||''
  const rejected=verdict(row)==='ditolak'
  if((choice==='auto'||choice==='free')&&isBecak(comment))return compileFilm(becakStory(comment,place,rejected),place,comment)
+ if(!script&&episodeKeys.includes(choice))return episodeByKey(choice,row||{comment:'',actor:1},place)
  if(!script&&(choice==='auto'||choice==='free')){
   const local=episode(row,place)
   if(local)return local
@@ -170,7 +171,7 @@ function contradicts(result,line){
 }
 
 export async function direct({provider,mayor,rows,candidates,limit,anchor,choice,request,env,place,brief}){
- if(!['gemini','openai'].includes(provider))return {rows,source:'Naskah lokal'}
+ if(!['gemini','openai'].includes(provider)||episodeKeys.includes(choice))return {rows,source:'Naskah lokal'}
  const vendor=provider==='openai'?'OpenAI':'Gemini'
  const fallback=reason=>({rows,source:'Naskah lokal • '+vendor+' • '+reason})
  if(choice==='free'){
